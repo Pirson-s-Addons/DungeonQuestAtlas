@@ -221,7 +221,9 @@ end
 function ns.CreateLootSearch(parent, filters)
     local panel = CreateFrame("Frame", nil, parent)
     panel:SetAllPoints()
-    filters.lootFilters = filters.lootFilters or {}
+    -- Sus filtros se recuerdan (por personaje): la misma tabla en ns.char
+    ns.char.lootFilters = ns.char.lootFilters or filters.lootFilters or {}
+    filters.lootFilters = ns.char.lootFilters
     local lf = filters.lootFilters
     local function Changed() lf.page = 1; ns.RefreshUI() end
     panel:SetScript("OnHide", ns.StopLootLoader)

@@ -21,8 +21,9 @@ end
 local function OpenWorldMap()
     if ns.GamepadUI() then return end -- con mando no se puede abrir el mapa (ns.GamepadUI)
     if DungeonQuestAtlasFrame then DungeonQuestAtlasFrame:Hide() end -- si no, tapa el mapa
+    -- Siempre por ns.OpenMapAt (ToggleWorldMap desde el addon contamina el mapa)
     local id = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-    if id then ns.OpenMapAt(id) elseif ToggleWorldMap then pcall(ToggleWorldMap) end
+    ns.OpenMapAt(id or (C_Map.GetFallbackWorldMapID and C_Map.GetFallbackWorldMapID()))
 end
 
 local PAGES = {
@@ -90,6 +91,7 @@ function ns.CreateTutorialsSection(parent)
         paper:SetTexture("Interface\\QuestFrame\\QuestBG")
         paper:SetTexCoord(0, 0.586, 0, 0.65)
     end
+    ns.TintPaper(paper) -- tema oscuro: el pergamino oscurecido (UI/Theme.lua)
 
     -- Ilustracion a la izquierda, con un marco oscuro fino
     local artBorder = sheet:CreateTexture(nil, "BORDER")

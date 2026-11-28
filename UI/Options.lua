@@ -69,6 +69,10 @@ local function CreateGeneral()
     Checkbox("hideCompleted", L.HIDE_COMPLETED, L.HIDE_COMPLETED_TOOLTIP, -78, ns.RefreshUI)
     Checkbox("autoFaction", L.AUTO_FACTION, L.AUTO_FACTION_TOOLTIP, -104)
     Checkbox("hideOtherClasses", L.HIDE_OTHER_CLASSES, L.HIDE_OTHER_CLASSES_TOOLTIP, -130, ns.RefreshUI)
+    -- A la derecha, arriba: el tema de la ventana (UI/Theme.lua); el boton de la barra del titulo hace lo mismo
+    Checkbox("theme", L.THEME_DARK, L.THEME_TOOLTIP, -78, nil,
+        function() return ns.IsDarkTheme() end, function(v) ns.SetTheme(v and "dark" or "light") end)
+        :SetPoint("TOPLEFT", X + 300, -78)
     -- Por personaje (UI/JournalMode.lua); a la derecha, bajo el logo
     Checkbox("journalMode", L.RPG_OPTION, L.RPG_OPTION_TOOLTIP, -130, nil,
         function() return ns.IsRPGMode() end, function(v) ns.SetJournalMode(v and "rpg" or "full") end)

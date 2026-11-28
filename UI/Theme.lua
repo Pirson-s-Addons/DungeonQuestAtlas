@@ -80,6 +80,7 @@ function ns.SetSkin(texture, name)
     else
         texture:SetColorTexture(unpack(s.color))
     end
+    ns.TintPaper(texture, name)
 end
 
 -- Ancho de un marco, o fallback si aun no lo tiene (recien creado, sin anclar)
@@ -102,6 +103,56 @@ ns.TEXT_ON_DARK = { 0.86, 0.82, 0.74 } -- texto secundario sobre fondos oscuros
 ns.PARCHMENT_GOLD = { 0.827, 0.659, 0.463 } -- texto de los botones de jefe
 ns.TITLE_LIGHT = { 0.902, 0.788, 0.671 }    -- titulo de la mazmorra
 ns.PARCHMENT_SUB = { 0.78, 0.7, 0.6 }       -- segunda linea de los botones de jefe
+
+-- ------------------------------------------
+-- Tema claro u oscuro (ns.db.theme)
+-- ------------------------------------------
+-- Claro: el pergamino del Diario con tinta oscura. Oscuro: el mismo papel oscurecido (se ve su
+-- textura) y la tinta clara; la regla de contraste se mantiene: tinta sobre el papel. Los colores
+-- se cambian en las mismas tablas (ns.INK...), que muchos guardan por referencia; los textos y
+-- fondos se ponen al crear la ventana, asi que cambiar de tema la rehace (ns.SetTheme).
+-- ns.PAPER_HEX: los mismos colores para los |c de los textos (enlaces sobre papel...).
+local PALETTES = {
+    light = {
+        INK = { 0.16, 0.09, 0.01 }, INK_LIGHT = { 0.33, 0.21, 0.08 }, INK_HEADER = { 0.42, 0.08, 0.02 },
+        hex = { link = "|cff5c1d00", strong = "|cff000000", number = "|cff402608", done = "|cff1a6b1a", warn = "|cff8c1a0d" },
+        paper = { 1, 1, 1 }, home = { 1, 1, 1 },
+    },
+    dark = {
+        INK = { 0.93, 0.88, 0.79 }, INK_LIGHT = { 0.78, 0.72, 0.62 }, INK_HEADER = { 1, 0.78, 0.36 },
+        hex = { link = "|cffffc870", strong = "|cffffffff", number = "|cffd8c8a8", done = "|cff70e070", warn = "|cffff8a6a" },
+        paper = { 0.2, 0.18, 0.17 }, home = { 0.55, 0.55, 0.6 },
+    },
+}
+ns.PAPER_HEX = {}
+
+function ns.IsDarkTheme() return ns.db ~= nil and ns.db.theme == "dark" end
+
+local function Palette() return PALETTES[ns.IsDarkTheme() and "dark" or "light"] end
+
+function ns.ApplyThemeColors()
+    local p = Palette()
+    for _, key in ipairs({ "INK", "INK_LIGHT", "INK_HEADER" }) do
+        for i = 1, 3 do ns[key][i] = p[key][i] end
+    end
+    for k, v in pairs(p.hex) do ns.PAPER_HEX[k] = v end
+end
+ns.ApplyThemeColors() -- tema claro hasta que cargue ns.db (Core la vuelve a llamar)
+
+-- El papel (y el fondo de las portadas) en el tema: multiplicar el color de la textura
+function ns.TintPaper(texture, name)
+    if not texture.SetVertexColor then return end
+    local c = Palette()[name == "home" and "home" or "paper"]
+    texture:SetVertexColor(c[1], c[2], c[3])
+end
+
+-- Cambia el tema y rehace la ventana (y lo que este abierto que lleve papel)
+function ns.SetTheme(theme)
+    ns.db.theme = theme == "dark" and "dark" or "light"
+    ns.ApplyThemeColors()
+    if ns.RebuildMainFrame then ns.RebuildMainFrame() end
+    if ns.OnThemeChanged then ns.OnThemeChanged() end
+end
 
 -- Texto sobre papel: fuente del juego con la tinta del Diario
 function ns.PaperText(parent, font, color)
@@ -442,6 +493,24 @@ function ns.CreateFactionToggle(parent, size)
     function group:Sync() self:SetValue(ns.FactionFilter and ns.FactionFilter() or "Both") end
     group:Sync()
     return group
+end
+
+-- Pestanas laterales del libro (Mazmorras y Bandas): las que se ven, una debajo de otra, sin
+-- el hueco de las escondidas (Requisito de acceso, Conjuntos). order: sus claves en orden.
+function ns.StackSideTabs(tabs, order, book)
+    local previous
+    for _, key in ipairs(order) do
+        local tab = tabs[key]
+        if tab and tab:IsShown() then
+            tab:ClearAllPoints()
+            if previous then
+                tab:SetPoint("TOP", previous, "BOTTOM", 0, 2)
+            else
+                tab:SetPoint("TOPLEFT", book, "TOPRIGHT", -12, -35)
+            end
+            previous = tab
+        end
+    end
 end
 
 -- ScrollFrame con la barra fina del Diario (MinimalScrollBar) pegada a su

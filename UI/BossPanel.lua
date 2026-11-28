@@ -267,7 +267,7 @@ function ns.LootCategory(itemID)
     if classID then return "other" end
 end
 ns.LOOT_FILTERS = { { "all", "LOOT_ALL" }, { "weapons", "LOOT_WEAPONS" }, { "armor", "LOOT_ARMOR" },
-    { "accessories", "LOOT_ACCESSORIES" }, { "recipes", "RECIPES" }, { "other", "LOOT_OTHER" } }
+    { "accessories", "LOOT_ACCESSORIES" }, { "sets", "LOOT_SETS" }, { "recipes", "RECIPES" }, { "other", "LOOT_OTHER" } }
 
 -- Lo que se ve a la derecha de un objeto: su %, o "Probable" si nadie lo ha visto caer aun
 function ns.LootExtra(item)
@@ -352,7 +352,7 @@ local function FilterLoot(items, filter, class)
     if filter == "all" and not class then return items end
     local out = {}
     for _, it in ipairs(items) do
-        if (filter == "all" or ns.LootCategory(it[1]) == filter)
+        if (filter == "all" or (filter == "sets" and ns.ItemSetOf(it[1])) or ns.LootCategory(it[1]) == filter)
             and (not class or ns.ClassCanUse(it[1], class)) then
             out[#out + 1] = it
         end
@@ -397,7 +397,9 @@ end
 
 -- page: la pagina derecha entera; bar: la franja de arriba (desplegables)
 function ns.CreateLootPanel(page, bar)
-    local panel = { dungeon = nil, index = nil, filter = "all" }
+    -- Tipo de objeto y clase: los que dejo el jugador (ns.char.lootFilter / lootClass)
+    local panel = { dungeon = nil, index = nil, filter = ns.char and ns.char.lootFilter or "all",
+        class = ns.char and ns.char.lootClass or nil }
     local frame = CreateFrame("Frame", nil, page)
     frame:SetPoint("TOPLEFT", 0, -34)
     frame:SetPoint("BOTTOMRIGHT")
@@ -409,7 +411,7 @@ function ns.CreateLootPanel(page, bar)
         filter:SetupMenu(function(_, root)
             for _, o in ipairs(ns.LOOT_FILTERS) do
                 root:CreateRadio(L[o[2]], function() return panel.filter == o[1] end,
-                    function() panel.filter = o[1]; panel:Refresh() end)
+                    function() panel.filter = o[1]; ns.char.lootFilter = o[1]; panel:Refresh() end)
             end
         end)
     end
@@ -446,13 +448,13 @@ function ns.CreateLootPanel(page, bar)
     if classFilter.SetupMenu then
         classFilter:SetupMenu(function(_, root)
             root:CreateRadio(L.LOOT_CLASS_ALL, function() return panel.class == nil end,
-                function() panel.class = nil; panel:Refresh() end)
+                function() panel.class = nil; ns.char.lootClass = nil; panel:Refresh() end)
             for _, class in ipairs(ns.LOOT_CLASSES) do
                 local name = (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class]) or class
                 local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
                 if color and color.WrapTextInColorCode then name = color:WrapTextInColorCode(name) end
                 root:CreateRadio(name, function() return panel.class == class end,
-                    function() panel.class = class; panel:Refresh() end)
+                    function() panel.class = class; ns.char.lootClass = class; panel:Refresh() end)
             end
         end)
     end

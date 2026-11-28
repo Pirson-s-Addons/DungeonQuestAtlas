@@ -169,7 +169,8 @@ function ns.SetItemButton(button, id, count, extra)
     else
         button.iconBorder:Hide()
     end
-    button.info:SetText(info.kind or "")
+    local tier = ns.ItemTier and ns.ItemTier(id) -- "Tier 0", tambien en las listas de botin
+    button.info:SetText((info.kind or "") .. (tier and ("  |cff66ccff" .. tier .. "|r") or ""))
     button.extra:SetText(extra or "")
     button.star:SetShown(ns.IsFavorite(id))
     button.glow:SetShown(ns.glowItem == id)

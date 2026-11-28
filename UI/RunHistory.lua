@@ -94,6 +94,53 @@ local function DetailRows(run)
     return rows
 end
 
+-- Estadisticas de todas las partidas: totales y el mejor tiempo de cada mazmorra (solo las
+-- terminadas cuentan para el mejor tiempo)
+local showStats
+function ns.RunStats(runs)
+    local t = { runs = #runs, done = 0, time = 0, deaths = 0, trash = 0, xp = 0, money = 0, best = {} }
+    for _, run in ipairs(runs) do
+        local dur = ns.RunDuration(run)
+        t.time, t.deaths, t.trash = t.time + dur, t.deaths + (run.deaths or 0), t.trash + (run.trashCount or 0)
+        t.xp, t.money = t.xp + (run.xp or 0), t.money + (run.money or 0)
+        local b = t.best[run.key] or { n = 0 }
+        b.n = b.n + 1
+        if run.finished then
+            t.done = t.done + 1
+            if not b.time or dur < b.time then b.time = dur end
+        end
+        t.best[run.key] = b
+    end
+    return t
+end
+
+local function StatsRows()
+    local t = ns.RunStats(ns.char.runLog)
+    local rows = {
+        Header(L.RUN_STATS_TOTAL),
+        { left = L.RUN_STATS_RUNS, right = L.RUN_STATS_RUNS_VALUE:format(t.runs, t.done) },
+        { left = L.RUN_TIME, right = ns.FormatRunTime(t.time) },
+        { left = L.RUN_DEATHS, right = tostring(t.deaths) },
+        { left = L.RUN_TRASH, right = tostring(t.trash) },
+        { left = L.RUN_XP, right = tostring(t.xp) },
+        { left = L.RUN_GOLD, right = ns.FormatRunMoney(t.money) },
+        Header(L.RUN_BEST),
+    }
+    local keys = {}
+    for key in pairs(t.best) do keys[#keys + 1] = key end
+    table.sort(keys, function(a, b)
+        local da, db = ns.DungeonByKey[a], ns.DungeonByKey[b]
+        if da and db and da.minLevel ~= db.minLevel then return da.minLevel < db.minLevel end
+        return a < b
+    end)
+    for _, key in ipairs(keys) do
+        local d, b = ns.DungeonByKey[key], t.best[key]
+        rows[#rows + 1] = { left = (d and ns.DungeonName(d) or key) .. "  x" .. b.n,
+            right = b.time and ns.FormatRunTime(b.time) or L.RUN_NOT_FINISHED, dim = b.time == nil }
+    end
+    return rows
+end
+
 local function DetailTooltip(self)
     local item = self.item
     if item.boss then
@@ -132,13 +179,26 @@ local function RunDate(run)
 end
 
 local function Select(run)
-    selected = run
+    selected, showStats = run, false
     ns.RefreshRunHistory()
 end
 
 -- Pagina izquierda: una partida por boton de jefe del Diario, con el icono de la mazmorra
 local function CreateRunList(page)
-    ns.CreatePaperHeader(page, L.RUN_HISTORY):SetPoint("TOPLEFT", 0, 0)
+    local header = ns.CreatePaperHeader(page, L.RUN_HISTORY)
+    header:SetPoint("TOPLEFT", 0, 0)
+    header:SetPoint("RIGHT", -120, 0)
+    -- Estadisticas de todas las partidas, en la pagina derecha (otra vez: la partida elegida)
+    local stats = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    stats:SetSize(110, 22)
+    stats:SetPoint("TOPRIGHT", -6, 0)
+    stats:SetText(L.RUN_STATS)
+    stats:SetScript("OnClick", function()
+        if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN) end
+        showStats = not showStats
+        ns.RefreshRunHistory()
+    end)
+    ns.AddTooltip(stats, L.RUN_STATS_TIP)
     local listArea = CreateFrame("Frame", nil, page)
     listArea:SetPoint("TOPLEFT", 0, -32)
     listArea:SetPoint("BOTTOMRIGHT")
@@ -326,6 +386,14 @@ function ns.RefreshRunHistory()
     empty:SetShown(#runs == 0)
     empty:SetText(L.RUN_NONE)
     runList:SetItems(runs)
+    if showStats and #runs > 0 then
+        detailList:SetItems(StatsRows())
+        runTitle:SetText(L.RUN_STATS)
+        runDate:SetText(L.RUN_STATS_SUB)
+        deleteButton:Hide()
+        trackButton:Hide()
+        return
+    end
     detailList:SetItems(selected and DetailRows(selected) or {})
     local d = selected and ns.DungeonByKey[selected.key]
     runTitle:SetText(selected and (d and ns.DungeonName(d) or selected.key) or "")

@@ -14,7 +14,7 @@ local L = ns.L
 --   Misiones, la izquierda pasa a ser la lista de misiones);
 --   mapa ("Ver mapa"): el plano de la mazmorra, "Principal > Mazmorra > Mapa".
 -- Pestanas abajo, las secciones de la Guia: Viajes, Registro de viajero,
--- Mazmorras, Bandas y Tutoriales (SECTIONS). Mazmorras es la de antes (portada,
+-- Mazmorras, Bandas, JcJ, Tutoriales y Probador (SECTIONS). Mazmorras es la de antes (portada,
 -- libro y mapa); cada una de las demas vive en su fichero de UI/ y cumple el
 -- contrato de seccion (ver SECTIONS).
 -- Se arrastra, se cierra con Esc, recuerda su posicion y cambia de tamano con
@@ -34,8 +34,16 @@ end
 
 function ns.GetFilter(key) return filters[key] end
 
+-- Lo que marca el jugador se recuerda al cerrar y volver a abrir, tambien tras /reload (por
+-- personaje, ns.char.filters): Mi nivel, el tipo, la faccion y Mostrar ocultas. El buscador no.
+local PERSIST = { myRange = false, kind = "all", faction = "Both", showHidden = false } -- su "vacio"
 function ns.SetFilter(key, value)
     filters[key] = value
+    if PERSIST[key] ~= nil and ns.char then
+        ns.char.filters = ns.char.filters or {}
+        if value == nil then value = PERSIST[key] end
+        ns.char.filters[key] = value
+    end
     if key == "faction" and ui then
         if ui.faction then ui.faction:SetValue(value or "Both") end
         if ui.bookFaction and ui.bookFaction.GenerateMenu then ui.bookFaction:GenerateMenu() end
@@ -55,7 +63,7 @@ local function DefaultDungeon()
     return list[1] or ns.Dungeons[1]
 end
 
-local PANELS = { "overview", "loot", "model", "quests", "attune" }
+local PANELS = { "overview", "loot", "sets", "model", "quests", "attune" } -- Conjuntos, junto al Botin
 -- Pestanas guardadas por versiones anteriores
 local OLD_TABS = { bosses = "loot" }
 
@@ -71,7 +79,9 @@ local SECTIONS = {
     { key = "events", label = "TAB_EVENTS", create = "CreateEventsSection" },
     { key = "dungeons", label = "TAB_DUNGEONS" },
     { key = "raids", label = "TAB_RAIDS", create = "CreateRaidsSection" },
+    { key = "pvp", label = "TAB_PVP", create = "CreatePvPSection" },
     { key = "tutorials", label = "TAB_TUTORIALS", create = "CreateTutorialsSection" },
+    { key = "wardrobe", label = "TAB_WARDROBE", create = "CreateWardrobeSection" },
 }
 
 function ns.GetSearch()
@@ -258,7 +268,10 @@ function ns.RefreshUI()
     -- El jefe elegido es de su mazmorra; Modelo sin jefe: el primero
     if ui.bossDungeon ~= d.key then ui.boss, ui.bossDungeon = nil, d.key end
     local tab = OLD_TABS[ns.char.tab] or ns.char.tab
-    if not tContains(PANELS, tab) or (tab == "attune" and not d.attunement) then tab = "overview" end
+    local hasSets = #ns.ItemSetsIn(d) > 0
+    if not tContains(PANELS, tab) or (tab == "attune" and not d.attunement) or (tab == "sets" and not hasSets) then
+        tab = "overview"
+    end
     if peek then tab, ui.boss = "quests", nil end
     ns.char.tab = tab
     if tab == "model" and not ui.boss and #(ns.Bosses[d.key] or {}) > 0 then ui.boss = 1 end
@@ -288,12 +301,15 @@ function ns.RefreshUI()
     ui.bossList:SetShown(left)
     if left then ui.bossList:SetDungeon(d, ui.boss) end
     for _, key in ipairs(PANELS) do ui.panels[key]:SetShown(key == tab) end
-    ui.bookFaction:SetShown(tab ~= "model" and tab ~= "attune")
-    local attune = ui.sideTabs.attune
+    ui.bookFaction:SetShown(tab ~= "model" and tab ~= "attune" and tab ~= "sets")
+    local attune, sets = ui.sideTabs.attune, ui.sideTabs.sets
     attune:SetShown(d.attunement ~= nil and not peek)
+    sets:SetShown(hasSets and not peek)
     for key, side in pairs(ui.sideTabs) do
-        if key ~= "attune" and key ~= "quests" then side:SetShown(not peek) end
+        if key ~= "attune" and key ~= "quests" and key ~= "sets" then side:SetShown(not peek) end
     end
+    if hasSets then sets.icon:SetTexture(ns.ItemSetsIcon(d)) end
+    ns.StackSideTabs(ui.sideTabs, PANELS, ui.book) -- sin huecos de las pestanas que no salen
     if d.attunement then
         attune.icon:SetTexture(C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(d.attunement.item)
             or "Interface\\Icons\\INV_Misc_Key_14")
@@ -515,8 +531,20 @@ local function CreateHome(area)
 
     -- Filtros: tipo (arriba a la derecha, como "World of Warcraft" en el Diario),
     -- faccion (emblemas) y "Mi nivel", de derecha a izquierda
-    if ns.db.autoFaction and not filters.started then filters.faction = UnitFactionGroup("player") end
-    filters.started = true -- la de tu personaje solo al abrir, no al cambiar de idioma
+    -- La primera vez en la sesion: lo que dejo marcado; si nunca eligio faccion, la de su
+    -- personaje (Mi faccion automatica). Al rehacer la ventana (idioma, tema) sigue como esta.
+    if not filters.started then
+        local saved = ns.char.filters or {}
+        if saved.myRange ~= nil then filters.myRange = saved.myRange end
+        if saved.kind then filters.kind = saved.kind end
+        filters.showHidden = saved.showHidden or nil
+        if saved.faction then
+            filters.faction = saved.faction ~= "Both" and saved.faction or nil
+        elseif ns.db.autoFaction then
+            filters.faction = UnitFactionGroup("player")
+        end
+    end
+    filters.started = true
     local faction = ns.CreateFactionToggle(home, 24)
     local kind = FilterDropdown(home, 170, { { "all", L.KIND_ALL }, { "classic", L.KIND_CLASSIC },
         { "forever", L.KIND_FOREVER } }, "kind")
@@ -671,6 +699,7 @@ local function CreateBook(area)
         model = ns.CreateModelPanel(Page(rightPage)),
         quests = ns.CreateQuestPanel(Page(leftPage), Page(body)),
         attune = ns.CreateAttunePanel(Page(leftPage), Page(body)),
+        sets = ns.CreateSetsPanel(Page(body)),
     }
 end
 
@@ -693,14 +722,14 @@ local function CreateMapView(area)
 end
 
 -- Pestanas de abajo: las secciones (PanelTabButtonTemplate, las de la Guia)
-local TAB_MAX_W = math.floor((FRAME_W - 11 - 4 * 3 - 10) / 5)
+local TAB_MAX_W = math.floor((FRAME_W - 11 - (#SECTIONS - 1) * 3 - 10) / #SECTIONS)
 local function CreateTabs()
     ui.tabs = {}
     local previous
     for i, sec in ipairs(SECTIONS) do
         local tab = CreateFrame("Button", "DungeonQuestAtlasFrameTab" .. i, frame, "PanelTabButtonTemplate")
         tab:SetText(L[sec.label])
-        -- Las 5 caben bajo la ventana: las largas se recortan ("Registro de...",
+        -- Todas caben bajo la ventana: las largas se recortan ("Registro de...",
         -- como en el Diario) y su tooltip dice el nombre entero
         if PanelTemplates_TabResize then PanelTemplates_TabResize(tab, 0, nil, nil, TAB_MAX_W) end
         tab:HookScript("OnEnter", function(self)
@@ -734,7 +763,7 @@ local QUEST_ICON = "Interface\\GossipFrame\\AvailableQuestIcon"
 local function CreateSideTabs()
     ui.sideTabs = {}
     local labels = { overview = L.TAB_OVERVIEW, loot = L.LOOT, model = L.TAB_MODEL, quests = L.TAB_QUESTS,
-        attune = L.RAID_TAB_ATTUNE }
+        attune = L.RAID_TAB_ATTUNE, sets = L.LOOT_SETS }
     local previous
     for _, key in ipairs(PANELS) do
         local tab = CreateFrame("Button", nil, ui.book)
@@ -755,7 +784,7 @@ local function CreateSideTabs()
         if SIDE_ICON[key] then
             tab.icon:SetSize(48, 43)
             tab.icon:SetPoint("RIGHT", -6, 0)
-        elseif key == "attune" then -- el icono de la llave, en RefreshUI
+        elseif key == "attune" or key == "sets" then -- la llave o una pieza del conjunto, en RefreshUI
             tab.icon:SetSize(30, 30)
             tab.icon:SetPoint("CENTER", -2, 0)
             tab.icon:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask")
@@ -848,6 +877,33 @@ local function CreateMainFrame()
     cog:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
     cog:SetScript("OnClick", function() ns.OpenOptions() end)
     ns.AddTooltip(cog, L.MAP_MENU_OPTIONS)
+
+    -- Tema claro u oscuro, a la izquierda de la rueda: una luna para pasar al oscuro y un sol
+    -- para volver al claro (img/theme_moon y theme_sun, de _project/tools/dqa_art/theme_icons.py;
+    -- la mascara redonda no vale sobre colores planos: salian un cuadrado y una "L")
+    local theme = CreateFrame("Button", nil, frame)
+    theme:SetSize(22, 22)
+    theme:SetPoint("RIGHT", cog, "LEFT", -2, 0)
+    theme:SetFrameLevel(cog:GetFrameLevel())
+    local themeIcon = theme:CreateTexture(nil, "ARTWORK")
+    themeIcon:SetAllPoints()
+    themeIcon:SetTexture(ns.IMG .. (ns.IsDarkTheme() and "theme_sun" or "theme_moon"))
+    local glow = theme:CreateTexture(nil, "HIGHLIGHT")
+    glow:SetAllPoints()
+    glow:SetTexture(ns.IMG .. (ns.IsDarkTheme() and "theme_sun" or "theme_moon"))
+    glow:SetBlendMode("ADD")
+    glow:SetAlpha(0.5)
+    theme:SetScript("OnClick", function()
+        if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
+        ns.SetTheme(ns.IsDarkTheme() and "light" or "dark")
+    end)
+    theme:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+        GameTooltip:SetText(ns.IsDarkTheme() and L.THEME_LIGHT or L.THEME_DARK, 1, 0.82, 0)
+        GameTooltip:AddLine(L.THEME_TOOLTIP, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    theme:SetScript("OnLeave", GameTooltip_Hide)
     ns.ApplyScale()
 
     CreateTopBar()

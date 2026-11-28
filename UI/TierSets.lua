@@ -16,7 +16,7 @@ local CHEST, SIZE, GAP = 3, 34, 6
 local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local CLASS_ICONS = "Interface\\GLUES\\CHARACTERCREATE\\UI-CharacterCreate-Classes"
 local CHECK = "Interface\\RaidFrame\\ReadyCheck-Ready"
-local ROW_H = 24 + 2 * (SIZE + GAP) + 10
+local ROW_H = 24 + #ns.TierSets * (SIZE + GAP) + 10 -- una linea por tier (Data/TierSets.lua)
 
 local function PlayerClass() return select(2, UnitClass("player")) end
 
@@ -107,7 +107,10 @@ local function PieceTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     if GameTooltip.SetItemByID then GameTooltip:SetItemByID(self.itemID) end
     local set = self.set
-    if set.quests then
+    if self.tip then -- quien reutiliza la pieza (UI/PvP.lua): sus lineas (el coste)
+        if #self.tip > 0 then GameTooltip:AddLine(" ") end
+        for _, line in ipairs(self.tip) do GameTooltip:AddLine(line, 1, 1, 1, true) end
+    elseif set.quests then
         local q = set.quests[set.pieceQuest[self.slot]]
         local name = ns.QuestTitle(q)
         if name == L.QUEST_FALLBACK:format(q) then name = set.questNames[set.pieceQuest[self.slot]] end
@@ -150,8 +153,8 @@ local function CreatePiece(parent)
     return b
 end
 
-local function SetPiece(b, set, slot, id)
-    b.itemID, b.set, b.slot = id, set, slot
+local function SetPiece(b, set, slot, id, tip)
+    b.itemID, b.set, b.slot, b.tip = id, set, slot, tip
     b.icon:SetTexture(ItemIcon(id))
     local info = ns.ItemInfo(id)
     local color = info.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[info.quality]
@@ -160,6 +163,9 @@ local function SetPiece(b, set, slot, id)
     b.check:SetShown(owned)
     return owned
 end
+
+-- La pieza (icono, borde de su calidad, marca si la tienes), tambien para la seccion JcJ
+ns.CreateTierPiece, ns.SetTierPiece = CreatePiece, SetPiece
 
 -- Clases a enseñar: "mine" (la tuya), "all" (la tuya primero) o una
 local function Classes(choice)
@@ -220,9 +226,11 @@ function ns.CreateTierPage(parent)
                 pieces[i] = CreatePiece(row)
                 pieces[i]:SetPoint("TOPLEFT", 82 + (i - 1) * (SIZE + GAP), y)
             end
+            local try = ns.CreateTryOnButton(row) -- al probador (UI/DressingRoom.lua)
+            try:SetPoint("TOPRIGHT", row, "TOPRIGHT", -6, y - 7)
             setName:SetPoint("LEFT", pieces[8], "RIGHT", 12, 0)
-            setName:SetPoint("RIGHT", row, "RIGHT", -6, 0)
-            row.tiers[t] = { label = label, setName = setName, pieces = pieces }
+            setName:SetPoint("RIGHT", try, "LEFT", -6, 0)
+            row.tiers[t] = { label = label, setName = setName, pieces = pieces, try = try }
         end
     end, function(row, class)
         local coords = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
@@ -232,10 +240,12 @@ function ns.CreateTierPage(parent)
         if c then row.name:SetTextColor(c.r, c.g, c.b) end
         for t, set in ipairs(ns.TierSets) do
             local ui, ids, owned = row.tiers[t], set[class], 0
-            ui.label:SetText(t == 1 and L.TIER_0 or L.TIER_05)
-            for i, id in ipairs(ids) do
-                if SetPiece(ui.pieces[i], set, i, id) then owned = owned + 1 end
+            ui.label:SetText(L.TIER_N:format(set.tier))
+            for i, piece in ipairs(ui.pieces) do -- el tier 2 solo trae el casco
+                piece:SetShown(ids[i] ~= nil)
+                if ids[i] and SetPiece(piece, set, i, ids[i]) then owned = owned + 1 end
             end
+            ui.try.ids, ui.try.title = ids, SetName(set, class)
             ui.setName:SetText(SetName(set, class) .. "  " .. (owned == #ids and "|cff40c040" or "|cffaaaaaa")
                 .. owned .. "/" .. #ids .. "|r")
         end

@@ -114,6 +114,21 @@ function ns.IsQuestLost(id)
     return q ~= nil and q.lostIf ~= nil and IsCompleted(q.lostIf) and not IsCompleted(id) and not IsInLog(id)
 end
 
+-- Mision previa opcional (breadcrumb): solo te manda a quien da la siguiente; no cuenta en la cadena
+function ns.IsBreadcrumb(id)
+    local q = ns.Quests[id]
+    return q ~= nil and q.breadcrumb == true
+end
+
+-- Los pasos obligatorios de una cadena (sin las previas opcionales), para numerarla y seguirla
+function ns.RequiredSteps(chain)
+    local list = {}
+    for _, id in ipairs(type(chain) == "table" and chain or {}) do
+        if not ns.IsBreadcrumb(id) then list[#list + 1] = id end
+    end
+    return list
+end
+
 -- Devuelve el estado y, si esta bloqueada, el motivo
 function ns.QuestStatus(id)
     if IsCompleted(id) then return ns.STATUS_COMPLETED end

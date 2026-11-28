@@ -16,6 +16,7 @@ local DEFAULTS = {
     minimap = { hide = false },
     scale = 1,
     gridDungeons = 3, gridRaids = 3, gridEvents = 3, -- tarjetas por fila (ns.GridLayout)
+    theme = "light", -- tema de la ventana: "light" (pergamino) o "dark" (UI/Theme.lua)
     hideCompleted = false,
     hideOtherClasses = false, -- ocultar las misiones de clase que no son de la tuya
     chainGuide = true,    -- al entregar un paso de una cadena, marcar el inicio del siguiente
@@ -172,13 +173,14 @@ local function IndexData()
     end)
     ns.DungeonByKey = {}
     for _, d in ipairs(ns.Dungeons) do ns.DungeonByKey[d.key] = d end
-    -- chain = { paso1, paso2, ... } (Wowhead): los pasos de antes son requisitos
+    -- chain = { paso1, paso2, ... } (Wowhead): los pasos de antes son requisitos, salvo las
+    -- misiones previas opcionales (breadcrumb = true: solo te mandan a quien da la siguiente)
     for id, q in pairs(ns.Quests) do
         if type(q.chain) == "table" then
             q.prereqs = {}
             for _, step in ipairs(q.chain) do
                 if step == id then break end
-                q.prereqs[#q.prereqs + 1] = step
+                if not (ns.Quests[step] and ns.Quests[step].breadcrumb) then q.prereqs[#q.prereqs + 1] = step end
             end
         end
     end
@@ -465,6 +467,7 @@ ns.On = On
 
 On("PLAYER_LOGIN", function()
     ns.db = ns.MigrateDB(DungeonQuestAtlasDB, DEFAULTS)
+    if ns.ApplyThemeColors then ns.ApplyThemeColors() end -- antes de crear nada con tinta
     DungeonQuestAtlasDB = ns.db
     ns.char = ns.MigrateDB(DungeonQuestAtlasCharDB, CHAR_DEFAULTS)
     DungeonQuestAtlasCharDB = ns.char

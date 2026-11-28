@@ -14,7 +14,7 @@ local unpack = unpack or table.unpack
 local UNVERIFIED = "Interface\\RaidFrame\\ReadyCheck-Waiting"
 local FACTION_NAME = { Alliance = "FACTION_ALLIANCE", Horde = "FACTION_HORDE", Both = "FACTION_ALL" }
 local SEP = "  ·  "
-local LINK = "|cff5c1d00" -- enlaces sobre papel
+local HEX = ns.PAPER_HEX -- colores sobre papel, segun el tema (UI/Theme.lua)
 local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local LEGEND_H = 40 -- dos lineas de leyenda en las paginas estrechas
 
@@ -23,12 +23,14 @@ local function Icon(path, size)
 end
 
 -- Paso de la mision en su cadena: 2, 5 (nil si no es de una cadena conocida)
+-- Paso de una mision en su cadena y cuantos hay, sin contar las previas opcionales (breadcrumb)
 local function ChainStep(q, id)
-    local steps = type(q.chain) == "table" and q.chain or {}
+    local steps = ns.RequiredSteps(q.chain)
     for i, stepID in ipairs(steps) do
         if stepID == id and #steps > 1 then return i, #steps end
     end
 end
+local CRUMB = "|TInterface\\Icons\\INV_Misc_Food_11:14:14|t" -- pan: mision previa opcional
 
 -- "Completada", "Bloqueada: requiere nivel 14"... en el color del estado
 local function StatusText(status, reason, where)
@@ -189,8 +191,9 @@ local function CreateQuestList(parent, onSelect)
         end
         -- Cadena hecha hasta aqui y la mision sin coger: brilla en dorado y dice "Recogela"
         local ready = ns.db.pickupGlow and status == ns.STATUS_AVAILABLE and step and step > 1
+        local required = ns.RequiredSteps(q.chain)
         for i = 1, ready and step - 1 or 0 do
-            if not ns.IsQuestDone(q.chain[i]) then ready = false break end
+            if not ns.IsQuestDone(required[i]) then ready = false break end
         end
         if ready then info[#info + 1] = "|cffffd100" .. L.PICK_IT_UP .. "|r" end
         row.glow:SetShown(isSelected or ready)
@@ -579,7 +582,7 @@ local function CreateDetail(parent)
             elseif p.inside and detail.dungeon then
                 where = " (" .. L.INSIDE:format(ns.DungeonName(detail.dungeon)) .. ")"
             end
-            parts[#parts + 1] = LINK .. ns.PlaceName(p) .. "|r" .. where
+            parts[#parts + 1] = HEX.link .. ns.PlaceName(p) .. "|r" .. where
         end
         return label .. " " .. (#parts > 0 and table.concat(parts, ", ") or L.UNKNOWN)
     end
@@ -630,22 +633,29 @@ local function CreateDetail(parent)
             and C_QuestLog.IsPushableQuest(id) and IsInGroup() and true or false)
 
         local steps = type(q.chain) == "table" and q.chain or {}
+        local required = ns.RequiredSteps(q.chain)
         local current = ChainStep(q, id) or 0
-        chainHeader.text:SetText(#steps > 1 and L.CHAIN:format(math.max(current, 1), #steps) or L.CHAIN_PART)
+        chainHeader.text:SetText(current > 0 and L.CHAIN:format(current, #required) or L.CHAIN_PART)
         chainHeader:SetShown(#steps > 1 or q.chain == true)
         chain:SetHeight(20 * #steps)
         chain:SetShown(#steps > 1)
         for i, link in ipairs(links) do link:SetShown(i <= #steps) end
+        local number = 0
         for i, stepID in ipairs(steps) do
             local link = Link(i)
             link.questID = stepID
+            local crumb = ns.IsBreadcrumb(stepID)
+            if not crumb then number = number + 1 end
             local label = ns.QuestTitle(stepID)
             -- Paso que vale con una de varias (q.alt): todas, separadas por " / "
             for _, other in ipairs(ns.Quests[stepID] and ns.Quests[stepID].alt or {}) do
                 label = label .. " / " .. ns.QuestTitle(other)
             end
-            label = stepID == id and ("|cff000000" .. label .. "|r") or (LINK .. label .. "|r")
-            link:SetText("|cff402608" .. i .. ".|r " .. ns.StatusMarkup((ns.QuestStatus(stepID))) .. " " .. label)
+            label = stepID == id and (HEX.strong .. label .. "|r") or (HEX.link .. label .. "|r")
+            -- Previa opcional: sin numero, con el pan y "(opcional)"; las demas, numeradas
+            local mark = crumb and (CRUMB .. " ") or (HEX.number .. number .. ".|r ")
+            if crumb then label = label .. " " .. HEX.number .. "(" .. L.BREADCRUMB_TAG .. ")|r" end
+            link:SetText(mark .. ns.StatusMarkup((ns.QuestStatus(stepID))) .. " " .. label)
             link:Show()
         end
         Set(chainNote, q.chain == true and L.CHAIN_UNKNOWN or nil)
@@ -655,7 +665,8 @@ local function CreateDetail(parent)
                 local link = links[i]
                 link.pulseAnim:Stop()
                 link.pulse:Hide()
-                if not pulsing and #steps > 1 and ns.QuestStatus(stepID) ~= ns.STATUS_COMPLETED then
+                if not pulsing and #steps > 1 and not ns.IsBreadcrumb(stepID)
+                    and ns.QuestStatus(stepID) ~= ns.STATUS_COMPLETED then
                     pulsing = link
                     link.pulse:Show()
                     link.pulseAnim:Play()
@@ -673,11 +684,14 @@ local function CreateDetail(parent)
         end
         -- El paso anterior sin hacer: lo primero que hay que saber (salvo si es opcional:
         -- `breadcrumb`, una que solo te manda al PNJ de la siguiente)
-        local previous = current > 1 and steps[current - 1]
-        if previous and ns.Quests[previous] and ns.Quests[previous].breadcrumb then previous = nil end
+        local previous = current > 1 and required[current - 1]
         Set(requires, previous and ns.QuestStatus(previous) ~= ns.STATUS_COMPLETED
-            and ("|cff8c1a0d" .. L.CHAIN_REQUIRES:format(ns.QuestTitle(previous)) .. "|r") or nil)
-        Set(questWarn, q.warn and ("|cff8c1a0d" .. L[q.warn] .. "|r") or nil)
+            and (HEX.warn .. L.CHAIN_REQUIRES:format(ns.QuestTitle(previous)) .. "|r") or nil)
+        -- Avisos: la previa opcional lo dice, y el aviso propio de la mision (q.warn)
+        local warns = {}
+        if q.breadcrumb then warns[#warns + 1] = CRUMB .. " " .. L.BREADCRUMB_NOTE end
+        if q.warn then warns[#warns + 1] = L[q.warn] end
+        Set(questWarn, #warns > 0 and (HEX.warn .. table.concat(warns, "\n") .. "|r") or nil)
         Set(repLine, ns.RepRequirement(q))
 
         local objective = ns.QuestObjective(id)
@@ -687,7 +701,7 @@ local function CreateDetail(parent)
             for _, o in ipairs(C_QuestLog.GetQuestObjectives(id) or {}) do
                 local line = ns.PlainText(o.text)
                 if line and line ~= "" then
-                    progress[#progress + 1] = (o.finished and "|cff1a6b1a" or LINK) .. "- " .. line .. "|r"
+                    progress[#progress + 1] = (o.finished and HEX.done or HEX.link) .. "- " .. line .. "|r"
                 end
             end
         end

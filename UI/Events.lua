@@ -324,7 +324,7 @@ end
 
 function ns.CreateEventsSection(parent)
     local section = { search = true }
-    local state = { key = nil, questID = nil, myLevel = false }
+    local state = { key = nil, questID = nil, myLevel = ns.char and ns.char.eventsMyLevel or false }
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetAllPoints()
     section.frame = frame
@@ -361,6 +361,7 @@ function ns.CreateEventsSection(parent)
     levelCheck:SetPoint("RIGHT", levelLabel, "LEFT", 0, 0)
     levelCheck:SetScript("OnClick", function(self)
         state.myLevel = self:GetChecked() and true or false
+        ns.char.eventsMyLevel = state.myLevel -- se recuerda (por personaje)
         ns.RefreshUI()
     end)
     ns.AddTooltip(levelCheck, L.EV_MY_LEVEL_TOOLTIP)

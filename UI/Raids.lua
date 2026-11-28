@@ -48,8 +48,8 @@ local ART = {
         bg = { { ns.ART .. "card_BARROW", CROP.own } },
     },
 }
-local PANELS = { "overview", "loot", "model", "map", "attune" }
-local TABS = { "overview", "loot", "model", "attune" } -- el mapa se abre con "Ver mapa" del Resumen
+local PANELS = { "overview", "loot", "model", "map", "sets", "attune" }
+local TABS = { "overview", "loot", "sets", "model", "attune" } -- Conjuntos, junto al Botin -- el mapa se abre con "Ver mapa" del Resumen
 local SIDE_ICON = { overview = "TabOverview", loot = "TabLoot", model = "TabModel" }
 local KEY_ICON = "Interface\\Icons\\INV_Misc_Key_14"
 local RAID_ICON = "Interface\\LFGFrame\\LFGIcon-Raid"
@@ -916,11 +916,12 @@ local function CreatePage(parent, section)
     right:SetPoint("TOPLEFT", spine + 20, -24)
     right:SetPoint("BOTTOMRIGHT", -26, 18)
     page.panels = { overview = CreateOverview(right), loot = CreateLoot(right), model = CreateModel(right),
-        map = CreateMapPanel(page), attune = ns.CreateAttunePanel(left, right) }
+        map = CreateMapPanel(page), attune = ns.CreateAttunePanel(left, right), sets = ns.CreateSetsPanel(right) }
 
     -- Pestanas del borde derecho, las del Diario (como las del libro de mazmorras)
     page.tabs = {}
-    local labels = { overview = L.TAB_OVERVIEW, loot = L.LOOT, model = L.TAB_MODEL, attune = L.RAID_TAB_ATTUNE }
+    local labels = { overview = L.TAB_OVERVIEW, loot = L.LOOT, model = L.TAB_MODEL, attune = L.RAID_TAB_ATTUNE,
+        sets = L.LOOT_SETS }
     local previous
     for _, key in ipairs(TABS) do
         local tab = CreateFrame("Button", nil, page)
@@ -986,6 +987,12 @@ local function CreatePage(parent, section)
             self.tabs.attune.icon:SetTexture(C_Item and C_Item.GetItemIconByID
                 and C_Item.GetItemIconByID(raid.attunement.item) or KEY_ICON)
         end
+        -- Conjuntos solo si alguno tiene pieza aqui (Onyxia: los cascos de Tier 2 y otros)
+        local hasSets = #ns.ItemSetsIn(raid) > 0
+        self.tabs.sets:SetShown(hasSets)
+        if hasSets then self.tabs.sets.icon:SetTexture(ns.ItemSetsIcon(raid)) end
+        ns.StackSideTabs(self.tabs, TABS, self)
+        if tab == "sets" and not hasSets then tab = "overview" end
         if tab == "attune" and not attune then tab = "overview" end
         if tab == "map" and not ns.DungeonMaps(raid) then tab = "overview" end
         self.bossArea:SetShown(tab ~= "attune" and tab ~= "map")

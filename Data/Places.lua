@@ -471,6 +471,15 @@ ns.Places = {
     ["npc:11555"] = { npcID = 11555, name = "Gorn One Eye", mapID = 1448, x = 65.2, y = 2.6 },
     ["npc:239822"] = { npcID = 239822, name = "Commander Truesong", mapID = 1447, x = 11.8, y = 78.3 },
     ["item:5791"] = { itemID = 5791, mapID = 1441, x = 30.7, y = 24.4 }, -- junto al cadaver de Henrig Lonebrow, al pie del Gran Elevador
+    -- PNJ de las misiones previas opcionales (FDJ 2.1.8)
+    ["name:Beldin Steelgrill"] = { name = "Beldin Steelgrill", mapID = 1426, x = 50.4, y = 49.1 },
+    ["name:Llana"] = { name = "Llana", mapID = 1440, x = 35.0, y = 48.5 },
+    ["name:First Mate Fitzsimmons"] = { name = "First Mate Fitzsimmons", mapID = 1437, x = 10.8, y = 59.6 },
+    ["name:Brother Crowley"] = { name = "Brother Crowley", mapID = 1453, x = 52.6, y = 43.2 },
+    ["name:Brother Anton"] = { name = "Brother Anton", mapID = 1443, x = 66.4, y = 7.8 },
+    ["name:Ivy Leafrunner"] = { name = "Ivy Leafrunner", mapID = 1448, x = 51.0, y = 81.6 },
+    ["name:Wynd Nightchaser"] = { name = "Wynd Nightchaser", mapID = 1452, x = 52.0, y = 30.4 },
+    ["name:Daryn Lightwind"] = { name = "Daryn Lightwind", mapID = 1438, x = 55.4, y = 92.2 },
 }
 
 -- Donde se consigue un objeto que pide una mision (need): clic en su tarjeta, marcador ahi

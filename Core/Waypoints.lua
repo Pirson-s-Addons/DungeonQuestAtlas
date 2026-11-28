@@ -136,15 +136,14 @@ end
 
 -- Abre el mapa del mundo en ese mapa, para ver el pin recien puesto. Con mando no lo abre
 -- (ver ns.GamepadUI), pero si ya esta abierto lo lleva a ese mapa.
--- C_Map.OpenWorldMap tiene restricciones (en combate puede no abrir): con pcall.
+-- C_Map.OpenWorldMap (del cliente): tiene restricciones (HasRestrictions) y en combate da
+-- ADDON_ACTION_BLOCKED, que pcall no para: en combate no se abre. No usar el OpenWorldMap de
+-- Lua ni ShowUIPanel: abierto desde el addon, el mapa queda contaminado y al cerrarlo con
+-- Esc en combate el juego culpa a DQA de sus propios pines (SetPassThroughButtons).
 function ns.OpenMapAt(mapID)
     if not (mapID and WorldMapFrame) then return end
-    if ns.GamepadUI() then
-        -- no se abre: solo se cambia el mapa si ya esta a la vista (abajo)
-    elseif C_Map.OpenWorldMap then
+    if not (ns.GamepadUI() or InCombatLockdown()) and C_Map.OpenWorldMap then
         pcall(C_Map.OpenWorldMap, mapID)
-    elseif ShowUIPanel then
-        pcall(ShowUIPanel, WorldMapFrame)
     end
     if WorldMapFrame:IsShown() and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, mapID) end
 end
@@ -183,7 +182,10 @@ function ns.GuideNextStep(questID)
     local q = ns.Quests[questID]
     local chain = q and type(q.chain) == "table" and q.chain or {}
     for i, id in ipairs(chain) do
-        local nextID = chain[i + 1]
+        -- El siguiente paso obligatorio: las previas opcionales se saltan (Starfall tras To Winterspring!)
+        local j = i + 1
+        while chain[j] and ns.IsBreadcrumb(chain[j]) do j = j + 1 end
+        local nextID = chain[j]
         if id == questID and nextID and not C_QuestLog.IsQuestFlaggedCompleted(nextID) then
             local place = ns.QuestPlaces(nextID, "starts")[1]
             local who = place and ns.PlaceName(place) or L.UNKNOWN

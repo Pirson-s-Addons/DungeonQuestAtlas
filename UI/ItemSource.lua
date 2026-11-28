@@ -55,6 +55,15 @@ function ns.ItemSources(itemID)
     return itemID and index[itemID]
 end
 
+-- Todos los objetos con origen en el atlas (Probador, vista por ranura), ordenados
+function ns.ItemSourceIDs()
+    if not index then Build() end
+    local list = {}
+    for id in pairs(index) do list[#list + 1] = id end
+    table.sort(list)
+    return list
+end
+
 local function SourceName(e)
     local where = ns.DungeonName(e.d)
     if e.quest then return "|cffffd100!|r " .. ns.QuestTitle(e.quest) .. " - " .. where end
@@ -101,5 +110,7 @@ if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataTy
         lastItem = itemID
         local line = ns.ItemSourceLine(itemID)
         if line then tooltip:AddLine(line, 1, 1, 1) end
+        local tier, set = ns.ItemTier(itemID)
+        if tier then tooltip:AddLine(tier .. ": " .. set, 0.4, 0.8, 1) end
     end)
 end

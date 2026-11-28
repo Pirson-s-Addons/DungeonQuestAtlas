@@ -219,7 +219,12 @@ end
 
 -- Paso en el que vas de una cadena (y su posicion), o nil si no la has empezado o la
 -- has acabado. Va tras el ultimo hecho: un paso opcional saltado no te devuelve atras.
-local function ChainStep(chain)
+local function ChainStep(fullChain)
+    -- Las previas opcionales no son "el siguiente paso", pero hacerlas si empieza la cadena
+    local chain, started = ns.RequiredSteps(fullChain), false
+    for _, id in ipairs(fullChain) do
+        if ns.IsBreadcrumb(id) and (ns.IsQuestDone(id) or InLog(id)) then started = true end
+    end
     local last = 0
     for i, id in ipairs(chain) do
         if ns.IsQuestDone(id) then last = i
@@ -227,7 +232,7 @@ local function ChainStep(chain)
     end
     local id = chain[last + 1]
     if not id then return end
-    local started = last > 0 or InLog(id)
+    started = started or last > 0 or InLog(id)
     for _, before in ipairs(ns.Quests[id] and ns.Quests[id].after or {}) do
         started = started or C_QuestLog.IsQuestFlaggedCompleted(before)
     end
@@ -261,7 +266,8 @@ function ns.JourneyPlan()
                 local nextID, step = ChainStep(q.chain)
                 local nq = nextID and ns.Quests[nextID]
                 if nq and Mine(nq) and EventOpen(nq) and ns.QuestStatus(nextID) ~= ns.STATUS_READY then
-                    plan.chains[#plan.chains + 1] = { id = nextID, level = nq.level or 0, step = step, total = #q.chain }
+                    plan.chains[#plan.chains + 1] = { id = nextID, level = nq.level or 0, step = step,
+                        total = #ns.RequiredSteps(q.chain) }
                 end
             end
         end

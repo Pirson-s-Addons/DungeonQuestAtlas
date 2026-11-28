@@ -592,9 +592,8 @@ L["LOOT_SLOT_ANY"] = "Any slot"
 L["LOOT_CLASS_TOOLTIP"] = "Only what this class can wear and wield (plate and mail too before level 40)."
 L["LOOT_LOADING"] = "Loading %d items..."
 L["TIER_TITLE"] = "Tier sets"
-L["TIER_ICON_TIP"] = "Your class's Tier 0 and Tier 0.5 sets: every piece, where it drops and which ones you have.\nRight-click: hide (Options > Adventure Mode brings it back)."
-L["TIER_0"] = "Tier 0"
-L["TIER_05"] = "Tier 0.5"
+L["TIER_ICON_TIP"] = "Your class's tier sets: every piece, where it drops and which ones you have.\nRight-click: hide (Options > Adventure Mode brings it back)."
+L["TIER_N"] = "Tier %s"
 L["TIER_MY_CLASS"] = "My class"
 L["TIER05_FROM"] = "Tier 0.5 quest: %s"
 L["TIER05_HOWTO"] = "Tier 0.5 pieces are rewards of the Tier 0.5 quest chain: hover a piece to see which quest gives it."
@@ -643,6 +642,81 @@ L["GRID_COLS_TOOLTIP"] = "How many cards each row of that tab shows, from 2 to 5
 L["GRID_MENU"] = "Cards: %d"
 L["GRID_MENU_TITLE"] = "Cards per row"
 L["GRID_MENU_ITEM"] = "%d per row"
+
+-- JcJ (UI/PvP.lua)
+L["TAB_PVP"] = "PvP"
+L["PVP_HONOR"] = "Honor & Ranks"
+L["PVP_SUPPLIES"] = "Supplies"
+L["PVP_VENDOR"] = "Quartermaster"
+L["PVP_VENDOR_TIP"] = "Marks the quartermaster who sells these rewards and opens the map."
+L["PVP_SETS"] = "Premier sets"
+L["PVP_RANK_REWARDS"] = "Rank rewards"
+L["PVP_WEAPONS"] = "Rank 14 weapons"
+L["PVP_COST"] = "Cost: %s"
+L["PVP_UPGRADE"] = "Upgrade: %s, rank %d and %s Honor"
+L["PVP_UPGRADE_FROM"] = "Upgrade of: %s"
+
+-- Probador (UI/DressingRoom.lua)
+L["TRYON"] = "Try on"
+L["TRYON_TIP"] = "Shows the set on your character in the dressing room."
+L["TRYON_TITLE"] = "Dressing room"
+L["TRYON_HINT"] = "Drag to turn, scroll to zoom. Click a piece to take it off or put it back."
+L["TRYON_UNDRESS"] = "Undress"
+L["TRYON_UNDRESS_TIP"] = "Nothing on: click the pieces to put them on one by one."
+L["TRYON_MINE"] = "My gear"
+L["TRYON_MINE_TIP"] = "Your gear without the set, to compare."
+L["TRYON_ALL"] = "All pieces"
+L["TRYON_ALL_TIP"] = "Puts every piece of the set back on."
+
+-- Conjuntos de objetos (UI/ItemSets.lua)
+L["LOOT_SETS"] = "Item sets"
+
+-- Probador (UI/Wardrobe.lua)
+L["TAB_WARDROBE"] = "Dressing room"
+L["WR_MODE_SLOT"] = "By slot"
+L["WR_MODE_MISSING"] = "Missing"
+L["WR_ALL_TYPES"] = "All types"
+L["WR_MY_CLASS_TIP"] = "Only what your class can wear."
+L["WR_SET_TIP"] = "Click: put on the whole set. Click a piece: only that one."
+L["WR_OUTFITS"] = "Outfits"
+L["WR_SAVE"] = "Save"
+L["WR_SAVE_TIP"] = "Save this outfit with a name (the same name overwrites it)."
+L["WR_SAVE_PROMPT"] = "Outfit name:"
+L["WR_DELETE"] = "Delete"
+L["WR_DELETE_TIP"] = "Delete the chosen outfit."
+L["WR_COLLECTED"] = "Appearance in your collection"
+L["WR_NOT_COLLECTED"] = "Appearance you don't have yet"
+L["WR_SLOT_TIP"] = "Click: pick a piece for this slot. Right-click: empty it."
+L["WR_UNDRESS_TIP"] = "The outfit with nothing underneath."
+L["WR_MINE_TIP"] = "The outfit over the gear you are wearing."
+L["WR_CLEAR"] = "Empty"
+L["WR_CLEAR_TIP"] = "Take every piece off the outfit."
+L["WR_NOTHING_MISSING"] = "You have everything in this outfit."
+
+L["WR_UNSAVED"] = "Unsaved outfit"
+L["WR_SUMMARY"] = "%d pieces · %d in your collection"
+L["WR_MODEL_TIP"] = "Drag to turn, scroll to zoom, double-click for the starting view."
+
+-- Tema claro u oscuro (UI/Theme.lua)
+L["THEME_DARK"] = "Dark theme"
+L["THEME_LIGHT"] = "Light theme"
+L["THEME_TOOLTIP"] = "Switches the window between the light parchment and dark paper."
+
+-- Misiones previas opcionales y Gema de Kor (FDJ 2.1.8)
+L["BREADCRUMB_TAG"] = "optional"
+L["BREADCRUMB_NOTE"] = "Optional lead-in quest: it only sends you to whoever gives the next one. You don't need it."
+L["QUEST_WARN_KORGEM_A"] = "Also pick up Seeking the Kor Gem from Thundris Windweaver in Auberdine (Darkshore): he purifies the Corrupted Kor Gem, which drops from the Blackfathom Tide Priestesses and Oracles at the entrance and from the Sea Witches inside."
+L["QUEST_WARN_KORGEM_H"] = "Also pick up Seeking the Kor Gem from Ulric Frostveil at Zoram'gar Outpost (Ashenvale): he purifies the Corrupted Kor Gem, which drops from the Blackfathom Tide Priestesses and Oracles at the entrance and from the Sea Witches inside."
+
+-- Estadisticas del historial de partidas
+L["RUN_STATS"] = "Statistics"
+L["RUN_STATS_TIP"] = "Totals of all your runs and your best time in each dungeon. Click again to see the chosen run."
+L["RUN_STATS_SUB"] = "All your runs"
+L["RUN_STATS_TOTAL"] = "Totals"
+L["RUN_STATS_RUNS"] = "Runs"
+L["RUN_STATS_RUNS_VALUE"] = "%d (%d finished)"
+L["RUN_BEST"] = "Best time per dungeon"
+L["RUN_NOT_FINISHED"] = "not finished"
 
 -- Tiene que ser lo ultimo del fichero (Core.ApplyLanguage copia de aqui)
 local english = {}
