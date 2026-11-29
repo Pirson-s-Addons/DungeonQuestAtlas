@@ -44,6 +44,8 @@ local function CreateCard(row, onSelect)
     -- en los idiomas que la tienen)
     card.name = card:CreateFontString(nil, "OVERLAY", "QuestTitleFontBlackShadow")
     ns.SetTitleFont(card.name, TITLE)
+    -- De 3 a 5 por fila: la experiencia abajo a la derecha y el progreso de misiones justo
+    -- encima (UpdateCard). Con 2 (banner) lo coloca ns.MakeBannerCard.
     card.name:SetPoint("TOPLEFT", 8, -14)
     card.name:SetPoint("TOPRIGHT", -8, -14)
     card.name:SetJustifyH("CENTER")
@@ -53,6 +55,20 @@ local function CreateCard(row, onSelect)
     card.info:SetPoint("BOTTOMLEFT", 12, 11)
     card.progress = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     card.progress:SetPoint("BOTTOMRIGHT", -12, 11)
+    -- Nivel al que llegas con sus misiones (ns.PredictXP)
+    -- Pildora oscura con borde: "[PE] +40.000 PE  ▲ Nivel 45" (con 5 por fila, "▲ 45" o "+12k")
+    local chip = CreateFrame("Frame", nil, card, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    chip:SetHeight(20)
+    chip:SetPoint("BOTTOMRIGHT", -8, 7)
+    if chip.SetBackdrop then
+        chip:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 10, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+        chip:SetBackdropColor(0, 0, 0, 0.8)
+        chip:SetBackdropBorderColor(0.8, 0.65, 0.3, 0.9)
+    end
+    chip.text = chip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    chip.text:SetPoint("CENTER", 0, 0)
+    card.xp = chip
     -- Modo aventura: candado sobre la ilustracion apagada (UI/JournalMode.lua)
     card.lock = card:CreateTexture(nil, "OVERLAY")
     card.lock:SetSize(34, 34)
@@ -93,11 +109,27 @@ local function CreateCard(row, onSelect)
         elseif ns.char.unlocked[d.key] then GameTooltip:AddLine(L.LAST_BOSS_KILLED, 0.25, 1, 0.25) end
         local killed, bosses = ns.BossKillProgress(d)
         if killed > 0 then GameTooltip:AddLine(L.BOSSES_PROGRESS:format(killed, bosses), 1, 0.4, 0.4) end
+        local p = ns.PredictXP(d, ns.FactionFilter())
+        if p then
+            local lvl, cur, max = UnitLevel("player"), UnitXP("player"), UnitXPMax("player")
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(L.XP_NOW:format(lvl, ns.Num(cur), ns.Num(max),
+                max > 0 and math.floor(cur / max * 100) or 0), 1, 1, 1)
+            GameTooltip:AddLine(L.XP_QUESTS:format(p.count, ns.Num(p.gained)), 1, 0.82, 0)
+            GameTooltip:AddLine(L.XP_AFTER:format((p.approx and "~" or "") .. ns.FormatPrediction(p)), 0.25, 1, 0.25)
+            local avg = ns.RunXPAverage(d)
+            local withMobs = avg and ns.PredictXP(d, ns.FactionFilter(), avg)
+            if withMobs then
+                GameTooltip:AddLine(L.XP_WITH_MOBS:format(ns.Num(avg), ns.FormatPrediction(withMobs)), 0.7, 0.7, 0.7, true)
+            end
+        end
         GameTooltip:AddLine(hideHint, 0.5, 0.5, 0.5)
         GameTooltip:Show()
     end)
     card:SetScript("OnLeave", GameTooltip_Hide)
-    if BANNER then ns.MakeBannerCard(card, TITLE, card.progress, card.info) end
+    if BANNER then
+        ns.MakeBannerCard(card, TITLE, card.progress, card.info, card.xp)
+    end
     return card
 end
 
@@ -119,7 +151,32 @@ local function UpdateCard(card, d)
         progress = ns.StatusMarkup(ns.STATUS_COMPLETED, 14) .. " " .. GREEN .. L.LAST_BOSS_KILLED .. "|r"
     end
     card.progress:SetText(progress)
+    local p = ns.PredictXP(d, ns.FactionFilter())
+    local chip = card.xp
     local locked = ns.IsDungeonLocked(d)
+    chip:SetShown(p ~= nil and not locked)
+    if not BANNER then -- el progreso encima de la pildora, o abajo del todo si no hay
+        card.progress:ClearAllPoints()
+        card.progress:SetPoint("BOTTOMRIGHT", -12, chip:IsShown() and 32 or 11)
+    end
+    if p then
+        local icon, up = "|TInterface\\Icons\\XP_Icon:14:14:0:0:64:64:6:58:6:58|t ", p.level > UnitLevel("player")
+        local arrow = "|TInterface\\Buttons\\Arrow-Up-Up:14:14|t|cff40ff40"
+        local short = p.gained >= 1000 and math.floor(p.gained / 1000 + 0.5) .. "k" or tostring(p.gained)
+        -- De mas a menos completo; la primera que quepa al lado de los niveles (abajo a la izquierda)
+        local options = {
+            icon .. "|cffffffff" .. L.XP_CHIP:format(ns.Num(p.gained)) .. "|r"
+                .. (up and ("   " .. arrow .. L.XP_CHIP_UP:format(p.level) .. "|r") or ""),
+            icon .. "|cffffffff+" .. short .. "|r" .. (up and ("  " .. arrow .. p.level .. "|r") or ""),
+            up and (icon .. arrow .. p.level .. "|r") or (icon .. "|cffffffff+" .. short .. "|r"),
+        }
+        local room = CARD_W - 12 - (card.info:GetStringWidth() or 0) - 8 - 10 -- margen izq., niveles, hueco, margen der.
+        for i, text in ipairs(options) do
+            chip.text:SetText(text)
+            if chip.text:GetStringWidth() + 16 <= room or i == #options then break end
+        end
+        chip:SetWidth(chip.text:GetStringWidth() + 16)
+    end
     card.art:SetDesaturated(locked)
     card.art:SetVertexColor(locked and 0.4 or 1, locked and 0.4 or 1, locked and 0.4 or 1)
     card.lock:SetShown(locked)

@@ -32,6 +32,12 @@ local PAGES = {
     { key = "MAP", art = "SFK", action = function() ns.ShowDungeonMap(CurrentDungeon(true)) end },
     { key = "BOSSES", art = "BRD", action = function() ns.ShowBoss(CurrentDungeon(), 1) end },
     { key = "WORLDMAP", art = "ST", action = OpenWorldMap },
+    { key = "PROGRESS", art = "ULDA", action = function() ns.ShowSection("dungeons") end },
+    { key = "LOOT", art = "SCHOLO", action = function() ns.ShowSection("dungeons") end },
+    { key = "RUNS", art = "GNOMER", action = function() ns.ToggleRunHistory() end },
+    { key = "JOURNEYS", art = "RFK", action = function() ns.ShowSection("journeys") end },
+    { key = "RAIDS", art = "UBRS", action = function() ns.ShowSection("raids") end },
+    { key = "WARDROBE", art = "SM_CATH", action = function() ns.ShowSection("wardrobe") end },
     { key = "COMMANDS", action = function() ns.OpenOptions() end },
 }
 ns.TUTORIAL_PAGES = PAGES

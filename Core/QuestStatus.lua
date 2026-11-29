@@ -188,6 +188,84 @@ function ns.DungeonProgress(d, faction)
     return done, total
 end
 
+-- PE para pasar de cada nivel al siguiente (tabla de WoW Classic, la misma de Forever:
+-- 44 -> 45 = 111800, comprobado en el juego). Si UnitXPMax no coincide en tu nivel, se escala.
+local XP_TABLE = { 400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600, 8800, 10100, 11400, 12900,
+    14400, 16000, 17700, 19400, 21300, 23200, 25200, 27300, 29400, 31700, 34000, 36400, 38900, 41400,
+    44300, 47400, 50800, 54500, 58600, 62800, 67100, 71600, 76100, 80800, 85700, 90700, 95800, 101000,
+    106300, 111800, 117500, 123200, 129100, 135100, 141200, 147500, 153900, 160400, 167100, 173900,
+    180800, 187900, 195000, 202300, 209800 }
+ns.XP_TABLE = XP_TABLE
+ns.MAX_LEVEL = #XP_TABLE + 1
+
+-- XP de Classic segun lo que te pasas del nivel de la mision (6 niveles: 80 %... 10+: 10 %)
+local function ScaledXP(xp, questLevel, level)
+    local diff = level - (questLevel or level)
+    if diff <= 5 then return xp end
+    local f = ({ 0.8, 0.6, 0.4, 0.2 })[diff - 5] or 0.1
+    return math.floor(xp * f / 5 + 0.5) * 5
+end
+
+-- Media de PE de bichos y jefes en tus partidas terminadas de esa mazmorra (sin misiones)
+function ns.RunXPAverage(d)
+    local sum, n = 0, 0
+    for _, run in ipairs(ns.char and ns.char.runLog or {}) do
+        if run.key == d.key and run.finished and (run.xp or 0) > 0 then sum, n = sum + run.xp, n + 1 end
+    end
+    if n > 0 then return math.floor(sum / n) end
+end
+
+-- Prediccion: nivel y PE tras entregar las misiones pendientes de la mazmorra (y, si se pide,
+-- los bichos de la media de tus partidas). Va mision a mision de menor a mayor nivel, porque al
+-- subir a mitad las siguientes pueden dar menos. Devuelve nil a nivel maximo o sin nada que sumar.
+-- { level, xp, xpMax, gained, count, approx }
+function ns.PredictXP(d, faction, extra)
+    local level = UnitLevel("player")
+    if level >= ns.MAX_LEVEL then return end
+    local xp, curMax = UnitXP("player"), UnitXPMax("player")
+    local scale = (curMax and curMax > 0 and XP_TABLE[level]) and curMax / XP_TABLE[level] or 1
+    local pending = {}
+    for _, id in ipairs(d.quests) do
+        local q = ns.Quests[id] or {}
+        if ns.MatchesFaction(q, faction) and ns.IsForMe(q) and not q.unavailable and not q.repeatable
+            and not ns.IsQuestLost(id) and not IsCompleted(id) then
+            pending[#pending + 1] = { id = id, q = q }
+        end
+    end
+    if #pending == 0 and not extra then return end
+    table.sort(pending, function(a, b) return (a.q.level or 0) < (b.q.level or 0) end)
+    local gained, approx = 0, false
+    local function Add(amount)
+        gained = gained + amount
+        xp = xp + amount
+        while level < ns.MAX_LEVEL and xp >= math.floor(XP_TABLE[level] * scale) do
+            xp = xp - math.floor(XP_TABLE[level] * scale)
+            level = level + 1
+        end
+    end
+    for _, p in ipairs(pending) do
+        local fromLog = GetQuestLogRewardXP and GetQuestLogRewardXP(p.id)
+        if fromLog and fromLog > 0 then
+            Add(fromLog)
+        elseif p.q.xp then
+            approx = true
+            Add(ScaledXP(p.q.xp, p.q.level, level))
+        end
+    end
+    if extra then approx = true; Add(extra) end
+    if gained == 0 then return end
+    local xpMax = level < ns.MAX_LEVEL and math.floor(XP_TABLE[level] * scale) or 0
+    return { level = level, xp = xp, xpMax = xpMax, gained = gained, count = #pending, approx = approx }
+end
+
+function ns.Num(n) return BreakUpLargeNumbers and BreakUpLargeNumbers(n) or tostring(n) end
+
+-- "45 (5 %)" o "Nv 60"
+function ns.FormatPrediction(p)
+    if p.xpMax == 0 then return tostring(p.level) end
+    return ("%d (%d%%)"):format(p.level, math.floor(p.xp / p.xpMax * 100))
+end
+
 -- Color como la dificultad de mision, con el nivel medio de la mazmorra:
 -- rojo / naranja / amarillo / verde / gris
 local COLORS = { red = "ffff1a1a", orange = "ffff8040", yellow = "ffffff00", green = "ff40c040", gray = "ff808080" }

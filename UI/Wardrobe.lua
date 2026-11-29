@@ -42,6 +42,10 @@ local SLOTS = {
         INVTYPE_WEAPONOFFHAND = true, INVTYPE_WEAPON = true } },
     { "RANGED", 18, "RANGEDSLOT", { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true } },
 }
+-- Ranuras con tipo de armadura (tela, cuero, malla, placas): en las demas (espalda, camisa,
+-- tabardo, armas, escudos...) el filtro de armadura no sirve, ni se ensena ni se aplica
+local ARMOR_SLOTS = { HEAD = true, SHOULDER = true, CHEST = true, WRIST = true, HANDS = true, WAIST = true, LEGS = true, FEET = true }
+local EMPTY_ICON = { BACK = "Chest", WRIST = "Wrists", MAINHAND = "MainHand", SECONDARYHAND = "SecondaryHand" }
 local SLOT_BY_KEY = {}
 for _, s in ipairs(SLOTS) do SLOT_BY_KEY[s[1]] = s end
 local HAND = { MAINHAND = "MAINHANDSLOT", SECONDARYHAND = "SECONDARYHANDSLOT" }
@@ -577,6 +581,14 @@ function ns.CreateWardrobeSection(parent)
         else
             b:SetPoint("TOPRIGHT", 0, -32 - rowIndex * SLOT_STEP)
         end
+        -- Fondo y borde siempre visibles: la ranura vacia se ve aunque el icono vacio no cargue
+        local bg = b:CreateTexture(nil, "BACKGROUND")
+        bg:SetPoint("TOPLEFT", -2, 2)
+        bg:SetPoint("BOTTOMRIGHT", 2, -2)
+        bg:SetColorTexture(0.35, 0.3, 0.22, 1)
+        local inner = b:CreateTexture(nil, "BORDER")
+        inner:SetAllPoints()
+        inner:SetColorTexture(0.05, 0.05, 0.05, 0.9)
         b.icon = b:CreateTexture(nil, "ARTWORK")
         b.icon:SetAllPoints()
         b.border = b:CreateTexture(nil, "OVERLAY")
@@ -596,8 +608,10 @@ function ns.CreateWardrobeSection(parent)
         b.glow:SetPoint("CENTER")
         b.glow:SetSize(SLOT_SIZE * 1.9, SLOT_SIZE * 1.9)
         b.glow:Hide()
-        local _, emptyIcon = GetInventorySlotInfo and GetInventorySlotInfo(s[3])
-        b.emptyIcon = emptyIcon
+        local ok, _, emptyIcon = pcall(GetInventorySlotInfo or error, s[3])
+        -- Respaldo: las siluetas de la ventana de personaje (Classic nombra Wrists y SecondaryHand)
+        b.emptyIcon = ok and emptyIcon or ("Interface\\PaperDoll\\UI-PaperDoll-Slot-"
+            .. (EMPTY_ICON[s[1]] or (s[1]:sub(1, 1) .. s[1]:sub(2):lower())))
         b.slot = s
         b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         b.padAlt = "WR_CLEAR" -- con mando, X la vacia (UI/GamepadNav.lua)
@@ -618,6 +632,10 @@ function ns.CreateWardrobeSection(parent)
                 GameTooltip:AddLine(" ")
                 GameTooltip:AddLine(ns.AppearanceCollected(id) and L.WR_COLLECTED or L.WR_NOT_COLLECTED,
                     ns.AppearanceCollected(id) and 0.25 or 1, ns.AppearanceCollected(id) and 0.85 or 0.4, 0.25)
+            elseif self.worn and GameTooltip.SetInventoryItem then
+                GameTooltip:SetInventoryItem("player", s[2])
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine(L.TRYON_MINE, 0.6, 0.6, 0.6)
             else
                 GameTooltip:SetText(SlotName(s), 1, 0.82, 0)
             end
@@ -671,10 +689,16 @@ function ns.CreateWardrobeSection(parent)
                 if color then b.border:SetVertexColor(color.r, color.g, color.b) end
                 b.check:SetShown(ns.AppearanceCollected(id))
             else
-                b.icon:SetTexture(b.emptyIcon)
+                -- Con "Mi equipo" debajo: la pieza que llevas en esa ranura, apagada (no es del atuendo)
+                local worn = Outfit().base ~= "naked" and GetInventoryItemID and GetInventoryItemID("player", b.slot[2])
+                b.worn = worn or nil
+                b.icon:SetTexture(worn and (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(worn)
+                    or ns.ItemInfo(worn).icon) or b.emptyIcon)
                 b.border:Hide()
                 b.check:Hide()
             end
+            b.icon:SetAlpha(id == nil and b.worn and 0.45 or 1)
+            if id then b.worn = nil end
             b.glow:SetShown(state.mode == "slot" and state.slot == b.slot[1])
         end
         -- Titulo: el atuendo guardado (con * si lo has cambiado) o "sin guardar"; y el resumen
@@ -722,7 +746,11 @@ function ns.CreateWardrobeSection(parent)
         modeMenu:OverrideText(state.mode == "sets" and L.LOOT_SETS or state.mode == "slot" and L.WR_MODE_SLOT or L.WR_MODE_MISSING)
         slotMenu:SetShown(state.mode == "slot")
         slotMenu:OverrideText(SlotName(SLOT_BY_KEY[state.slot]))
-        armorMenu:SetShown(state.mode == "slot")
+        local armorSlot = ARMOR_SLOTS[state.slot]
+        armorMenu:SetShown(state.mode == "slot" and armorSlot)
+        mine:ClearAllPoints() -- sin desplegable de armadura, "Mi clase" ocupa su sitio
+        if armorMenu:IsShown() then mine:SetPoint("LEFT", armorMenu, "RIGHT", 8, 0)
+        else mine:SetPoint("TOPLEFT", modeMenu, "BOTTOMLEFT", 4, -6) end
         armorMenu:OverrideText(ArmorName(state.armor))
         mine:SetShown(state.mode ~= "missing")
         mineText:SetShown(state.mode ~= "missing")
@@ -740,13 +768,13 @@ function ns.CreateWardrobeSection(parent)
                 end
             end
             setList:SetItems(list)
-            empty:SetText(L.NO_RESULTS or "")
+            empty:SetText(L.LOOT_NONE or "")
             empty:SetShown(#list == 0)
         elseif state.mode == "slot" then
             local list = {}
             for _, id in ipairs(SlotItems(state.slot)) do
                 local _, _, _, _, _, classID, sub = Instant(id)
-                local ok = (state.armor == 0 or (classID == 4 and sub == state.armor))
+                local ok = (state.armor == 0 or not armorSlot or (classID == 4 and sub == state.armor))
                     and (not state.mine or ns.ClassCanUse(id, class))
                 if ok and search then
                     local name = GetItemInfo(id)
@@ -755,7 +783,7 @@ function ns.CreateWardrobeSection(parent)
                 if ok then list[#list + 1] = { id = id, slot = state.slot } end
             end
             itemList:SetItems(list)
-            empty:SetText(L.NO_RESULTS or "")
+            empty:SetText(L.LOOT_NONE or "")
             empty:SetShown(#list == 0)
         else
             local list = {}

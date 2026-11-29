@@ -14,7 +14,7 @@ local L = ns.L
 --   Misiones, la izquierda pasa a ser la lista de misiones);
 --   mapa ("Ver mapa"): el plano de la mazmorra, "Principal > Mazmorra > Mapa".
 -- Pestanas abajo, las secciones de la Guia: Viajes, Registro de viajero,
--- Mazmorras, Bandas, JcJ, Tutoriales y Probador (SECTIONS). Mazmorras es la de antes (portada,
+-- Mazmorras, Bandas, JcJ, Probador y Tutoriales (SECTIONS). Mazmorras es la de antes (portada,
 -- libro y mapa); cada una de las demas vive en su fichero de UI/ y cumple el
 -- contrato de seccion (ver SECTIONS).
 -- Se arrastra, se cierra con Esc, recuerda su posicion y cambia de tamano con
@@ -80,8 +80,8 @@ local SECTIONS = {
     { key = "dungeons", label = "TAB_DUNGEONS" },
     { key = "raids", label = "TAB_RAIDS", create = "CreateRaidsSection" },
     { key = "pvp", label = "TAB_PVP", create = "CreatePvPSection" },
-    { key = "tutorials", label = "TAB_TUTORIALS", create = "CreateTutorialsSection" },
     { key = "wardrobe", label = "TAB_WARDROBE", create = "CreateWardrobeSection" },
+    { key = "tutorials", label = "TAB_TUTORIALS", create = "CreateTutorialsSection" },
 }
 
 function ns.GetSearch()
