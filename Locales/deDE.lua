@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Nach dem Abgeben: Stufe %s"
 L["XP_CHIP"] = "+%s EP"
 L["XP_CHIP_UP"] = "Stufe %d"
 L["XP_WITH_MOBS"] = "Mit Gegnern (Schnitt deiner Läufe, +%s EP): Stufe %s"
+
+L["MAP_LOCATE"] = "Meine Position auf der Dungeonkarte"
+L["MAP_LOCATING"] = "Suche deine Position..."
+L["MAP_LOCATE_FLOOR"] = "Du bist auf Ebene %d"
+L["CMD_LOCATE"] = "Diagnose deiner Position auf der Dungeonkarte (Test: nur ein Flugmeister)."

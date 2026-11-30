@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Po odevzdání: úroveň %s"
 L["XP_CHIP"] = "+%s ZK"
 L["XP_CHIP_UP"] = "Úroveň %d"
 L["XP_WITH_MOBS"] = "S nestvůrami (průměr tvých průchodů, +%s ZK): úroveň %s"
+
+L["MAP_LOCATE"] = "Moje pozice na mapě dungeonu"
+L["MAP_LOCATING"] = "Hledám tvou pozici..."
+L["MAP_LOCATE_FLOOR"] = "Jsi v patře %d"
+L["CMD_LOCATE"] = "Diagnostika tvé pozice na mapě dungeonu (test: jen jeden mistr letů)."

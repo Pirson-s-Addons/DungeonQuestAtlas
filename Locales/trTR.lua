@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Teslim edince: seviye %s"
 L["XP_CHIP"] = "+%s TP"
 L["XP_CHIP_UP"] = "Seviye %d"
 L["XP_WITH_MOBS"] = "Yaratıklarla (koşularının ortalaması, +%s TP): seviye %s"
+
+L["MAP_LOCATE"] = "Zindan haritasındaki konumum"
+L["MAP_LOCATING"] = "Konumun aranıyor..."
+L["MAP_LOCATE_FLOOR"] = "%d. kattasın"
+L["CMD_LOCATE"] = "Zindan haritasındaki konum tanılaması (test: yalnızca bir uçuş ustası)."

@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Dopo averle consegnate: livello %s"
 L["XP_CHIP"] = "+%s PE"
 L["XP_CHIP_UP"] = "Livello %d"
 L["XP_WITH_MOBS"] = "Con i mostri (media delle tue partite, +%s PE): livello %s"
+
+L["MAP_LOCATE"] = "La mia posizione sulla mappa della spedizione"
+L["MAP_LOCATING"] = "Ricerca della tua posizione..."
+L["MAP_LOCATE_FLOOR"] = "Sei al piano %d"
+L["CMD_LOCATE"] = "Diagnostica della tua posizione sulla mappa (test: un solo maestro di volo)."

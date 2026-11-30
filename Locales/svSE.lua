@@ -706,3 +706,8 @@ L["XP_AFTER"] = "När de lämnats in: nivå %s"
 L["XP_CHIP"] = "+%s XP"
 L["XP_CHIP_UP"] = "Nivå %d"
 L["XP_WITH_MOBS"] = "Med monster (snitt av dina rundor, +%s XP): nivå %s"
+
+L["MAP_LOCATE"] = "Min position på dungeonkartan"
+L["MAP_LOCATING"] = "Söker din position..."
+L["MAP_LOCATE_FLOOR"] = "Du är på våning %d"
+L["CMD_LOCATE"] = "Diagnostik av din position på dungeonkartan (test: bara en flygmästare)."

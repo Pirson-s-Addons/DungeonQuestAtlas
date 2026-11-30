@@ -706,3 +706,8 @@ L["XP_AFTER"] = "완료 후: 레벨 %s"
 L["XP_CHIP"] = "+%s 경험치"
 L["XP_CHIP_UP"] = "레벨 %d"
 L["XP_WITH_MOBS"] = "몬스터 포함 (평균, +%s 경험치): 레벨 %s"
+
+L["MAP_LOCATE"] = "던전 지도에서 내 위치"
+L["MAP_LOCATING"] = "위치를 찾는 중..."
+L["MAP_LOCATE_FLOOR"] = "%d층에 있습니다"
+L["CMD_LOCATE"] = "던전 지도 위치 진단 (테스트: 비행 조련사 한 명만)."

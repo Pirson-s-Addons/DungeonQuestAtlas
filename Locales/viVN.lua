@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Sau khi trả: cấp %s"
 L["XP_CHIP"] = "+%s KN"
 L["XP_CHIP_UP"] = "Cấp %d"
 L["XP_WITH_MOBS"] = "Kèm quái (trung bình các lượt, +%s KN): cấp %s"
+
+L["MAP_LOCATE"] = "Vị trí của tôi trên bản đồ hầm ngục"
+L["MAP_LOCATING"] = "Đang tìm vị trí của bạn..."
+L["MAP_LOCATE_FLOOR"] = "Bạn đang ở tầng %d"
+L["CMD_LOCATE"] = "Chẩn đoán vị trí trên bản đồ hầm ngục (thử nghiệm: chỉ một người quản lý bay)."

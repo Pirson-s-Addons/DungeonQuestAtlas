@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Ao entregá-las: nível %s"
 L["XP_CHIP"] = "+%s XP"
 L["XP_CHIP_UP"] = "Nível %d"
 L["XP_WITH_MOBS"] = "Com os monstros (média das suas partidas, +%s XP): nível %s"
+
+L["MAP_LOCATE"] = "Minha posição no mapa da masmorra"
+L["MAP_LOCATING"] = "Procurando sua posição..."
+L["MAP_LOCATE_FLOOR"] = "Você está no andar %d"
+L["CMD_LOCATE"] = "Diagnóstico da sua posição no mapa (teste: só um mestre de voo)."

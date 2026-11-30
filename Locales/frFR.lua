@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Après les avoir rendues : niveau %s"
 L["XP_CHIP"] = "+%s XP"
 L["XP_CHIP_UP"] = "Niveau %d"
 L["XP_WITH_MOBS"] = "Avec les monstres (moyenne de vos parties, +%s XP) : niveau %s"
+
+L["MAP_LOCATE"] = "Ma position sur le plan du donjon"
+L["MAP_LOCATING"] = "Recherche de votre position..."
+L["MAP_LOCATE_FLOOR"] = "Vous êtes à l'étage %d"
+L["CMD_LOCATE"] = "Diagnostic de votre position sur le plan (test : un seul maître de vol)."

@@ -706,3 +706,8 @@ L["XP_AFTER"] = "交付後：等級 %s"
 L["XP_CHIP"] = "+%s 經驗"
 L["XP_CHIP_UP"] = "等級 %d"
 L["XP_WITH_MOBS"] = "含怪物 (你的平均值，+%s 經驗)：等級 %s"
+
+L["MAP_LOCATE"] = "我在地城地圖上的位置"
+L["MAP_LOCATING"] = "正在尋找你的位置..."
+L["MAP_LOCATE_FLOOR"] = "你在第%d層"
+L["CMD_LOCATE"] = "地城地圖位置診斷（測試：僅一位飛行管理員）。"

@@ -706,3 +706,8 @@ L["XP_AFTER"] = "報告後：レベル %s"
 L["XP_CHIP"] = "+%s 経験値"
 L["XP_CHIP_UP"] = "レベル %d"
 L["XP_WITH_MOBS"] = "敵を含む (平均、+%s 経験値)：レベル %s"
+
+L["MAP_LOCATE"] = "ダンジョンマップ上の自分の位置"
+L["MAP_LOCATING"] = "位置を探しています..."
+L["MAP_LOCATE_FLOOR"] = "%d階にいます"
+L["CMD_LOCATE"] = "ダンジョンマップ上の位置の診断（テスト：フライトマスター1人のみ）。"

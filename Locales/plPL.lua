@@ -706,3 +706,8 @@ L["XP_AFTER"] = "Po ich oddaniu: poziom %s"
 L["XP_CHIP"] = "+%s PD"
 L["XP_CHIP_UP"] = "Poziom %d"
 L["XP_WITH_MOBS"] = "Z potworami (średnia twoich przejść, +%s PD): poziom %s"
+
+L["MAP_LOCATE"] = "Moja pozycja na mapie lochu"
+L["MAP_LOCATING"] = "Szukanie twojej pozycji..."
+L["MAP_LOCATE_FLOOR"] = "Jesteś na piętrze %d"
+L["CMD_LOCATE"] = "Diagnostyka pozycji na mapie lochu (test: tylko jeden mistrz lotów)."
