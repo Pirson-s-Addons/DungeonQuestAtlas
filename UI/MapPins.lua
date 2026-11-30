@@ -337,6 +337,7 @@ local function SetupMenu(button)
             ns.db.worldMapPlan = not ns.db.worldMapPlan
             ns.ApplyWorldMapPlan()
         end)
+        root:CreateCheckbox(L.MAP_LOCATE, function() return ns.db.mapLocate end, Toggle("mapLocate"))
         root:CreateDivider()
         root:CreateButton(L.MAP_MENU_OPEN, function()
             ns.HideWorldMap()

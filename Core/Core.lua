@@ -33,6 +33,7 @@ local DEFAULTS = {
     -- tamano de las caras de jefe (1 = 100 %; 0 las esconde)
     worldMapPlan = true,
     mapBossScale = 1,
+    mapLocate = true,     -- tu posicion en el plano dentro de la mazmorra (Core/Locator.lua)
     -- Ventana de la partida (UI/RunTracker.lua)
     trackerNever = false,
     trackerSolo = false,
@@ -561,6 +562,7 @@ function ns.CommandList()
         { "/dqa route <key> [clear]", L.CMD_ROUTE },
         { "/dqa clear", L.CMD_CLEAR },
         { "/dqa debug", L.CMD_DEBUG },
+        { "/dqa locate [test]", L.CMD_LOCATE },
     }
 end
 
@@ -593,6 +595,8 @@ function ns.HandleCommand(msg)
     elseif cmd == "debug" then
         ns.db.debug = not ns.db.debug
         ns.Print(ns.db.debug and L.DEBUG_ON or L.DEBUG_OFF)
+    elseif cmd == "locate" then
+        ns.Locator.Command(rest:lower())
     elseif cmd == "runs" then
         ns.ToggleRunHistory()
     elseif cmd == "rolls" then

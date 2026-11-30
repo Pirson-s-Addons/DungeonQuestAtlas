@@ -141,6 +141,7 @@ Data/BossNames.lua
 Data/Places.lua
 Data/QuestText.lua
 Data/Maps.lua
+Data/Locator.lua
 Data/MapMarks.lua
 Data/MapQuests.lua
 Data/Raids.lua
@@ -158,6 +159,7 @@ Core/Navigation.lua
 Core/Collector.lua
 Core/Integrations.lua
 Core/BossKills.lua
+Core/Locator.lua
 Core/RunLog.lua
 Core/Upgrades.lua
 Core/RollHistory.lua

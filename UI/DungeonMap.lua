@@ -14,6 +14,7 @@ local L = ns.L
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Art\\Maps\\"
 local MAP_W, MAP_H = 1002, 668 -- lo que se ve de las 4x3 piezas de 256
 local PIN = 24                 -- la cara; con el aro, la chincheta mide ~1,5 veces
+local PLAYER = 24              -- tu flecha en el plano (Core/Locator.lua)
 local MAX_ZOOM, ZOOM_STEP = 4, 1.25 -- rueda del raton: zoom hacia el cursor
 
 -- Planos de una mazmorra (o nil)
@@ -587,6 +588,66 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         self.dungeon, self.floors, self.index, self.focus, self.focusQuest = d, floors, nil, nil, nil
         self:ShowFloor(1)
     end
+
+    -- Tu posicion (Core/Locator.lua), mientras el plano esta a la vista y es el de la
+    -- mazmorra en la que estas. Flecha si el juego da hacia donde miras; si no, una estrella.
+    local player = CreateFrame("Frame", nil, canvas)
+    player:SetSize(PLAYER, PLAYER)
+    player:SetFrameLevel(canvas:GetFrameLevel() + 5)
+    player.icon = player:CreateTexture(nil, "OVERLAY")
+    player.icon:SetAllPoints()
+    player:Hide()
+    local locateText = viewport:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    locateText:SetPoint("TOP", 0, -12)
+    local tracker = CreateFrame("Frame", nil, viewport)
+    local nextCheck = 0
+    tracker:SetScript("OnHide", function()
+        ns.Locator.Release(plan)
+        player:Hide()
+        locateText:SetText("")
+    end)
+    tracker:SetScript("OnUpdate", function()
+        local now = GetTime()
+        if now < nextCheck then return end
+        nextCheck = now + 0.1
+        local floors, here = plan.floors, ns.Locator.CurrentInstance()
+        local rect = floors and type(floors[1].id) == "number" and ns.LocatorFloors[floors[1].id]
+        if not (rect and rect[5] == here and ns.Locator.Want(plan, here)) then
+            ns.Locator.Release(plan)
+            player:Hide()
+            locateText:SetText("")
+            return
+        end
+        local x, y = ns.Locator.Get()
+        player:Hide()
+        if not x then
+            locateText:SetText(L.MAP_LOCATING)
+            return
+        end
+        locateText:SetText("")
+        for i, floor in ipairs(floors) do
+            local px, py = ns.Locator.ToPlan(floor.id, x, y)
+            if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
+                if i == plan.index then
+                    local facing = ns.PlainText(GetPlayerFacing and GetPlayerFacing())
+                    if facing then
+                        player.icon:SetTexture("Interface\\Minimap\\MinimapArrow")
+                        player.icon:SetRotation(facing)
+                    else
+                        player.icon:SetTexture("Interface\\Cooldown\\star4")
+                        player.icon:SetRotation(0)
+                    end
+                    player:ClearAllPoints()
+                    player:SetPoint("CENTER", canvas, "TOPLEFT", px * canvas:GetWidth(), -py * canvas:GetHeight())
+                    player:Show()
+                    return
+                end
+                -- shortcut: sin cambio de planta automatico; la primera que te contiene (sin mirar la Z)
+                locateText:SetText(L.MAP_LOCATE_FLOOR:format(i))
+                return
+            end
+        end
+    end)
 
     viewport:EnableMouseWheel(true)
     viewport:SetScript("OnMouseWheel", function(self, delta)
