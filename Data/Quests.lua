@@ -425,7 +425,7 @@ ns.Quests = {
     [3982] = { level = 54, minLevel = 48, faction = "Horde", chain = { 3981, 3982, 4001, 4002, 4003, 4004 }, starts = { "npc:9020" }, ends = { "npc:9020" } },
     [4001] = { level = 54, minLevel = 48, faction = "Horde", chain = { 3981, 3982, 4001, 4002, 4003, 4004 }, starts = { "npc:9020" }, ends = { "npc:4949" } },
     [4002] = { level = 54, minLevel = 48, faction = "Horde", chain = { 3981, 3982, 4001, 4002, 4003, 4004 }, starts = { "npc:4949" }, ends = { "npc:4949" } },
-    [4022] = { level = 54, minLevel = 52, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, need = { { 10575, 1 } }, xp = 5450, starts = { "npc:9459" }, ends = { "npc:9459" } },
+    [4022] = { warn = "QUEST_WARN_DRAKE", level = 54, minLevel = 52, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, need = { { 10575, 1 } }, xp = 5450, starts = { "npc:9459" }, ends = { "npc:9459" } },
     [4061] = { level = 54, minLevel = 52, faction = "Horde", chain = { 4061, 4062, 4063 }, starts = { "npc:9079" }, ends = { "npc:9079" } },
     [4062] = { level = 54, minLevel = 52, faction = "Horde", chain = { 4061, 4062, 4063 }, starts = { "npc:9079" }, ends = { "npc:2921" } },
     [4128] = { breadcrumb = true, level = 55, minLevel = 50, faction = "Alliance", chain = { 4128, 4126 }, starts = { "npc:9540" }, ends = { "npc:1267" } },
@@ -761,9 +761,9 @@ ns.Quests = {
     -- Chaman de la Horda (FDJ 2.0.8): Darkreaver, en el sotano del Gran Osario de Scholomance.
     [7668] = { name = "The Darkreaver Menace", level = 60, minLevel = 58, faction = "Horde", classes = { "SHAMAN" }, rewards = { 18807 }, xp = 19900, starts = { "npc:13417" }, ends = { "npc:13417" } },
     [2440] = { level = 47, minLevel = 40, faction = "Horde", chain = { 2280, 2440 }, provided = { 8070 }, choice = { 3928, 6149 }, rewards = { 9587 }, counts = { [3928] = 5, [6149] = 5 }, xp = 420, starts = { "npc:3978" }, ends = { "npc:3009" } },
-    [3462] = { level = 50, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, xp = 470, starts = { "npc:8479" }, ends = { "npc:8509" } },
-    [3463] = { level = 52, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, provided = { 10515 }, choice = { 10742, 10743, 10744, 270114 }, rewards = { 10569 }, xp = 7600, money = 23000, starts = { "npc:8509" }, ends = { "npc:8509" } },
-    [3481] = { level = 50, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, xp = 470, starts = { "item:10569" }, ends = { "item:10569" } },
+    [3462] = { breadcrumb = true, level = 50, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, xp = 470, starts = { "npc:8479" }, ends = { "npc:8509" } },
+    [3463] = { breadcrumb = true, level = 52, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, provided = { 10515 }, choice = { 10742, 10743, 10744, 270114 }, rewards = { 10569 }, xp = 7600, money = 23000, starts = { "npc:8509" }, ends = { "npc:8509" } },
+    [3481] = { breadcrumb = true, level = 50, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, xp = 470, starts = { "item:10569" }, ends = { "item:10569" } },
     [93030] = { level = 58, minLevel = 50, faction = "Horde", classes = { "PALADIN" }, chain = { 93030, 99187 }, xp = 620, starts = { "npc:276110" }, ends = { "npc:276110" } },
     [99187] = { level = 58, minLevel = 50, faction = "Horde", classes = { "PALADIN" }, chain = { 93030, 99187 }, rewards = { 286408 }, need = { { 286415, 1 } }, xp = 13550, starts = { "npc:276110" }, ends = { "npc:276110" }, verified = true },
     -- FDJ 2.0.12 (Wowhead Forever: quest 82062, objetos 221315, 221316, 216619): en la repisa escondida de Profundidades

@@ -14,7 +14,7 @@ local L = ns.L
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Art\\Maps\\"
 local MAP_W, MAP_H = 1002, 668 -- lo que se ve de las 4x3 piezas de 256
 local PIN = 24                 -- la cara; con el aro, la chincheta mide ~1,5 veces
-local PLAYER = 24              -- tu flecha en el plano (Core/Locator.lua)
+local PLAYER = 26              -- tu flecha en el plano (Core/Locator.lua)
 local MAX_ZOOM, ZOOM_STEP = 4, 1.25 -- rueda del raton: zoom hacia el cursor
 
 -- Planos de una mazmorra (o nil)
@@ -590,13 +590,53 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     end
 
     -- Tu posicion (Core/Locator.lua), mientras el plano esta a la vista y es el de la
-    -- mazmorra en la que estas. Flecha si el juego da hacia donde miras; si no, una estrella.
+    -- mazmorra en la que estas. Flecha del minimapa, como en Retail: gira con lo que da el
+    -- juego o, dentro (GetPlayerFacing nil), con la direccion en la que te mueves.
     local player = CreateFrame("Frame", nil, canvas)
     player:SetSize(PLAYER, PLAYER)
-    player:SetFrameLevel(canvas:GetFrameLevel() + 5)
+    player:SetFrameLevel(canvas:GetFrameLevel() + 6)
     player.icon = player:CreateTexture(nil, "OVERLAY")
     player.icon:SetAllPoints()
+    player.icon:SetTexture("Interface\\WorldMap\\WorldMapArrow")
+    local heading, lastX, lastY = 0, nil, nil
+    -- Gira cada cuadro hacia el rumbo, sin saltos
+    local shown = 0
+    player:SetScript("OnUpdate", function(_, elapsed)
+        local diff = (heading - shown + math.pi) % (2 * math.pi) - math.pi
+        shown = shown + diff * math.min(1, elapsed * 12)
+        player.icon:SetRotation(shown)
+    end)
     player:Hide()
+    -- Companeros con DQA: un punto con el color de su clase
+    local dots = {}
+    local function Dot(i)
+        local d = dots[i]
+        if not d then
+            d = CreateFrame("Frame", nil, canvas)
+            d:SetSize(12, 12)
+            d:SetFrameLevel(canvas:GetFrameLevel() + 5)
+            d.border = d:CreateTexture(nil, "OVERLAY")
+            d.border:SetAllPoints()
+            d.border:SetTexture("Interface\\COMMON\\Indicator-Gray")
+            d.border:SetVertexColor(0, 0, 0)
+            d.fill = d:CreateTexture(nil, "OVERLAY", nil, 1)
+            d.fill:SetPoint("CENTER")
+            d.fill:SetSize(9, 9)
+            d.fill:SetTexture("Interface\\COMMON\\Indicator-Gray")
+            d:EnableMouse(true)
+            d:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetText(self.name, self.r, self.g, self.b)
+                GameTooltip:Show()
+            end)
+            d:SetScript("OnLeave", GameTooltip_Hide)
+            dots[i] = d
+        end
+        return d
+    end
+    local function HideDots(from)
+        for i = from, #dots do dots[i]:Hide() end
+    end
     local locateText = viewport:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     locateText:SetPoint("TOP", 0, -12)
     local tracker = CreateFrame("Frame", nil, viewport)
@@ -604,20 +644,44 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     tracker:SetScript("OnHide", function()
         ns.Locator.Release(plan)
         player:Hide()
+        HideDots(1)
         locateText:SetText("")
     end)
     tracker:SetScript("OnUpdate", function()
         local now = GetTime()
         if now < nextCheck then return end
-        nextCheck = now + 0.1
+        nextCheck = now + 0.05
         local floors, here = plan.floors, ns.Locator.CurrentInstance()
         local rect = floors and type(floors[1].id) == "number" and ns.LocatorFloors[floors[1].id]
         if not (rect and rect[5] == here and ns.Locator.Want(plan, here)) then
             ns.Locator.Release(plan)
             player:Hide()
+            HideDots(1)
             locateText:SetText("")
             return
         end
+        -- Grupo: los de esta planta y esta instancia
+        local n = 0
+        local floor = floors[plan.index]
+        local members = ns.db.mapParty and ns.Locator.Party() or {}
+        for u = 1, 4 do
+            local unit = "party" .. u
+            local name = UnitExists(unit) and ns.PlainText(UnitName(unit))
+            local p = name and members[name:match("^[^%s%-]+")]
+            local px, py
+            if p and p[3] == here and floor then px, py = ns.Locator.ToPlan(floor.id, p[1], p[2]) end
+            if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
+                n = n + 1
+                local d = Dot(n)
+                local color = RAID_CLASS_COLORS[p[5] or ns.PlainText(select(2, UnitClass(unit))) or ""] or NORMAL_FONT_COLOR
+                d.fill:SetVertexColor(color.r, color.g, color.b)
+                d.name, d.r, d.g, d.b = name, color.r, color.g, color.b
+                d:ClearAllPoints()
+                d:SetPoint("CENTER", canvas, "TOPLEFT", px * canvas:GetWidth(), -py * canvas:GetHeight())
+                d:Show()
+            end
+        end
+        HideDots(n + 1)
         local x, y = ns.Locator.Get()
         player:Hide()
         if not x then
@@ -630,13 +694,27 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
                 if i == plan.index then
                     local facing = ns.PlainText(GetPlayerFacing and GetPlayerFacing())
+                    local nx, ny, angle = ns.Locator.ViewAngle()
+                    if nx then nx, ny = ns.Locator.ToPlan(floor.id, nx, ny) end
                     if facing then
-                        player.icon:SetTexture("Interface\\Minimap\\MinimapArrow")
-                        player.icon:SetRotation(facing)
+                        heading = facing
+                    elseif nx then
+                        -- rumbo al nodo en el plano, girado lo que se ve desviado en pantalla
+                        local dx, dy = (nx - px) * canvas:GetWidth(), (ny - py) * canvas:GetHeight()
+                        heading = math.atan2(-dx, -dy) + angle
+                        lastX, lastY = px, py
+                        heading = facing
+                    elseif not lastX then
+                        lastX, lastY = px, py
                     else
-                        player.icon:SetTexture("Interface\\Cooldown\\star4")
-                        player.icon:SetRotation(0)
+                        -- en el plano: x a la derecha, y hacia abajo; rotacion 0 = arriba
+                        local dx, dy = (px - lastX) * canvas:GetWidth(), (py - lastY) * canvas:GetHeight()
+                        if dx * dx + dy * dy > 2 then
+                            heading = math.atan2(-dx, -dy)
+                            lastX, lastY = px, py
+                        end
                     end
+                    -- la gira el OnUpdate de player
                     player:ClearAllPoints()
                     player:SetPoint("CENTER", canvas, "TOPLEFT", px * canvas:GetWidth(), -py * canvas:GetHeight())
                     player:Show()

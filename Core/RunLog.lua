@@ -256,7 +256,8 @@ local function Chime()
 end
 
 local function RareFound(boss)
-    if rares[boss.name] then return end
+    local active = Active()
+    if rares[boss.name] or (active and active.bosses[boss.name]) then return end
     rares[boss.name] = { wait = FIRST_CHIME, nextAt = GetTime() + FIRST_CHIME }
     local run = Active()
     if run then run.found[boss.name] = true end
@@ -300,7 +301,7 @@ function ns.RunLogUnit(unit, instance, zone, npcID, spawn, dead)
     -- Sin GUID legible (dentro de la mazmorra suele llegar secreto): al menos los raros, por el
     -- nombre (el ingles o el que da el juego). Sin esto, el raro con placa a la vista no avisaba.
     if not npcID then
-        if dead or ns.PlainText(UnitIsFriend("player", unit)) == true then return end
+        if dead or ns.PlainText(UnitIsFriend("player", unit)) == true or (UnitIsPlayer and ns.PlainText(UnitIsPlayer(unit)) == true) then return end
         local name = ns.PlainText(UnitName(unit))
         local boss = name and BossFor(nil, name)
         if boss and boss.kind == "rare" then return RareFound(boss) end

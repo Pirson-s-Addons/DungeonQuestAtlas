@@ -25,8 +25,8 @@ local MAX_AGE = 1.5        -- s que vale una distancia para el calculo
 local GATE = 25            -- yardas de diferencia con lo previsto que se aceptan
 local RESIDUAL_MAX = 15    -- yardas de error medio para aceptar una posicion
 local REJECTS_TO_LOSE = 4  -- posiciones rechazadas seguidas: se empieza de cero
-local BURST = 6            -- lecturas como mucho en un cuadro (cuando el juego contesta en el acto)
-local GAP = 0.05           -- s entre cambios de nodo cuando hay que esperar
+local BURST = 1            -- lecturas como mucho en un cuadro (cuando el juego contesta en el acto)
+local GAP = 0.3           -- s entre cambios de nodo cuando hay que esperar
 local FIX_TTL = 3          -- s que se sigue ensenando una posicion sin renovarla
 
 local PIN_TYPE = Enum and Enum.SuperTrackingMapPinType and Enum.SuperTrackingMapPinType.TaxiNode
@@ -365,12 +365,73 @@ end
 
 function Locator.IsRunning() return running end
 
+-- Hacia donde mira la camara: el juego pinta el nodo seguido en pantalla (C_Navigation.GetFrame,
+-- con la flecha transparente). Devuelve x, y del nodo y su angulo respecto al centro de la vista
+-- (positivo a la derecha), o nil si no se ve o acaba de cambiar.
+-- ponytail: proyeccion aproximada con el campo de vision del cvar; vale para orientar la flecha
+function Locator.ViewAngle()
+    local a = running and anchors[cur]
+    if not (a and C_Navigation.GetFrame) or GetTime() - switchedAt < 0.15 then return end
+    if C_Navigation.WasClampedToScreen and ns.PlainText(C_Navigation.WasClampedToScreen()) then return end
+    local f = C_Navigation.GetFrame()
+    local fx = f and ns.PlainText(f:GetCenter())
+    if not fx then return end
+    local w = UIParent:GetWidth()
+    local u = (fx * f:GetEffectiveScale() / UIParent:GetEffectiveScale() - w / 2) / (w / 2)
+    if u < -1 or u > 1 then return end
+    local fov = math.rad(tonumber(GetCVar and GetCVar("cameraFov")) or 90)
+    return a.x, a.y, math.atan(u * math.tan(fov / 2))
+end
+
 -- Rectangulo de mundo de una planta de Data/Maps.lua -> x, y 0-1 sobre su plano
 function Locator.ToPlan(floorID, x, y)
     local r = ns.LocatorFloors[floorID]
     if not r then return end
     return (r[4] - y) / (r[4] - r[2]), (r[3] - x) / (r[3] - r[1])
 end
+
+-- ==========================================
+-- GRUPO: cada uno con DQA manda su posicion al grupo (los mensajes de addon al grupo
+-- llegan dentro de la mazmorra) y el plano pinta un punto por companero.
+-- ==========================================
+local PREFIX, SHARE_EVERY, PARTY_TTL = "DQALOC", 1, 4
+local party = {}   -- nombre corto -> { x, y, instancia, hora }
+local lastShare = 0
+
+function Locator.Party()
+    local now = GetTime()
+    for name, p in pairs(party) do
+        if now - p[4] > PARTY_TTL then party[name] = nil end
+    end
+    return party
+end
+
+local share = CreateFrame("Frame")
+share:RegisterEvent("PLAYER_LOGIN")
+share:RegisterEvent("CHAT_MSG_ADDON")
+share:SetScript("OnEvent", function(_, event, prefix, message, _, sender)
+    if event == "PLAYER_LOGIN" then
+        if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then pcall(C_ChatInfo.RegisterAddonMessagePrefix, PREFIX) end
+        return
+    end
+    prefix, message, sender = ns.PlainText(prefix), ns.PlainText(message), ns.PlainText(sender)
+    if prefix ~= PREFIX or type(message) ~= "string" or type(sender) ~= "string" then return end
+    local x, y, id = message:match("^(%-?[%d.]+),(%-?[%d.]+),(%d+)")
+    if not x then return end
+    -- Forever: el nombre puede llevar apellido o reino; se casa por la primera palabra
+    local name = sender:match("^[^%s%-]+")
+    if name == UnitName("player") then return end
+    party[name] = { tonumber(x), tonumber(y), tonumber(id), GetTime(), message:match(",(%u+)$") }
+end)
+share:SetScript("OnUpdate", function()
+    local now = GetTime()
+    if now - lastShare < SHARE_EVERY then return end
+    lastShare = now
+    local x, y = Locator.Get()
+    if not (x and IsInGroup() and C_ChatInfo and C_ChatInfo.SendAddonMessage) then return end
+    local channel = IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and "INSTANCE_CHAT" or "PARTY"
+    pcall(C_ChatInfo.SendAddonMessage, PREFIX, ("%.1f,%.1f,%d,%s"):format(x, y, instanceID or 0, select(2, UnitClass("player")) or ""), channel)
+end)
 
 local leaving = CreateFrame("Frame")
 leaving:RegisterEvent("PLAYER_ENTERING_WORLD")

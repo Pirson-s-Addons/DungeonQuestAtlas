@@ -86,6 +86,17 @@ ns.MapQuests = {
     },
     -- Excavacion: Ardin en la torre de madera junto al Relic Guardian; el cuerpo de Daewyn en una tienda
     -- del Lost Dig Site (sitios de FDJ sobre este mismo dibujo).
+    -- Puntos de Mapping the Way Forward (FDJ 2.1.9; su dibujo casa con el nuestro: la puerta
+    -- oeste cae a 0,01 de nuestra entrada)
+    SHAPERS = {
+        [1] = {
+            { 0.031, 0.413, "Western Gates", { 95925, "use" } },
+            { 0.211, 0.463, "Unearthed Stone Watcher", { 95925, "use" } },
+            { 0.513, 0.295, "Regrowth Vestibule", { 95925, "use" } },
+            { 0.477, 0.506, "Achromatic Crystal", { 95925, "use" } },
+            { 0.730, 0.591, "Pillar of Assimilation", { 95925, "use" } },
+        },
+    },
     KROLDOK = {
         [1] = {
             { 0.692, 0.492, "Tunk", { 94980, "loot", item = 267138 }, { 94973, "loot", item = 267137 } },

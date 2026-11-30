@@ -192,6 +192,9 @@ local function CreateGeneral()
     Header(panel, -470, L.HEADER_COLLECTOR)
     Checkbox("collect", L.COLLECT, L.COLLECT_TOOLTIP, -492)
     Checkbox("debug", L.DEBUG, L.DEBUG_TOOLTIP, -518)
+    -- A la derecha: tu posicion y la del grupo en el plano (Core/Locator.lua); arriba no caben
+    Checkbox("mapLocate", L.MAP_LOCATE, L.MAP_LOCATE_TOOLTIP, -492):SetPoint("TOPLEFT", X + 300, -492)
+    Checkbox("mapParty", L.MAP_PARTY, L.MAP_PARTY_TOOLTIP, -518):SetPoint("TOPLEFT", X + 300, -518)
     Separator(panel, -552)
 
     local function Refresh()

@@ -33,6 +33,7 @@ local DEFAULTS = {
     -- tamano de las caras de jefe (1 = 100 %; 0 las esconde)
     worldMapPlan = true,
     mapBossScale = 1,
+    mapParty = true,      -- puntos del grupo en el plano (Core/Locator.lua)
     mapLocate = true,     -- tu posicion en el plano dentro de la mazmorra (Core/Locator.lua)
     -- Ventana de la partida (UI/RunTracker.lua)
     trackerNever = false,
