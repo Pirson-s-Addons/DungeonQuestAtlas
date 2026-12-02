@@ -606,6 +606,9 @@ ns.Quests = {
     [96800] = { name = "Past Due", level = 38, minLevel = 30, faction = "Alliance", choice = { 276898, 276899 }, need = { { 273169, 1 } }, xp = 6750, starts = { "npc:264265" }, ends = { "npc:264265" }, verified = true },
     [5122] = { name = "The Medallion of Faith", level = 60, minLevel = 55, faction = "Both", repeatable = true, alt = { 5125 }, chain = { 5122, 5125 }, need = { { 12845, 1 } }, starts = { "npc:10917" }, ends = { "npc:10917" }, verified = true },
     [5961] = { name = "The Champion of the Banshee Queen", level = 56, minLevel = 54, faction = "Horde", xp = 1450, starts = { "npc:10181" }, ends = { "npc:11878" }, verified = true },
+    -- Paladin (Wowhead Forever, 02-12-2026: serie, objeto y final). Sin confirmar: minLevel y quien la da
+    -- (Orthas da los pasos de antes); /dqa collect lo corrige al verla en el juego.
+    [84330] = { name = "A Wee Bit O' Necromancy", level = 59, minLevel = 55, faction = "Both", classes = { "PALADIN" }, chain = { 84318, 84319, 84330, 84414, 84332 }, need = { { 227690, 1 } }, starts = { "npc:228619" }, ends = { "npc:229018" }, verified = false },
     [92748] = { name = "Explosive Consultation", level = 16, minLevel = 9, faction = "Alliance", chain = { 92748, 92752, 92753 }, xp = 575, starts = { "npc:253092" }, ends = { "npc:11026" }, verified = true },
     [92752] = { name = "Explosive Consultation", level = 16, minLevel = 9, faction = "Alliance", chain = { 92748, 92752, 92753 }, need = { { 254553, 1 } }, xp = 575, starts = { "npc:11026" }, ends = { "npc:253092" }, verified = true },
     [92753] = { name = "Destruction in Deadmines", level = 18, minLevel = 9, faction = "Alliance", chain = { 92748, 92752, 92753 }, provided = { 254553 }, xp = 2700, starts = { "npc:253092" }, ends = { "npc:253279" }, verified = true },

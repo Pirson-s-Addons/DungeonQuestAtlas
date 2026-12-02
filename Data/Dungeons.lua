@@ -119,7 +119,7 @@ ns.Dungeons = {
         quests = { 5848, 5125, 5213, 5251, 5214, 5282, 5262, 5463, 8945, 8968, 8991, 5305, 5307, 7622, 9257, 5122 } },
     { key = "STRAT_UD", name = "Stratholme (Service Gate)", instanceID = 329, minLevel = 58, maxLevel = 60, isForever = false, faction = "Both", part = "SERVICE_GATE",
         entrance = { mapID = 1423, x = 43.6, y = 19.5 },
-        quests = { 5848, 5263, 5125, 5243, 5213, 5212, 5214, 6163, 5463, 8945, 8968, 8991, 5122, 5961 } },
+        quests = { 5848, 5263, 5125, 5243, 5213, 5212, 5214, 6163, 5463, 8945, 8968, 8991, 5122, 5961, 84330 } },
     { key = "ST", name = "Sunken Temple", instanceID = 109, minLevel = 50, maxLevel = 60, isForever = false, faction = "Both",
         entrance = { mapID = 1435, x = 69.9, y = 53.6 },
         quests = { 1445, 1446, 3528, 1475, 3446, 3447, 4146, 3373, 3380, 3445, 4143, 8232, 8236, 8253, 8257, 8413, 8418, 8422, 8425, 9053 } },

@@ -573,7 +573,7 @@ end
 -- Eventos
 -- ------------------------------------------
 
-local function Rescan()
+local function RescanGroup()
     if not (ns.db and ns.db.rollAdvisor) then return end
     -- Los que ya no estan en el grupo salen de la cache
     local present = {}
@@ -583,6 +583,18 @@ local function Rescan()
     end
     for guid in pairs(cache) do if not present[guid] then cache[guid] = nil end end
     if next(present) then QueueSend() end
+end
+
+-- Inspeccion cada 2 s solo en grupo (solo no hay a quien)
+local inspectTicker
+local function Rescan()
+    RescanGroup()
+    if IsInGroup() then
+        inspectTicker = inspectTicker or (C_Timer and C_Timer.NewTicker and C_Timer.NewTicker(2, InspectNext))
+    elseif inspectTicker then
+        inspectTicker:Cancel()
+        inspectTicker = nil
+    end
 end
 
 local frame = CreateFrame("Frame")
@@ -602,4 +614,3 @@ local EVENTS = {
 }
 frame:SetScript("OnEvent", function(_, event, ...) EVENTS[event](...) end)
 for event in pairs(EVENTS) do pcall(frame.RegisterEvent, frame, event) end
-if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(2, InspectNext) end

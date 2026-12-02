@@ -235,6 +235,8 @@ ns.Places = {
     ["npc:12736"] = { npcID = 12736, name = "Je'neu Sancrea", mapID = 1440, x = 11.6, y = 34.2 },
     ["npc:12866"] = { npcID = 12866, name = "Myriam Moonsinger", mapID = 1413, x = 49, y = 94.8 },
     ["npc:12944"] = { npcID = 12944, name = "Lokhtos Darkbargainer" },
+    ["npc:228619"] = { npcID = 228619, name = "Orthas" }, -- Corrin's Crossing; sin coordenadas aun
+    ["npc:229018"] = { npcID = 229018, name = "Rotting Dwarf Corpse" }, -- junto al Undercroft; sin coordenadas aun
     ["npc:13278"] = { npcID = 13278, name = "Duke Hydraxis", mapID = 1447, x = 79.2, y = 73.4 },
     ["npc:13417"] = { npcID = 13417, name = "Sagorne Creststrider", mapID = 1454, x = 38.6, y = 36.2 },
     ["npc:13656"] = { npcID = 13656, name = "Willow", mapID = 1443, x = 62, y = 39.4 },

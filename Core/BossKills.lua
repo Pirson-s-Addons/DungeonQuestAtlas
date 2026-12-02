@@ -89,6 +89,7 @@ ns.DungeonsOf = DungeonsOf
 -- entradas (cada segundo y al cargar otra zona); al entrar, la entrada mas cercana de
 -- Data/Dungeons.lua. Cumbre de Roca Negra no: sus dos alas tienen la misma puerta.
 local wingMaps, lastDoor
+local lastBest, onWingMap -- mapa del jugador; si en el no hay entrada de alas, no se mira hasta cambiar
 local DOOR_FRESH, DOOR_RADIUS = 60, 3 -- segundos; puntos del mapa (0-100)
 function ns.SampleDoor()
     if currentInstance or not (C_Map and C_Map.GetPlayerMapPosition) then return end
@@ -98,6 +99,9 @@ function ns.SampleDoor()
             if d.part and d.entrance then wingMaps[d.entrance.mapID] = true end
         end
     end
+    local best = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if best ~= lastBest or not best then lastBest, onWingMap = best, true end
+    if not onWingMap then return end
     for mapID in pairs(wingMaps) do
         local pos = C_Map.GetPlayerMapPosition(mapID, "player")
         local x, y
@@ -108,6 +112,7 @@ function ns.SampleDoor()
             return
         end
     end
+    onWingMap = false
 end
 
 function ns.WingByDoor(instanceID)
@@ -235,12 +240,19 @@ function ns.MarkBossKilled(npcID, name, encounterID, source)
 end
 
 -- "Creature-0-<servidor>-<instancia>-<zoneUID>-<npcID>-<spawn>"
+-- Con UNIT_HEALTH llega el mismo GUID muchas veces por segundo: se trocea una vez
+local parsed, parsedCount = {}, 0
 function ns.ParseCreatureGUID(guid)
     guid = ns.PlainText(guid)
     if type(guid) ~= "string" then return end
-    local kind, _, _, instance, zone, npcID, spawn = strsplit("-", guid)
-    if kind ~= "Creature" and kind ~= "Vehicle" then return end
-    return tonumber(instance), zone, tonumber(npcID), spawn
+    local p = parsed[guid]
+    if not p then
+        local kind, _, _, instance, zone, npcID, spawn = strsplit("-", guid)
+        p = (kind == "Creature" or kind == "Vehicle") and { tonumber(instance), zone, tonumber(npcID), spawn } or false
+        if parsedCount >= 500 then wipe(parsed); parsedCount = 0 end
+        parsed[guid], parsedCount = p, parsedCount + 1
+    end
+    if p then return p[1], p[2], p[3], p[4] end
 end
 
 -- Otra copia de la instancia (se ha reiniciado): cruces fuera. Solo con el
@@ -267,6 +279,8 @@ end
 
 function ns.CheckBossUnit(unit)
     if not currentInstance or not UnitExists(unit) then return end
+    -- jugadores (el grupo, a cada golpe con UNIT_HEALTH): ni jefes ni raros
+    if UnitIsPlayer and ns.PlainText(UnitIsPlayer(unit)) == true then return end
     local instance, zone, npcID, spawn = ns.ParseCreatureGUID(UnitGUID(unit))
     CheckRun(instance, zone)
     local dead = IsDead(unit)

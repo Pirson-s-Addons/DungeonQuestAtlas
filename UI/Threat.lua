@@ -342,7 +342,9 @@ frame:SetScript("OnEvent", function(_, event, unit)
         local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit and C_NamePlate.GetNamePlateForUnit(unit)
         if plate and labels[plate] then labels[plate]:Hide() end
     elseif event == "PLAYER_REGEN_DISABLED" then
-        if not ticker and C_Timer and C_Timer.NewTicker then ticker = C_Timer.NewTicker(0.3, UpdateAll) end
+        -- fuera de mazmorra, o con las dos opciones apagadas, no se ensena nada: sin temporizador
+        local wanted = ns.db and (ns.db.threatPlates or ns.db.threatList) and InDungeon()
+        if wanted and not ticker and C_Timer and C_Timer.NewTicker then ticker = C_Timer.NewTicker(0.3, UpdateAll) end
     elseif event == "PLAYER_REGEN_ENABLED" then
         if ticker then ticker:Cancel(); ticker = nil end
         C_Timer.After(0.5, UpdateAll) -- fuera de combate la amenaza se borra

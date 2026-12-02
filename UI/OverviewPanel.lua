@@ -27,8 +27,8 @@ end
 -- el texto claro a su derecha (dos lineas como mucho); gris si esta apagado
 -- (tambien en el Resumen de las bandas, UI/Raids.lua: ns.ArtButton). template: la de
 -- Buscar grupo (su OnClick es el de la plantilla: onClick nil)
-local function ArtButton(parent, text, icon, onClick, tooltip, template)
-    local b = CreateFrame("Button", nil, parent, template)
+local function ArtButton(parent, text, icon, onClick, tooltip, template, name)
+    local b = CreateFrame("Button", name, parent, template)
     b:SetSize(84, 34)
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetSize(30, 30)
@@ -143,7 +143,7 @@ function ns.CreateOverviewPanel(page)
     local lfg = ArtButton(dungeonView, L.FIND_GROUP, "Interface\\LFGFrame\\LFG-Eye", nil, function()
         return L.FIND_GROUP .. "\n|cffffffff" .. (panel.dungeon and panel.dungeon.instanceID
             and L.FIND_GROUP_TOOLTIP or L.FIND_GROUP_NONE) .. "|r"
-    end, "InsecureActionButtonTemplate")
+    end, "InsecureActionButtonTemplate", "DungeonQuestAtlasFindGroup") -- con nombre: el A del mando va directo (UI/GamepadNav.lua)
     lfg.icon:SetTexCoord(0, 0.125, 0, 0.25) -- primer fotograma (64x64 de 512x256)
     local eyeBg = lfg:CreateTexture(nil, "BACKGROUND")
     eyeBg:SetAllPoints(lfg.icon)

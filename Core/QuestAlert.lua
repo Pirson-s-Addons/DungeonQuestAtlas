@@ -42,6 +42,11 @@ local function Collect(d, faction, available, inLog)
     end
 end
 
+-- Ultima vuelta completa: sin moverte ni subir de nivel no cambia nada (salvo misiones
+-- nuevas al entregar otra: por eso, como mucho cada FULL_EVERY s se mira igual)
+local lastX, lastY, lastLevel, lastFull = nil, nil, nil, 0
+local FULL_EVERY = 30
+
 local function Check()
     if not (ns.db and ns.db.questAlert) then return end
     local name, kind, _, _, _, _, _, instanceID = GetInstanceInfo()
@@ -73,6 +78,9 @@ local function Check()
     end
 
     local level = UnitLevel("player")
+    local now = GetTime()
+    if px == lastX and py == lastY and level == lastLevel and now - lastFull < FULL_EVERY then return end
+    lastX, lastY, lastLevel, lastFull = px, py, level, now
     for _, d in ipairs(ns.Dungeons) do
         if ns.InRange(d, level) and ns.MatchesFaction(d, faction) then
             local entrance = ns.Entrance(d)
@@ -138,13 +146,8 @@ end
 
 -- Al entrar en el mundo el registro y las misiones hechas tardan en llegar: el
 -- primer vistazo a los 3 s, y luego cada TICK segundos mientras estés fuera
-local elapsed = -3
-local ticker = CreateFrame("Frame")
-ticker:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed < TICK then return end
-    elapsed = 0
-    Check()
-end)
-ticker:RegisterEvent("PLAYER_ENTERING_WORLD")
-ticker:SetScript("OnEvent", function() elapsed = -3 end)
+local quietUntil = 0
+C_Timer.NewTicker(TICK, function() if GetTime() >= quietUntil then Check() end end)
+local loading = CreateFrame("Frame")
+loading:RegisterEvent("PLAYER_ENTERING_WORLD")
+loading:SetScript("OnEvent", function() quietUntil = GetTime() + 3 end)

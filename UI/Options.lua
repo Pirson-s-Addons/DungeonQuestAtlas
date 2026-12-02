@@ -962,5 +962,9 @@ function ns.OpenTrackerOptions()
 end
 
 function ns.OpenOptions()
+    -- en combate o con la interfaz de mando, abrir un panel del juego desde un addon esta bloqueado (ns.GamepadUI)
+    if InCombatLockdown() or ns.GamepadUI() then
+        return ns.Print((GAMEMENU_OPTIONS or "Options") .. " > " .. (ADDONS or "AddOns") .. " > Dungeon Quest Atlas")
+    end
     if general then Settings.OpenToCategory(general:GetID()) end
 end

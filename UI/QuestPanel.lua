@@ -776,6 +776,37 @@ function ns.CreateQuestPanel(left, right)
     local detail = CreateDetail(right)
     local list = CreateQuestList(listArea, function(id) panel:SelectQuest(id) end)
 
+    -- Compartir todas: las de la mazmorra que llevas y se pueden compartir, una cada poco
+    -- (el juego no deja enviar varias seguidas). Va en la franja de arriba, a la izquierda.
+    local function Shareable(ids)
+        local out = {}
+        if not (IsInGroup() and QuestLogPushQuest and C_QuestLog.IsPushableQuest) then return out end
+        for _, id in ipairs(ids) do
+            if C_QuestLog.GetLogIndexForQuestID(id) and C_QuestLog.IsPushableQuest(id) then out[#out + 1] = id end
+        end
+        return out
+    end
+    local shareAll = CreateFrame("Button", nil, right, "UIPanelButtonTemplate")
+    shareAll:SetSize(150, 22)
+    shareAll:SetPoint("BOTTOMLEFT", right, "TOPLEFT", 0, 8)
+    ns.SetButtonIcon(shareAll, "Interface\\Icons\\INV_Letter_15")
+    ns.AddTooltip(shareAll, L.SHARE_ALL_TOOLTIP)
+    shareAll:SetMotionScriptsWhileDisabled(true) -- el tooltip explica por que esta apagado
+    local sending = false
+    shareAll:SetScript("OnClick", function()
+        local ids = Shareable(ns.DungeonQuests(panel.dungeon, ns.FactionFilter(), false))
+        sending = true
+        panel:Refresh()
+        for i, id in ipairs(ids) do
+            C_Timer.After((i - 1) * 1.2, function()
+                local index = C_QuestLog.GetLogIndexForQuestID(id)
+                if index and IsInGroup() then QuestLogPushQuest(index) end
+            end)
+        end
+        C_Timer.After(#ids * 1.2, function() sending = false; panel:Refresh() end)
+        if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_QUEST_LOG_OPEN) end
+    end)
+
     function panel:SetShown(shown)
         left:SetShown(shown)
         right:SetShown(shown)
@@ -796,6 +827,9 @@ function ns.CreateQuestPanel(left, right)
             self.questID = self.questID or ids[1]
         end
         empty:SetShown(#ids == 0)
+        local n = #Shareable(ids)
+        shareAll:SetText(L.SHARE_ALL:format(n))
+        shareAll:SetEnabled(n > 0 and not sending)
         list:Refresh(ids, self.questID)
         detail.dungeon = self.dungeon
         detail:Show(self.questID)
