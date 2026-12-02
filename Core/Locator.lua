@@ -22,21 +22,31 @@ local MAX_SPEED = 45       -- yardas/s
 local SETTLE = 0.3         -- s que se espera a la respuesta antes de fiarse de la prediccion
 local TIMEOUT = 0.6        -- s sin respuesta: fallo
 local MAX_AGE = 1.5        -- s que vale una distancia para el calculo
+local MOVE_AGE = 3         -- s que vale andando: el calculo con velocidad sabe donde estabas en cada una
+local MIN_MOVING = 6       -- lecturas para sacar tambien la velocidad (5 incognitas)
+local AHEAD_MAX = 1        -- s como mucho que se adelanta la posicion con la velocidad
+local V_PRIOR = 0.1        -- tira de la velocidad hacia 0 si no hay otra cosa (estabiliza)
+local V_SPEED = 2          -- peso de "vas a la velocidad que dice el juego" (GetUnitSpeed)
+local Z_PRIOR = 0.5        -- andando la altura cambia poco: tira hacia la de antes (la Z sale floja)
 local GATE = 25            -- yardas de diferencia con lo previsto que se aceptan
 local RESIDUAL_MAX = 15    -- yardas de error medio para aceptar una posicion
 local REJECTS_TO_LOSE = 4  -- posiciones rechazadas seguidas: se empieza de cero
 local BURST = 1            -- lecturas como mucho en un cuadro (cuando el juego contesta en el acto)
 local GAP = 0.3           -- s entre cambios de nodo cuando hay que esperar
+local IDLE_CHECK = 0.5    -- s entre miradas a si el jugador se mueve, parado y ya situado
 local FIX_TTL = 3          -- s que se sigue ensenando una posicion sin renovarla
 
 local PIN_TYPE = Enum and Enum.SuperTrackingMapPinType and Enum.SuperTrackingMapPinType.TaxiNode
 local TRACK = Enum and Enum.SuperTrackingType
 
 local users = {}
+local floorFor, floorNow, near = nil, nil, {} -- planta seguida (ver PLANTA) y en que instancia
 local running, instanceID
 local anchors, pool, cur = {}, {}, 0
 local before, seen, seenAt, switchedAt, nextSwitch = nil, nil, 0, 0, 0
 local fix, rejects = nil, 0
+local history = {}        -- todas las lecturas de los ultimos MOVE_AGE s (para el calculo con velocidad)
+local speed, stoppedAt -- GetUnitSpeed (nil si no se puede leer) y desde cuando estas parado
 local saved, savedAlpha
 local stats
 
@@ -115,6 +125,106 @@ local function Refine(list, x, y, z)
     return x, y, z
 end
 
+-- Sistema n x n por eliminacion de Gauss con pivote (M por filas; se modifica)
+local function SolveN(M, r, n)
+    for c = 1, n do
+        local p = c
+        for k = c + 1, n do
+            if math.abs(M[k][c]) > math.abs(M[p][c]) then p = k end
+        end
+        if math.abs(M[p][c]) < 1e-12 then return end
+        M[c], M[p], r[c], r[p] = M[p], M[c], r[p], r[c]
+        for k = c + 1, n do
+            local f = M[k][c] / M[c][c]
+            for b = c, n do M[k][b] = M[k][b] - f * M[c][b] end
+            r[k] = r[k] - f * r[c]
+        end
+    end
+    local s = {}
+    for c = n, 1, -1 do
+        local sum = r[c]
+        for b = c + 1, n do sum = sum - M[c][b] * s[b] end
+        s[c] = sum / M[c][c]
+        if s[c] ~= s[c] then return end
+    end
+    return s
+end
+
+-- Andando: cada distancia se leyo en un momento distinto. Se buscan la posicion en tref y la
+-- velocidad (x, y, z, vx, vy) que mejor explican todas: en la lectura i estabas en
+-- p + v * (t_i - tref). speed (GetUnitSpeed, o nil) fija cuanto mide v.
+local function RefineMoving(list, x, y, z, vx, vy, tref, speed, z0)
+    for _ = 1, 8 do
+        local M, r = {}, { 0, 0, 0, 0, 0 }
+        for i = 1, 5 do M[i] = { 0, 0, 0, 0, 0 } end
+        local function Add(g, miss, w)
+            for a = 1, 5 do
+                r[a] = r[a] - w * g[a] * miss
+                for b = 1, 5 do M[a][b] = M[a][b] + w * g[a] * g[b] end
+            end
+        end
+        for _, q in ipairs(list) do
+            local dt = q.time - tref
+            local px, py = x + vx * dt, y + vy * dt
+            local dx, dy, dz = px - q.x, py - q.y, z - q.z
+            local range = math.sqrt(dx * dx + dy * dy + dz * dz)
+            if range > 0 then
+                local ux, uy, uz = dx / range, dy / range, dz / range
+                Add({ ux, uy, uz, ux * dt, uy * dt }, range - q.dist, 1)
+            end
+        end
+        local v = math.sqrt(vx * vx + vy * vy)
+        if speed and speed > 0 and v > 0.01 then
+            Add({ 0, 0, 0, vx / v, vy / v }, v - speed, V_SPEED * V_SPEED)
+        elseif speed ~= 0 then
+            Add({ 0, 0, 0, 1, 0 }, vx, V_PRIOR)
+            Add({ 0, 0, 0, 0, 1 }, vy, V_PRIOR)
+        end
+        if z0 then Add({ 0, 0, 1, 0, 0 }, z - z0, Z_PRIOR) end
+        local damp = 1e-3 * (M[1][1] + M[2][2] + M[3][3])
+        for i = 1, 5 do M[i][i] = M[i][i] + damp + 1e-9 end
+        local s = SolveN(M, r, 5)
+        if not s then return end
+        x, y, z, vx, vy = x + s[1], y + s[2], z + s[3], vx + s[4], vy + s[5]
+        if s[1] * s[1] + s[2] * s[2] + s[3] * s[3] < 1e-4 then break end
+    end
+    return x, y, z, vx, vy
+end
+
+-- Error medio de las distancias con el movimiento descontado
+local function ResidualMoving(list, x, y, z, vx, vy, tref)
+    local sum = 0
+    for _, q in ipairs(list) do
+        local dt = q.time - tref
+        local miss = Range(q, x + vx * dt, y + vy * dt, z) - q.dist
+        sum = sum + miss * miss
+    end
+    return math.sqrt(sum / #list)
+end
+
+-- Como Solve pero sacando tambien la velocidad. start: posicion (y velocidad) de partida.
+-- Devuelve la posicion en la lectura mas nueva (time) y la velocidad, o nil y por que no.
+function Locator.SolveMoving(list, start, speed)
+    if #list < MIN_MOVING then return nil, "few" end
+    local tref = list[1].time
+    for _, q in ipairs(list) do
+        if q.time > tref then tref = q.time end
+    end
+    local x, y, z, vx, vy
+    if start then
+        x, y, z, vx, vy = start.x, start.y, start.z, start.vx or 0, start.vy or 0
+    else
+        x, y, z = Linear(list)
+        if not x then return nil, "singular" end
+        vx, vy = 0, 0
+    end
+    x, y, z, vx, vy = RefineMoving(list, x, y, z, vx, vy, tref, speed, start and start.z)
+    if not x or vx * vx + vy * vy > MAX_SPEED * MAX_SPEED then return nil, "singular" end
+    local residual = ResidualMoving(list, x, y, z, vx, vy, tref)
+    if residual ~= residual or residual > RESIDUAL_MAX then return nil, "residual", residual end
+    return { x = x, y = y, z = z, vx = vx, vy = vy, time = tref, residual = residual, count = #list }
+end
+
 -- Posicion a partir de las distancias recientes, o nil y por que no
 function Locator.Solve(list, start)
     if #list < 4 then return nil, "few" end
@@ -131,16 +241,25 @@ function Locator.Solve(list, start)
     return { x = x, y = y, z = z, residual = residual, count = #list }
 end
 
-local function Recent(now)
+-- Distancias leidas en los ultimos age s (y despues de since, si se da)
+local function Recent(now, age, since)
     local list = {}
     for _, a in ipairs(anchors) do
-        if a.time and now - a.time <= MAX_AGE then list[#list + 1] = a end
+        if a.time and now - a.time <= age and (not since or a.time >= since) then list[#list + 1] = a end
     end
     return list
 end
 
+-- Donde estas ahora: la ultima posicion adelantada con su velocidad (hasta que te paraste)
+local function Predict(now)
+    if not fix then return end
+    local t = stoppedAt and math.min(now, stoppedAt) or now
+    local dt = math.max(0, math.min(AHEAD_MAX, t - fix.time))
+    return fix.x + (fix.vx or 0) * dt, fix.y + (fix.vy or 0) * dt, fix.z
+end
+
 local function Lose()
-    fix, rejects = nil, 0
+    fix, rejects, history = nil, 0, {}
     for _, a in ipairs(anchors) do a.dist, a.time = nil, nil end
     stats.lost = stats.lost + 1
 end
@@ -148,10 +267,28 @@ end
 local function Store(a, d, now)
     a.dist, a.time, a.misses = d, now, 0
     stats.readings = stats.readings + 1
-    local result, why, residual = Locator.Solve(Recent(now), fix)
+    while history[1] and now - history[1].time > MOVE_AGE do table.remove(history, 1) end
+    history[#history + 1] = { x = a.x, y = a.y, z = a.z, dist = d, time = now }
+    local px, py, pz = Predict(now)
+    local start = px and { x = px, y = py, z = pz, vx = fix.vx, vy = fix.vy }
+    local result, why, residual
+    -- Parado: solo lo leido desde que te paraste. Andando: con velocidad si hay lecturas para
+    -- ello; si no (al empezar), como siempre.
+    local still = speed == 0 and Recent(now, math.huge, stoppedAt) -- parado, todas valen
+    if still and #still >= 4 then
+        result, why, residual = Locator.Solve(still, start)
+        if result then result.still = true end
+    else
+        -- Sin velocidad legible (secreta), como antes: el ajuste no distingue andar de estar
+        -- quieto (los nodos estan tan lejos que lecturas en marcha casan con un punto fijo) y el
+        -- ruido se tomaria por velocidad
+        if speed and speed > 0 and #history >= MIN_MOVING then result, why, residual = Locator.SolveMoving(history, start, speed) end
+        if not result then result, why, residual = Locator.Solve(Recent(now, MAX_AGE), start) end
+    end
     if result then
         result.time, fix, rejects = now, result, 0
         stats.fixes = stats.fixes + 1
+        Locator.Follow(fix.x, fix.y, fix.z, now)
     elseif why == "residual" then
         stats.lastResidual = residual
         rejects = rejects + 1
@@ -212,7 +349,8 @@ local function Wait(now)
         local steady = seen and math.abs(d - seen) <= STEADY + MAX_SPEED * (now - seenAt)
         seen, seenAt = d, now
         local changed = not before or math.abs(d - before) > SAME
-        local expected = fix and Range(a, fix.x, fix.y, fix.z)
+        local ex, ey, ez = Predict(now)
+        local expected = ex and Range(a, ex, ey, ez)
         if (changed and steady) or (expected and waited >= SETTLE and math.abs(d - expected) <= GATE) then
             Store(a, d, now)
             return true
@@ -226,13 +364,24 @@ end
 
 local waiting
 local function Step(now)
+    speed = GetUnitSpeed and ns.PlainText(GetUnitSpeed("player"))
+    if type(speed) ~= "number" then speed = nil end
+    if speed == 0 then stoppedAt = stoppedAt or now else stoppedAt = nil end
     if waiting then
         if not Wait(now) then return end
         waiting = false
     end
     if now < nextSwitch then return end
-    -- shortcut: un cambio cada GAP aunque el jugador este quieto (DungeonNav espacia mas en
-    -- reposo porque cada cambio repinta el rastreador de misiones); si se nota, espaciar
+    -- Parado y ya situado: la posicion no cambia y cada cambio de nodo repinta el rastreador
+    -- de misiones del juego. Con una posicion medida ya parado no se mide mas; vale hasta que
+    -- te muevas. (Sin velocidad legible, secreta, se mide como siempre.)
+    -- Con todos los nodos: con los 4 primeros la posicion puede salir mal (los dos de Everlook
+    -- estan casi en el mismo sitio) y no se corregiria.
+    if speed == 0 and fix and fix.still and fix.count >= #anchors and now - fix.time <= FIX_TTL then
+        fix.time = now
+        nextSwitch = now + IDLE_CHECK
+        return
+    end
     for _ = 1, BURST do
         if not Switch(now) then
             waiting = true
@@ -314,7 +463,8 @@ local function Stop()
 end
 
 local function Start(id)
-    local list = ns.LocatorAnchors[id]
+    -- Las de Forever no tienen nodos elegidos: valen los de Las Minas (repartidos y a varias alturas)
+    local list = ns.LocatorAnchors[id] or ns.LocatorAnchors[36]
     if not (list and Supported()) then return false end
     Stop()
     anchors, pool = {}, {}
@@ -326,9 +476,13 @@ local function Start(id)
             pool[#pool + 1] = nodeID
         end
     end
+    if floorFor ~= id then
+        local last = ns.char and ns.char.locFloor -- tras un /reload dentro sigue en la misma
+        floorFor, floorNow, near = id, last and last[1] == id and last[2] or nil, {}
+    end
     running, instanceID = true, id
     cur, before, seen, switchedAt, nextSwitch, waiting = 0, nil, nil, 0, 0, false
-    fix, rejects = nil, 0
+    fix, rejects, history = nil, 0, {}
     stats = { start = GetTime(), switches = 0, answered = 0, readings = 0, misses = 0, swaps = 0, fixes = 0, lost = 0 }
     saved = Remember()
     ShowArrow(false)
@@ -358,9 +512,11 @@ end
 -- x, y, z de la instancia y su antiguedad en s, o nil
 function Locator.Get()
     if not (running and fix) then return end
-    local age = GetTime() - fix.time
+    local now = GetTime()
+    local age = now - fix.time
     if age > FIX_TTL then return end
-    return fix.x, fix.y, fix.z, age
+    local x, y, z = Predict(now)
+    return x, y, z, age
 end
 
 function Locator.IsRunning() return running end
@@ -383,11 +539,112 @@ function Locator.ViewAngle()
     return a.x, a.y, math.atan(u * math.tan(fov / 2))
 end
 
--- Rectangulo de mundo de una planta de Data/Maps.lua -> x, y 0-1 sobre su plano
+-- ==========================================
+-- PLANOS SIN RECTANGULO Y CALIBRACION
+-- ==========================================
+-- Las plantas de Forever no tienen rectangulo de mundo. Se calibran en el juego (/dqa locate
+-- calib): parado, Ctrl+clic en el plano donde estas. Con 3 puntos o mas por planta sale la
+-- conversion (afin, minimos cuadrados). Los puntos van a DungeonQuestAtlasDB.locCalib y, una
+-- vez comprobados, se pasan aqui (ns.LocatorFit / ns.LocatorLinks). Si una planta con
+-- rectangulo tiene 3 puntos o mas, mandan los puntos (para corregirla si cae desplazada).
+ns.LocatorFit = ns.LocatorFit or {}     -- planta -> { a, b, c, d, e, f }: u = a + b*X + c*Y, v = d + e*X + f*Y
+ns.LocatorLinks = ns.LocatorLinks or {} -- instanceID -> { { {planta, X, Y, Z}, {planta, X, Y, Z} }, ... }
+
+local function Calib()
+    ns.db.locCalib = ns.db.locCalib or {}
+    local c = ns.db.locCalib
+    c.points, c.links = c.points or {}, c.links or {}
+    return c
+end
+
+local fits = {} -- planta -> conversion sacada de los puntos (false: no se puede)
+local function Fit(floorID)
+    local pts = ns.db and ns.db.locCalib and ns.db.locCalib.points and ns.db.locCalib.points[floorID]
+    if pts and #pts >= 3 then
+        if fits[floorID] == nil then
+            local M, ru, rv = { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } }, { 0, 0, 0 }, { 0, 0, 0 }
+            for _, p in ipairs(pts) do -- p = { u, v, X, Y, Z }
+                local g = { 1, p[3], p[4] }
+                for a = 1, 3 do
+                    ru[a], rv[a] = ru[a] + g[a] * p[1], rv[a] + g[a] * p[2]
+                    for b = 1, 3 do M[a][b] = M[a][b] + g[a] * g[b] end
+                end
+            end
+            local function Copy() return { { unpack(M[1]) }, { unpack(M[2]) }, { unpack(M[3]) } } end
+            local su, sv = SolveN(Copy(), ru, 3), SolveN(Copy(), rv, 3)
+            fits[floorID] = su and sv and { su[1], su[2], su[3], sv[1], sv[2], sv[3] } or false
+        end
+        if fits[floorID] then return fits[floorID] end
+    end
+    return ns.LocatorFit[floorID]
+end
+
+-- Mundo de la instancia -> x, y 0-1 sobre el plano de esa planta (Data/Maps.lua), o nil
 function Locator.ToPlan(floorID, x, y)
+    local f = Fit(floorID)
+    if f then return f[1] + f[2] * x + f[3] * y, f[4] + f[5] * x + f[6] * y end
     local r = ns.LocatorFloors[floorID]
     if not r then return end
     return (r[4] - y) / (r[4] - r[2]), (r[3] - x) / (r[3] - r[1])
+end
+
+function Locator.CalibCount(floorID)
+    local pts = ns.db and ns.db.locCalib and ns.db.locCalib.points and ns.db.locCalib.points[floorID]
+    return pts and #pts or 0
+end
+
+function Locator.HasPlan(floorID)
+    return (Fit(floorID) or ns.LocatorFloors[floorID]) and true or false
+end
+
+-- ==========================================
+-- PLANTA EN LA QUE ESTAS
+-- ==========================================
+-- UI/DungeonMap.lua decide la planta: 1) la que da el juego (C_Map.GetBestMapForUnit, si es
+-- una del plano); 2) la que se sigue aqui por los pasos medidos entre plantas (escaleras,
+-- rampas, agujeros): estar cerca de un extremo y luego del otro te deja en la planta de ese
+-- otro; 3) la unica planta que contiene tu posicion. Llama a SetFloor con la que elige, y es
+-- la que se manda al grupo.
+-- shortcut: los pasos solo se ven con el plano abierto (el localizador no corre cerrado); al
+-- abrirlo se corrige por 1) o 3). Si se queda corto, dejar correr el localizador sin plano.
+local LINK_NEAR, LINK_Z, LINK_MEMORY = 8, 12, 30 -- yardas, yardas de altura, s entre extremos
+
+local function Links(id)
+    local mine = ns.db and ns.db.locCalib and ns.db.locCalib.links and ns.db.locCalib.links[id]
+    local baked = ns.LocatorLinks[id]
+    if not (mine and baked) then return mine or baked end
+    local all = {}
+    for _, l in ipairs(baked) do all[#all + 1] = l end
+    for _, l in ipairs(mine) do all[#all + 1] = l end
+    return all
+end
+
+function Locator.SetFloor(floorID)
+    if floorID == floorNow then return end
+    floorNow = floorID
+    if ns.char then ns.char.locFloor = floorFor and floorID and { floorFor, floorID } or nil end
+end
+
+function Locator.Floor() return floorNow end
+
+-- Con cada posicion nueva: ¿has llegado al otro extremo de un paso?
+function Locator.Follow(x, y, z, now)
+    local function Near(p)
+        local dx, dy = x - p[2], y - p[3]
+        return dx * dx + dy * dy <= LINK_NEAR * LINK_NEAR and math.abs(z - p[4]) <= LINK_Z
+    end
+    for i, l in ipairs(Links(instanceID) or {}) do
+        local a, b = Near(l[1]), Near(l[2])
+        if a ~= b then -- cerca de los dos a la vez no dice nada
+            local e = a and 1 or 2
+            local was = near[i * 2 + 3 - e]
+            if was and now - was <= LINK_MEMORY and floorNow ~= l[e][1] then
+                Locator.SetFloor(l[e][1])
+                if stats then stats.links = (stats.links or 0) + 1 end
+            end
+            near[i * 2 + e] = now
+        end
+    end
 end
 
 -- ==========================================
@@ -395,8 +652,9 @@ end
 -- llegan dentro de la mazmorra) y el plano pinta un punto por companero.
 -- ==========================================
 local PREFIX, SHARE_EVERY, PARTY_TTL = "DQALOC", 1, 4
-local party = {}   -- nombre corto -> { x, y, instancia, hora }
-local lastShare = 0
+local party = {}   -- nombre corto -> { x, y, instancia, hora, clase, planta }
+-- Mensaje: "x,y,instancia,planta,CLASE". La planta va antes de la clase para que las versiones
+-- de antes (que leian "x,y,instancia" del principio y la clase del final) lo sigan entendiendo.
 
 function Locator.Party()
     local now = GetTime()
@@ -421,22 +679,27 @@ share:SetScript("OnEvent", function(_, event, prefix, message, _, sender)
     -- Forever: el nombre puede llevar apellido o reino; se casa por la primera palabra
     local name = sender:match("^[^%s%-]+")
     if name == UnitName("player") then return end
-    party[name] = { tonumber(x), tonumber(y), tonumber(id), GetTime(), message:match(",(%u+)$") }
+    local floor = message:match("^[^,]*,[^,]*,[^,]*,([^,]+),%u*$")
+    party[name] = { tonumber(x), tonumber(y), tonumber(id), GetTime(), message:match(",(%u+)$"), tonumber(floor) or floor }
 end)
-share:SetScript("OnUpdate", function()
-    local now = GetTime()
-    if now - lastShare < SHARE_EVERY then return end
-    lastShare = now
+C_Timer.NewTicker(SHARE_EVERY, function()
     local x, y = Locator.Get()
     if not (x and IsInGroup() and C_ChatInfo and C_ChatInfo.SendAddonMessage) then return end
     local channel = IsInGroup(LE_PARTY_CATEGORY_INSTANCE) and "INSTANCE_CHAT" or "PARTY"
-    pcall(C_ChatInfo.SendAddonMessage, PREFIX, ("%.1f,%.1f,%d,%s"):format(x, y, instanceID or 0, select(2, UnitClass("player")) or ""), channel)
+    pcall(C_ChatInfo.SendAddonMessage, PREFIX, ("%.1f,%.1f,%d,%s,%s"):format(x, y, instanceID or 0,
+        tostring(floorNow or ""), select(2, UnitClass("player")) or ""), channel)
 end)
 
 local leaving = CreateFrame("Frame")
 leaving:RegisterEvent("PLAYER_ENTERING_WORLD")
 leaving:SetScript("OnEvent", function()
-    if running and Locator.CurrentInstance() ~= instanceID then Stop() end
+    local here = Locator.CurrentInstance()
+    if running and here ~= instanceID then Stop() end
+    -- Fuera: la proxima vez se empieza por la entrada
+    if here == 0 then
+        floorFor, floorNow = nil, nil
+        if ns.char then ns.char.locFloor = nil end
+    end
 end)
 
 -- ==========================================
@@ -472,13 +735,102 @@ local function RawTest()
     end)
 end
 
+-- ==========================================
+-- /dqa locate calib | from | to | undo: calibrar plantas y pasos (ver PLANOS SIN RECTANGULO)
+-- ==========================================
+Locator.calibrating = false
+Locator.view = nil -- planta que ensena el plano (la pone UI/DungeonMap.lua)
+local pending      -- extremo de un paso apuntado con "from"
+
+local function Here(what)
+    local x, y, z = Locator.Get()
+    if not x then
+        Show(what, "no position yet: open the dungeon map inside the dungeon and wait")
+    elseif speed ~= 0 or not (fix and fix.still) then
+        Show(what, "stand still until the map shows you (moving positions are less precise)")
+    elseif not Locator.view then
+        Show(what, "open the dungeon map on the floor you are on")
+    else
+        return x, y, z
+    end
+end
+
+-- Ctrl+clic en el plano (UI/DungeonMap.lua): estas aqui
+function Locator.AddPoint(floorID, u, v)
+    local x, y, z = Here("calib:")
+    if not x then return end
+    local pts = Calib().points
+    pts[floorID] = pts[floorID] or {}
+    local list = pts[floorID]
+    list[#list + 1] = { u, v, x, y, z }
+    fits[floorID] = nil
+    Show("calib " .. tostring(floorID) .. ":", ("point %d at %.3f, %.3f (X %s Y %s Z %s)"):format(#list, u, v, F(x), F(y), F(z)))
+    local f = Fit(floorID)
+    if #list >= 3 and f then
+        local worst = 0
+        for _, p in ipairs(list) do
+            local pu, pv = f[1] + f[2] * p[3] + f[3] * p[4], f[4] + f[5] * p[3] + f[6] * p[4]
+            worst = math.max(worst, math.sqrt((pu - p[1]) ^ 2 + (pv - p[2]) ^ 2))
+        end
+        Show("calib:", ("fit ok, worst point off by %.1f%% of the map (under 2%% is good)"):format(worst * 100))
+    elseif #list >= 3 then
+        Show("calib:", "points in a line: add one away from the others")
+    else
+        Show("calib:", ("%d more point(s) for this floor"):format(3 - #list))
+    end
+end
+
+local function Calibrate(arg)
+    if arg == "calib" then
+        Locator.calibrating = not Locator.calibrating
+        Show("calibration:", Locator.calibrating and "on: stand still, Ctrl+click on the map where you are (3+ spread points per floor)"
+            or "off")
+    elseif arg == "undo" then
+        local list = Locator.view and Calib().points[Locator.view]
+        if list and #list > 0 then
+            table.remove(list)
+            fits[Locator.view] = nil
+            Show("calib " .. tostring(Locator.view) .. ":", ("%d point(s) left"):format(#list))
+        else
+            Show("calib:", "no points on this floor")
+        end
+    elseif arg == "from" then
+        local x, y, z = Here("from:")
+        if not x then return end
+        pending = { Locator.view, x, y, z }
+        Show("from:", ("floor %s, X %s Y %s Z %s. Now cross to the other floor, show it on the map, stand still and /dqa locate to")
+            :format(tostring(Locator.view), F(x), F(y), F(z)))
+    elseif arg == "to" then
+        local x, y, z = Here("to:")
+        if not x then return end
+        if not pending or pending[1] == Locator.view then
+            Show("to:", "first /dqa locate from on the other floor (and show this floor on the map)")
+            return
+        end
+        local links = Calib().links
+        links[instanceID] = links[instanceID] or {}
+        table.insert(links[instanceID], { pending, { Locator.view, x, y, z } })
+        Show("to:", ("link %s -> %s saved (%d in this dungeon)"):format(tostring(pending[1]), tostring(Locator.view), #links[instanceID]))
+        pending = nil
+        Locator.SetFloor(Locator.view)
+    end
+end
+
 function Locator.Command(arg)
     if arg == "test" then return RawTest() end
+    if arg == "calib" or arg == "undo" or arg == "from" or arg == "to" then return Calibrate(arg) end
     local id = Locator.CurrentInstance()
     local ux, uy = UnitPosition("player")
     Show("instance:", id .. (ns.LocatorAnchors[id] and " (has nodes)" or " (no nodes for it)"))
     Show("UnitPosition:", ("%s %s"):format(F(ns.PlainText(ux)), F(ns.PlainText(uy))))
     Show("GetPlayerFacing:", F(ns.PlainText(GetPlayerFacing and GetPlayerFacing())))
+    local best = C_Map.GetBestMapForUnit and ns.PlainText(C_Map.GetBestMapForUnit("player"))
+    local info = best and C_Map.GetMapInfo and C_Map.GetMapInfo(best)
+    Show("game map:", ("%s %s, subzone %s"):format(tostring(best), info and ns.PlainText(info.name) or "",
+        tostring(GetSubZoneText and ns.PlainText(GetSubZoneText()))))
+    Show("speed:", F(speed) .. (stoppedAt and " (stopped)" or ""))
+    Show("floor:", ("%s (shown %s), %d link(s) here, calibration %s"):format(tostring(floorNow), tostring(Locator.view),
+        #(Links(id) or {}), Locator.calibrating and "on" or "off"))
     Show("API:", Supported() and "ok" or "missing")
     Show("option:", ns.db.mapLocate and "on" or "off")
     if not stats then
@@ -486,9 +838,9 @@ function Locator.Command(arg)
         return
     end
     local secs = GetTime() - stats.start
-    Show("locator:", ("%s, %.0f s: %d switches (%d at once), %d readings, %d misses, %d swaps, %d fixes, %d lost")
+    Show("locator:", ("%s, %.0f s: %d switches (%d at once), %d readings, %d misses, %d swaps, %d fixes, %d lost, %d floor links")
         :format(running and "running" or "stopped", secs, stats.switches, stats.answered, stats.readings,
-            stats.misses, stats.swaps, stats.fixes, stats.lost))
+            stats.misses, stats.swaps, stats.fixes, stats.lost, stats.links or 0))
     if stats.outranked then Show("outranked by type:", stats.outranked) end
     if stats.lastResidual then Show("last rejected residual:", F(stats.lastResidual)) end
     if stats.lastError then Show("error:", stats.lastError) end
@@ -496,8 +848,9 @@ function Locator.Command(arg)
     for _, a in ipairs(anchors) do ids[#ids + 1] = a.id .. (a.time and ("=" .. F(a.dist)) or "") end
     Show("nodes:", table.concat(ids, " "))
     if fix then
-        Show("position:", ("X %s Y %s Z %s, error %s yd from %d nodes, %.1f s ago"):format(
-            F(fix.x), F(fix.y), F(fix.z), F(fix.residual), fix.count, GetTime() - fix.time))
+        Show("position:", ("X %s Y %s Z %s, error %s yd from %d nodes, %.1f s ago, %s"):format(
+            F(fix.x), F(fix.y), F(fix.z), F(fix.residual), fix.count, GetTime() - fix.time,
+            fix.still and "still" or ("moving %s yd/s"):format(F(math.sqrt((fix.vx or 0) ^ 2 + (fix.vy or 0) ^ 2)))))
         for floorID, r in pairs(ns.LocatorFloors) do
             if r[5] == id then
                 local px, py = Locator.ToPlan(floorID, fix.x, fix.y)
@@ -505,6 +858,9 @@ function Locator.Command(arg)
                     Show("on plan " .. floorID .. ":", ("%.3f, %.3f"):format(px, py))
                 end
             end
+        end
+        if Locator.view and not ns.LocatorFloors[Locator.view] and Locator.HasPlan(Locator.view) then
+            Show("on plan " .. tostring(Locator.view) .. ":", ("%.3f, %.3f"):format(Locator.ToPlan(Locator.view, fix.x, fix.y)))
         end
     end
 end

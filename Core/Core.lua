@@ -563,7 +563,7 @@ function ns.CommandList()
         { "/dqa route <key> [clear]", L.CMD_ROUTE },
         { "/dqa clear", L.CMD_CLEAR },
         { "/dqa debug", L.CMD_DEBUG },
-        { "/dqa locate [test]", L.CMD_LOCATE },
+        { "/dqa locate [test|calib|from|to|undo]", L.CMD_LOCATE },
     }
 end
 

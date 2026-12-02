@@ -599,12 +599,17 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     player.icon:SetAllPoints()
     player.icon:SetTexture("Interface\\WorldMap\\WorldMapArrow")
     local heading, lastX, lastY = 0, nil, nil
-    -- Gira cada cuadro hacia el rumbo, sin saltos
+    local gx, gy, glideFloor -- donde se pinta (se desliza hacia player.tx, ty)
+    -- Gira cada cuadro hacia el rumbo y se desliza a la posicion nueva, sin saltos
     local shown = 0
-    player:SetScript("OnUpdate", function(_, elapsed)
+    player:SetScript("OnUpdate", function(self, elapsed)
         local diff = (heading - shown + math.pi) % (2 * math.pi) - math.pi
         shown = shown + diff * math.min(1, elapsed * 12)
         player.icon:SetRotation(shown)
+        if not (gx and self.tx) then return end
+        local k = math.min(1, elapsed / 0.12)
+        gx, gy = gx + (self.tx - gx) * k, gy + (self.ty - gy) * k
+        self:SetPoint("CENTER", canvas, "TOPLEFT", gx * canvas:GetWidth(), -gy * canvas:GetHeight())
     end)
     player:Hide()
     -- Companeros con DQA: un punto con el color de su clase
@@ -640,8 +645,13 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     local locateText = viewport:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     locateText:SetPoint("TOP", 0, -12)
     local tracker = CreateFrame("Frame", nil, viewport)
-    local nextCheck = 0
+    -- Tu flecha cada 0,2 s (el localizador no da mas a menudo; la gira suave el OnUpdate de
+    -- player). El grupo cada 1 s (llega cada SHARE_EVERY), o en el acto con zoom o planta nueva.
+    local nextCheck, nextParty, partyFloor, partyW = 0, 0, nil, nil
+    local autoFloor, autoFor -- la ultima planta a la que se cambio solo (si la cambias a mano, se respeta)
     tracker:SetScript("OnHide", function()
+        nextParty, autoFloor = 0, nil
+        ns.Locator.view = nil
         ns.Locator.Release(plan)
         player:Hide()
         HideDots(1)
@@ -649,82 +659,123 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     end)
     tracker:SetScript("OnUpdate", function()
         local now = GetTime()
-        if now < nextCheck then return end
-        nextCheck = now + 0.05
-        local floors, here = plan.floors, ns.Locator.CurrentInstance()
+        if now < nextCheck and canvas:GetWidth() == partyW then return end -- con zoom, en el acto
+        nextCheck = now + 0.2
+        local floors, here, d = plan.floors, ns.Locator.CurrentInstance(), plan.dungeon
         local rect = floors and type(floors[1].id) == "number" and ns.LocatorFloors[floors[1].id]
-        if not (rect and rect[5] == here and ns.Locator.Want(plan, here)) then
+        local inside = d and d.instanceID == here
+        local mapped = rect and rect[5] == here
+        for _, floor in ipairs(inside and not mapped and floors or {}) do
+            mapped = mapped or ns.Locator.HasPlan(floor.id) -- las de Forever, una vez calibradas
+        end
+        -- Calibrando, tambien sin datos (para tomar los puntos)
+        if not ((mapped or (inside and ns.Locator.calibrating)) and ns.Locator.Want(plan, here)) then
             ns.Locator.Release(plan)
             player:Hide()
             HideDots(1)
-            locateText:SetText("")
+            nextParty, partyW = 0, canvas:GetWidth() -- sin esto, el corte de arriba no salta
+            -- Dentro de esta mazmorra, pero sin datos para situarte (las de Forever, por ahora)
+            locateText:SetText(not mapped and ns.db.mapLocate and inside and L.MAP_LOCATE_TBD or "")
             return
         end
+        ns.Locator.view = floors[plan.index].id
         -- Grupo: los de esta planta y esta instancia
-        local n = 0
-        local floor = floors[plan.index]
-        local members = ns.db.mapParty and ns.Locator.Party() or {}
-        for u = 1, 4 do
-            local unit = "party" .. u
-            local name = UnitExists(unit) and ns.PlainText(UnitName(unit))
-            local p = name and members[name:match("^[^%s%-]+")]
-            local px, py
-            if p and p[3] == here and floor then px, py = ns.Locator.ToPlan(floor.id, p[1], p[2]) end
-            if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
-                n = n + 1
-                local d = Dot(n)
-                local color = RAID_CLASS_COLORS[p[5] or ns.PlainText(select(2, UnitClass(unit))) or ""] or NORMAL_FONT_COLOR
-                d.fill:SetVertexColor(color.r, color.g, color.b)
-                d.name, d.r, d.g, d.b = name, color.r, color.g, color.b
-                d:ClearAllPoints()
-                d:SetPoint("CENTER", canvas, "TOPLEFT", px * canvas:GetWidth(), -py * canvas:GetHeight())
-                d:Show()
+        local cw = canvas:GetWidth()
+        if now >= nextParty or partyFloor ~= plan.index or partyW ~= cw then
+            nextParty, partyFloor, partyW = now + 1, plan.index, cw
+            local n = 0
+            local floor = floors[plan.index]
+            local members = ns.db.mapParty and ns.Locator.Party() or {}
+            for u = 1, 4 do
+                local unit = "party" .. u
+                local name = UnitExists(unit) and ns.PlainText(UnitName(unit))
+                local p = name and members[name:match("^[^%s%-]+")]
+                local px, py
+                -- p[6]: su planta (versiones de antes no la mandan: donde caiga)
+                if p and p[3] == here and floor and (p[6] == nil or p[6] == floor.id) then
+                    px, py = ns.Locator.ToPlan(floor.id, p[1], p[2])
+                end
+                if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
+                    n = n + 1
+                    local d = Dot(n)
+                    local color = RAID_CLASS_COLORS[p[5] or ns.PlainText(select(2, UnitClass(unit))) or ""] or NORMAL_FONT_COLOR
+                    d.fill:SetVertexColor(color.r, color.g, color.b)
+                    d.name, d.r, d.g, d.b = name, color.r, color.g, color.b
+                    d:ClearAllPoints()
+                    d:SetPoint("CENTER", canvas, "TOPLEFT", px * canvas:GetWidth(), -py * canvas:GetHeight())
+                    d:Show()
+                end
             end
+            HideDots(n + 1)
         end
-        HideDots(n + 1)
         local x, y = ns.Locator.Get()
         player:Hide()
         if not x then
             locateText:SetText(L.MAP_LOCATING)
             return
         end
-        locateText:SetText("")
+        -- Calibrando una planta sin plano: ya se puede marcar (texto de depuracion, en ingles)
+        local calib = ns.Locator.calibrating and not ns.Locator.HasPlan(floors[plan.index].id)
+        locateText:SetText(calib and ("Calibration: stand still, Ctrl+click where you are (%d/3)"):format(
+            ns.Locator.CalibCount(floors[plan.index].id)) or "")
+        -- Planta: la que da el juego, la seguida por los pasos entre plantas (Core/Locator.lua)
+        -- o la unica que te contiene. Si caes en varias y nada lo decide, se pinta en la que
+        -- se ve si es una de ellas.
+        local best = C_Map.GetBestMapForUnit and ns.PlainText(C_Map.GetBestMapForUnit("player"))
+        local followed = ns.Locator.Floor()
+        local at, matches, byGame, byLink = {}, {}, nil, nil
         for i, floor in ipairs(floors) do
             local px, py = ns.Locator.ToPlan(floor.id, x, y)
             if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
-                if i == plan.index then
-                    local facing = ns.PlainText(GetPlayerFacing and GetPlayerFacing())
-                    local nx, ny, angle = ns.Locator.ViewAngle()
-                    if nx then nx, ny = ns.Locator.ToPlan(floor.id, nx, ny) end
-                    if facing then
-                        heading = facing
-                    elseif nx then
-                        -- rumbo al nodo en el plano, girado lo que se ve desviado en pantalla
-                        local dx, dy = (nx - px) * canvas:GetWidth(), (ny - py) * canvas:GetHeight()
-                        heading = math.atan2(-dx, -dy) + angle
-                        lastX, lastY = px, py
-                        heading = facing
-                    elseif not lastX then
-                        lastX, lastY = px, py
-                    else
-                        -- en el plano: x a la derecha, y hacia abajo; rotacion 0 = arriba
-                        local dx, dy = (px - lastX) * canvas:GetWidth(), (py - lastY) * canvas:GetHeight()
-                        if dx * dx + dy * dy > 2 then
-                            heading = math.atan2(-dx, -dy)
-                            lastX, lastY = px, py
-                        end
-                    end
-                    -- la gira el OnUpdate de player
-                    player:ClearAllPoints()
-                    player:SetPoint("CENTER", canvas, "TOPLEFT", px * canvas:GetWidth(), -py * canvas:GetHeight())
-                    player:Show()
-                    return
-                end
-                -- shortcut: sin cambio de planta automatico; la primera que te contiene (sin mirar la Z)
-                locateText:SetText(L.MAP_LOCATE_FLOOR:format(i))
+                at[i], matches[#matches + 1] = { px, py }, i
+                if floor.id == followed then byLink = i end
+            end
+            if best and floor.id == best then byGame = i end
+        end
+        local mine = byGame or byLink or (#matches == 1 and matches[1]) or nil
+        if mine then ns.Locator.SetFloor(floors[mine].id) end
+        -- Cambia sola una vez por planta nueva; si luego miras otra a mano, se respeta
+        if autoFor ~= plan.dungeon then autoFor, autoFloor = plan.dungeon, nil end
+        if mine and mine ~= autoFloor then
+            autoFloor = mine
+            if mine ~= plan.index then
+                plan:ShowFloor(mine)
                 return
             end
         end
+        local here2 = (mine == nil or mine == plan.index) and at[plan.index]
+        if not here2 then
+            local other = mine or matches[1]
+            if other and other ~= plan.index then locateText:SetText(L.MAP_LOCATE_FLOOR:format(other)) end
+            return
+        end
+        local floor, px, py = floors[plan.index], here2[1], here2[2]
+        local facing = ns.PlainText(GetPlayerFacing and GetPlayerFacing())
+        local nx, ny, angle = ns.Locator.ViewAngle()
+        if nx then nx, ny = ns.Locator.ToPlan(floor.id, nx, ny) end
+        if facing then
+            heading = facing
+        elseif nx then
+            -- rumbo al nodo en el plano, girado lo que se ve desviado en pantalla
+            local dx, dy = (nx - px) * canvas:GetWidth(), (ny - py) * canvas:GetHeight()
+            heading = math.atan2(-dx, -dy) + angle
+            lastX, lastY = px, py
+        elseif not lastX then
+            lastX, lastY = px, py
+        else
+            -- en el plano: x a la derecha, y hacia abajo; rotacion 0 = arriba
+            local dx, dy = (px - lastX) * canvas:GetWidth(), (py - lastY) * canvas:GetHeight()
+            if dx * dx + dy * dy > 2 then
+                heading = math.atan2(-dx, -dy)
+                lastX, lastY = px, py
+            end
+        end
+        -- Salto grande u otra planta: se pone ahi; si no, la desliza el OnUpdate de player
+        if glideFloor ~= plan.index or not gx or math.abs(px - gx) + math.abs(py - gy) > 0.05 then gx, gy = px, py end
+        glideFloor, player.tx, player.ty = plan.index, px, py
+        player:ClearAllPoints()
+        player:SetPoint("CENTER", canvas, "TOPLEFT", gx * canvas:GetWidth(), -gy * canvas:GetHeight())
+        player:Show()
     end)
 
     viewport:EnableMouseWheel(true)
@@ -759,6 +810,12 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     viewport:HookScript("OnMouseUp", function(_, button)
         local x, y = GetCursorPosition()
         if not downX or math.abs(x - downX) + math.abs(y - downY) > 8 then return end
+        -- Calibrando (/dqa locate calib): Ctrl+clic es "estoy aqui", no cambia de planta
+        if button == "LeftButton" and ns.Locator.calibrating and IsControlKeyDown() then
+            local scale = canvas:GetEffectiveScale()
+            return ns.Locator.AddPoint(plan.floors[plan.index].id, (x / scale - canvas:GetLeft()) / canvas:GetWidth(),
+                (canvas:GetTop() - y / scale) / canvas:GetHeight())
+        end
         if button == "RightButton" then return ns.ShowEntranceOnWorldMap(plan.dungeon) end
         if button == "LeftButton" and #plan.floors > 1 then plan:ShowFloor(plan.index % #plan.floors + 1) end
     end)
