@@ -204,6 +204,9 @@ end
 `status` es uno de `api.STATUS`: `AVAILABLE`, `IN_LOG`, `READY`, `COMPLETED`, `BLOCKED`. El global `DungeonQuestAtlas` es el namespace interno del addon: no es estable, usa la API.
 </details>
 
+> [!WARNING]
+> **Localizador de mazmorras:** la forma en que este addon encuentra tu posición, tu planta y a tu grupo en los mapas de mazmorra (su código, los datos de calibración y de escaleras, y los mensajes al grupo) no es de uso libre. Cualquier addon que lo copie, lo porte o lo rehaga a partir de este código será reportado a las webs que lo alojen. Si quieres usarlo, [abre un issue](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/issues) primero y llegaremos a un acuerdo. Consulta la [LICENSE](LICENSE).
+
 <details>
 <summary><b>De dónde salen los datos</b></summary>
 

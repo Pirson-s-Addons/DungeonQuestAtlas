@@ -204,6 +204,9 @@ end
 `status` is one of `api.STATUS`: `AVAILABLE`, `IN_LOG`, `READY`, `COMPLETED`, `BLOCKED`. The `DungeonQuestAtlas` global is the addon's internal namespace: it is not stable, use the API.
 </details>
 
+> [!WARNING]
+> **Dungeon locator:** the way this addon finds your position, floor and group on the dungeon maps (its code, calibration and stair data, and the party messages) is not free to use. Any addon that copies, ports or reworks it from this code will be reported to the sites that host it. If you want to use it, [open an issue](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/issues) first and we will reach an agreement. See [LICENSE](LICENSE).
+
 <details>
 <summary><b>Where the data comes from</b></summary>
 

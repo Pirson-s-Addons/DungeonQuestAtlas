@@ -7,6 +7,13 @@ the icons in img/) may not be copied, modified, redistributed, re-uploaded or
 used in other projects, in whole or in part, without the author's written
 permission. You may download it from the official pages and use it to play.
 
+Dungeon locator: the way this add-on finds your position, floor and group on
+the dungeon maps (Core/Locator.lua, its calibration and stair data, and the
+party position messages) is covered by this notice too. Any add-on that copies,
+ports or reworks it from this code or data will be reported to the sites that
+host it (CurseForge, Wago, GitHub...). If you want to use it, ask first and we
+will reach an agreement: open an issue on the GitHub page below.
+
 Official pages:
 - https://github.com/Pirson-s-Addons/DungeonQuestAtlas
 - https://www.curseforge.com/wow/addons/dungeon-quest-atlas
