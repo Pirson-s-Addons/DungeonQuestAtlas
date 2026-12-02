@@ -103,8 +103,8 @@ ns.MapMarks = {
     KROLDOK = { { { "entrance", 0.205, 0.806 } } },
     SHAPERS = { { { "entrance", 0.280, 0.678 } } },
     DALARAN = {
-        { { "entrance", 0.192, 0.835 }, { "up", 0.641, 0.591, 2 } },
-        { { "down", 0.610, 0.560, 1 } },
+        { { "entrance", 0.192, 0.835 }, { "up", 0.709, 0.544, 2 } }, -- rampa: medida en el juego (02-12)
+        { { "down", 0.514, 0.677, 1 } },
     },
     -- Calculadas con datos del cliente (ver arriba); las que tapaban una cara u otra marca, apartadas
     -- unos 45 px a mano.

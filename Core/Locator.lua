@@ -35,6 +35,7 @@ local BURST = 1            -- lecturas como mucho en un cuadro (cuando el juego 
 local GAP = 0.3           -- s entre cambios de nodo cuando hay que esperar
 local IDLE_CHECK = 0.5    -- s entre miradas a si el jugador se mueve, parado y ya situado
 local FIX_TTL = 3          -- s que se sigue ensenando una posicion sin renovarla
+local IDLE_MAX = 2         -- s como mucho sin medir aunque el juego diga que estas parado
 
 local PIN_TYPE = Enum and Enum.SuperTrackingMapPinType and Enum.SuperTrackingMapPinType.TaxiNode
 local TRACK = Enum and Enum.SuperTrackingType
@@ -362,6 +363,13 @@ local function Wait(now)
     end
 end
 
+-- La lectura mas vieja de los nodos activos: parado no se mide hasta que todos tengan una reciente
+local function Oldest()
+    local t = math.huge
+    for _, a in ipairs(anchors) do t = math.min(t, a.time or 0) end
+    return t
+end
+
 local waiting
 local function Step(now)
     speed = GetUnitSpeed and ns.PlainText(GetUnitSpeed("player"))
@@ -377,7 +385,9 @@ local function Step(now)
     -- te muevas. (Sin velocidad legible, secreta, se mide como siempre.)
     -- Con todos los nodos: con los 4 primeros la posicion puede salir mal (los dos de Everlook
     -- estan casi en el mismo sitio) y no se corregiria.
-    if speed == 0 and fix and fix.still and fix.count >= #anchors and now - fix.time <= FIX_TTL then
+    -- ponytail: se vuelve a medir (todos los nodos) cada IDLE_MAX s aunque speed diga 0 (en Dalaran y Brazanegra
+    -- la posicion se quedo congelada andando); el rastreador repinta como mucho cada 2 s parado.
+    if speed == 0 and fix and fix.still and fix.count >= #anchors and now - Oldest() <= IDLE_MAX then
         fix.time = now
         nextSwitch = now + IDLE_CHECK
         return
@@ -549,6 +559,13 @@ end
 -- rectangulo tiene 3 puntos o mas, mandan los puntos (para corregirla si cae desplazada).
 ns.LocatorFit = ns.LocatorFit or {}     -- planta -> { a, b, c, d, e, f }: u = a + b*X + c*Y, v = d + e*X + f*Y
 ns.LocatorLinks = ns.LocatorLinks or {} -- instanceID -> { { {planta, X, Y, Z}, {planta, X, Y, Z} }, ... }
+-- Medido en el juego el 02-12-2026 (DALARAN1: 13 puntos, peor 2,8 %, sin el de la entrada, que
+-- salio desplazado; DALARAN2: 4 puntos, peor 0,9 %)
+ns.LocatorFit.DALARAN1 = ns.LocatorFit.DALARAN1 or { 1.22646, -0.00180908, -0.000787352, -9.63308e-05, -0.0012035, 0.00259925 }
+ns.LocatorFit.DALARAN2 = ns.LocatorFit.DALARAN2 or { 0.737407, 0.000288601, -0.000994028, 1.0685, -0.00129327, -0.000620821 }
+-- Cavernas de Brazanegra: paso de la planta 1 a la 2; Ciudad de Dalaran: rampa de las cloacas
+ns.LocatorLinks[48] = ns.LocatorLinks[48] or { { { 222, -544.08, -47.84, -39.29 }, { 221, -553.63, 11.00, -45.61 } } }
+ns.LocatorLinks[2959] = ns.LocatorLinks[2959] or { { { "DALARAN1", 179.37, 282.53, 77.72 }, { "DALARAN2", 177.80, 272.13, 98.79 } } }
 
 local function Calib()
     ns.db.locCalib = ns.db.locCalib or {}
@@ -805,6 +822,14 @@ local function Calibrate(arg)
         if not x then return end
         if not pending or pending[1] == Locator.view then
             Show("to:", "first /dqa locate from on the other floor (and show this floor on the map)")
+            return
+        end
+        -- Los dos extremos tienen que poder distinguirse (Follow ignora estar cerca de los dos a la
+        -- vez); cuenta tambien la altura: en Dalaran la rampa sube mucho en poco espacio
+        local gap = math.sqrt((x - pending[2]) ^ 2 + (y - pending[3]) ^ 2 + (z - pending[4]) ^ 2)
+        if gap < 1.5 * LINK_NEAR then
+            Show("to:", ("only %.0f yd from the from point: walk further into this floor (%d yd or more) and try again")
+                :format(gap, 1.5 * LINK_NEAR))
             return
         end
         local links = Calib().links

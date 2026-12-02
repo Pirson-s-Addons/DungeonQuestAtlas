@@ -798,6 +798,11 @@ ns.Quests = {
     [8415] = { name = "Chillwind Point", breadcrumb = true, level = 52, minLevel = 50, faction = "Alliance", classes = { "PALADIN" }, chain = { 8415, 8416, 8418 }, starts = { "npc:928" }, ends = { "npc:10838" } },
     [5249] = { name = "To Winterspring!", breadcrumb = true, level = 56, minLevel = 53, faction = "Alliance", chain = { 5249, 5250, 5245, 5246, 5247 }, starts = { "name:Ivy Leafrunner" }, ends = { "name:Wynd Nightchaser" } },
     [5250] = { name = "Starfall", breadcrumb = true, faction = "Alliance", chain = { 5249, 5250, 5245, 5246, 5247 }, starts = { "name:Daryn Lightwind" }, ends = { "name:Wynd Nightchaser" } },
+    -- Pasos de A Wee Bit O' Necromancy (paladin, Wowhead Forever 02-12-2026: solo el nombre)
+    [84318] = { name = "Oi!", faction = "Both", classes = { "PALADIN" }, chain = { 84318, 84319, 84330, 84414, 84332 }, starts = { "npc:228619" } },
+    [84319] = { name = "Oh No Ye Don't!", faction = "Both", classes = { "PALADIN" }, chain = { 84318, 84319, 84330, 84414, 84332 }, starts = { "npc:228619" } },
+    [84414] = { name = "Send Me On Me Way", faction = "Both", classes = { "PALADIN" }, chain = { 84318, 84319, 84330, 84414, 84332 } },
+    [84332] = { name = "A Thane's Gratitude", faction = "Both", classes = { "PALADIN" }, chain = { 84318, 84319, 84330, 84414, 84332 } },
 }
 
 -- Si una mision se puede compartir con el grupo, aunque no la lleves (comprobado en el
