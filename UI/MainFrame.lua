@@ -937,11 +937,10 @@ function ns.RebuildMainFrame()
     frame:SetShown(shown)
 end
 
--- /dqa y el minimapa: siempre se abre en la portada "Mazmorras" (los saltos a
+-- /dqa y el minimapa: se abre en la ultima pagina que viste (los saltos a
 -- una mision o a un jefe, ns.ShowQuest / ns.ShowBoss, van a su pagina)
 function ns.ToggleMainFrame()
     if not frame then CreateMainFrame() end
-    if not frame:IsShown() and (ns.char.section or "dungeons") == "dungeons" then ns.char.view = "home" end
     frame:SetShown(not frame:IsShown())
 end
 
