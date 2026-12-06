@@ -803,7 +803,8 @@ end
 -- Opciones > Atajos de teclado del juego. Se guardan como atajos normales (SetBinding), asi
 -- que tambien salen alli. Con mando vale cualquier boton y sus combinaciones (los botones
 -- que el juego usa como Mayus/Ctrl/Alt: cvars GamePadEmulate*).
-local BINDINGS = { "DUNGEONQUESTATLAS_TOGGLE", "DUNGEONQUESTATLAS_ITEM", "DUNGEONQUESTATLAS_ROLLS" }
+local BINDINGS = { "DUNGEONQUESTATLAS_TOGGLE", "DUNGEONQUESTATLAS_ITEM", "DUNGEONQUESTATLAS_ROLLS",
+    "DUNGEONQUESTATLAS_TRACKER" }
 local KEY_MODIFIERS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true, UNKNOWN = true }
 local MOUSE_KEYS = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
 

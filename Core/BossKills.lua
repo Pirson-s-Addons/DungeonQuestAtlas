@@ -201,7 +201,10 @@ function ns.MarkBossKilled(npcID, name, encounterID, source)
             -- Grupo: el miembro que ha muerto; el grupo, cuando ya estan todos
             local member
             for _, m in ipairs(boss.members or {}) do
-                if (npcID and m.npcID == npcID) or (name and Same(name, m.name)) then member = m end
+                -- Con el GUID secreto solo queda el nombre, que llega en el idioma del cliente
+                if (npcID and m.npcID == npcID) or (name and (Same(name, m.name) or Same(name, ns.BossName(m)))) then
+                    member = m
+                end
             end
             if member and not ns.IsMemberKilled(d, boss, member) then
                 Kills(d)[boss.name .. "/" .. member.name] = true

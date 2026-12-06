@@ -188,7 +188,7 @@ ns.Quests = {
     [4983] = { level = 59, minLevel = 55, faction = "Horde", chain = { 4981, 4982, 4983 }, choice = { 15858, 15859 }, need = { { 12652, 1 } }, xp = 6400, money = 18000, starts = { "npc:10257" }, ends = { "npc:9080" }, verified = true },
     [5001] = { level = 59, minLevel = 55, faction = "Alliance", chain = { 5001, 5002, 5081 }, need = { { 12345, 1 } }, xp = 12500, starts = { "npc:10257" }, ends = { "npc:10257" }, verified = true },
     [5002] = { level = 59, minLevel = 55, faction = "Alliance", chain = { 5001, 5002, 5081 }, need = { { 12770, 1 } }, xp = 6400, money = 18000, starts = { "npc:10257" }, ends = { "npc:9560" }, verified = true },
-    [5047] = { level = 60, minLevel = 57, faction = "Both", need = { { 12710, 1 } }, xp = 17650, starts = { "npc:10776" }, ends = { "npc:10637" }, verified = true },
+    [5047] = { level = 60, minLevel = 57, faction = "Both", unavailable = true, need = { { 12710, 1 } }, xp = 17650, starts = { "npc:10776" }, ends = { "npc:10637" }, verified = true },
     [5081] = { level = 60, minLevel = 55, faction = "Alliance", chain = { 5001, 5002, 5081 }, choice = { 13958, 13959, 13961, 13962, 13963 }, xp = 16200, money = 18000, starts = { "npc:9560" }, ends = { "npc:9560" }, verified = true },
     [5089] = { level = 60, minLevel = 55, faction = "Alliance", chain = { 5089, 5102 }, need = { { 12780, 1 } }, xp = 12850, starts = { "name:General Drakkisath's Command" }, ends = { "npc:9560" }, verified = true },
     [5102] = { level = 60, minLevel = 55, faction = "Alliance", chain = { 5089, 5102 }, choice = { 13966, 13968, 13965 }, xp = 26600, money = 27000, starts = { "npc:9560" }, ends = { "npc:9560" }, verified = true },

@@ -198,9 +198,8 @@ end
 local function DungeonOf(id)
     local chain = type(ns.Quests[id].chain) == "table" and ns.Quests[id].chain or {}
     for _, step in ipairs({ id, unpack(chain) }) do
-        for _, d in ipairs(ns.Dungeons) do
-            if tContains(d.quests, step) then return d end
-        end
+        local d = ns.DungeonOfQuest(step)
+        if d then return d end
     end
 end
 
@@ -545,7 +544,8 @@ local function StepEntry(key, item)
         local step = L.TRIP_STEP:format(item.step, item.total)
         detail = reason or (detail and (step .. " · " .. detail)) or step
     end
-    return { mark = ns.StatusMarkup(status, 18), title = ns.QuestTitle(id), detail = detail or "",
+    local where = ns.QuestWhere(id, 16)
+    return { mark = ns.StatusMarkup(status, 18), title = (where and (where .. " ") or "") .. ns.QuestTitle(id), detail = detail or "",
         place = status ~= ns.STATUS_IN_LOG and place or nil, dungeon = DungeonOf(id),
         kind = key == "ready" and "end" or "start", button = key == "ready" and L.MARK_END or L.MARK_START,
         open = function() ns.OpenJourneyQuest(id) end }

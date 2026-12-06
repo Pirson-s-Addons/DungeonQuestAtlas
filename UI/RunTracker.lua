@@ -297,6 +297,17 @@ function ns.ShowRunTracker()
     ns.RefreshRunTracker()
 end
 
+-- Tecla (Bindings.xml): la cierra como su X o la vuelve a abrir. En combate la ventana es
+-- protegida: se oculta al acabar (PLAYER_REGEN_ENABLED)
+function ns.ToggleRunTracker()
+    if frame and frame:IsShown() and not dismissed then
+        dismissed, forced = true, false
+        if not InCombatLockdown() then frame:Hide() end
+    else
+        ns.ShowRunTracker()
+    end
+end
+
 -- Las caras que no se pudieron poner en combate
 -- y la ventana que se estaba arrastrando al empezar el combate
 local regen = CreateFrame("Frame")

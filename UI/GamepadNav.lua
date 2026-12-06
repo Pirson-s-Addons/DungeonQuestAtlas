@@ -52,6 +52,10 @@ local bound = false
 -- GAME_PAD_ACTIVE_CHANGED; sin mando, la ventana se usa como cualquier otra.
 local active = false
 ns.GamepadActive = function() return active end
+-- Con ConsolePort el mando ya lleva su propio cursor por todas las ventanas: no se le quita
+local function OtherPadAddon()
+    return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("ConsolePort") and true or false
+end
 
 local owner = CreateFrame("Frame")
 local nav = CreateFrame("Button", (ADDON_NAME:gsub("%W", "")) .. "PadNav", UIParent)
@@ -480,7 +484,7 @@ owner:RegisterEvent("PLAYER_REGEN_ENABLED")
 owner:RegisterEvent("GAME_PAD_ACTIVE_CHANGED")
 owner:SetScript("OnEvent", function(_, event, isActive)
     if event == "GAME_PAD_ACTIVE_CHANGED" then
-        active = isActive == true
+        active = isActive == true and not OtherPadAddon()
         if not active then Release() elseif Window() then Bind() UpdateBar() end
     elseif event == "PLAYER_REGEN_DISABLED" then Release()
     elseif Window() then Bind() UpdateBar() end

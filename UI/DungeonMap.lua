@@ -341,16 +341,17 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             tile:SetPoint("TOPLEFT", col * 256 * s, -row * 256 * s)
         end
         -- Caras de jefe al tamano elegido (SetScale: su punto va en su propia escala)
+        -- plan.pinScale: caras y marcas mas pequenas en el plano en pantalla (compacto)
         local bossScale = ns.db and ns.db.mapBossScale or 1
         for _, list in ipairs({ pins, marks }) do
             for _, pin in ipairs(list) do
                 if pin.x then
-                    local k = 1
+                    local k = plan.pinScale or 1
                     if list == pins then
                         pin:SetShown(bossScale > 0)
-                        k = math.max(bossScale, 0.1)
-                        pin:SetScale(k)
+                        k = math.max(bossScale, 0.1) * k
                     end
+                    pin:SetScale(k)
                     pin:ClearAllPoints()
                     pin:SetPoint("CENTER", canvas, "TOPLEFT", pin.x * mw / k, -pin.y * mh / k)
                 end
@@ -411,7 +412,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             end
         end
         floorBar:SetSize(FLOOR_BUTTON_W + 2 * FLOOR_PAD, n * (h + FLOOR_GAP) - FLOOR_GAP + 2 * FLOOR_PAD)
-        floorBar:SetShown(n > 1)
+        floorBar:SetShown(n > 1 and not plan.compact)
     end
     viewport:HookScript("OnSizeChanged", UpdateFloorButtons)
 
@@ -461,6 +462,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     end)
     ns.AddTooltip(questCheck, L.MAP_QUESTS_TOOLTIP)
     plan.questCheck = questCheck
+    plan.sizeBar, plan.questBar = sizeBar, questBar
     local updateScale = plan.UpdateBossScale
     function plan:UpdateBossScale()
         updateScale(self)
@@ -816,7 +818,10 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             return ns.Locator.AddPoint(plan.floors[plan.index].id, (x / scale - canvas:GetLeft()) / canvas:GetWidth(),
                 (canvas:GetTop() - y / scale) / canvas:GetHeight())
         end
-        if button == "RightButton" then return ns.ShowEntranceOnWorldMap(plan.dungeon) end
+        if button == "RightButton" then
+            if plan.onRightClick then return plan.onRightClick() end
+            return ns.ShowEntranceOnWorldMap(plan.dungeon)
+        end
         if button == "LeftButton" and #plan.floors > 1 then plan:ShowFloor(plan.index % #plan.floors + 1) end
     end)
     return plan
@@ -869,6 +874,19 @@ local function CreateOverlay()
         if shown then shown = nil else wantWorld = not wantWorld end
         ns.UpdateWorldMapOverlay()
     end)
+    -- A su izquierda: deja una copia pequena del plano en pantalla y cierra el mapa
+    overlay.mini = CreateFrame("Button", nil, WorldMapFrame, "UIPanelButtonTemplate")
+    overlay.mini:SetText(L.MINI_PLAN)
+    overlay.mini:SetSize(overlay.mini:GetFontString():GetStringWidth() + 48, 26)
+    overlay.mini:SetPoint("RIGHT", toggle, "LEFT", -6, 0)
+    overlay.mini:SetFrameLevel(toggle:GetFrameLevel())
+    ns.SetButtonIcon(overlay.mini, "Interface\\Icons\\INV_Misc_Map02")
+    ns.AddTooltip(overlay.mini, L.MINI_PLAN_TOOLTIP)
+    overlay.mini:SetScript("OnClick", function()
+        ns.db.miniPlan = true
+        ns.UpdateMiniPlan()
+        ns.HideWorldMap()
+    end)
 end
 
 -- Banda en la que estas (Data/Raids.lua, por instanceID), o nil
@@ -883,12 +901,14 @@ function ns.UpdateWorldMapOverlay()
     local d = WorldMapFrame and WorldMapFrame:IsShown() and (shown or ns.CurrentDungeon() or CurrentRaid())
     local floors = ns.DungeonMaps(d)
     if not floors then
-        if overlay then overlay:Hide(); toggle:Hide() end
+        if overlay then overlay:Hide(); toggle:Hide(); overlay.mini:Hide() end
         return
     end
     if not overlay then CreateOverlay() end
     toggle:SetText((wantWorld and not shown) and L.VIEW_MAP or (WORLD_MAP or L.VIEW_MAP))
     toggle:Show()
+    -- En pantalla: solo el plano de donde estas, no el abierto desde una entrada
+    overlay.mini:SetShown(not shown and not wantWorld)
     if wantWorld and not shown then overlay:Hide() return end
     local plan = overlay.plan
     if plan.dungeon ~= d then
@@ -944,10 +964,104 @@ watcher:SetScript("OnEvent", function(_, event)
     end
     wantWorld = not ns.db.worldMapPlan
     ns.UpdateWorldMapOverlay()
+    C_Timer.After(1, ns.UpdateMiniPlan) -- tras saber en que instancia estas (Core/BossKills.lua)
 end)
 
 -- Opcion "Plano de la mazmorra en el mapa del mundo": vale ya, sin salir de la mazmorra
 function ns.ApplyWorldMapPlan()
     wantWorld = not ns.db.worldMapPlan
     ns.UpdateWorldMapOverlay()
+end
+
+-- ==========================================
+-- PLANO EN PANTALLA
+-- ==========================================
+-- Copia pequena del plano de la mazmorra en la que estas, mientras juegas (boton "En
+-- pantalla" del plano en M). Sale sola al entrar en otra mazmorra hasta que la cierras (X).
+-- Arrastrar la mueve; rueda, zoom; clic, planta siguiente (la sigue sola con tu posicion);
+-- clic derecho mantenido, tamano. Sin barras de plantas ni de tamano: no caben.
+local mini
+
+local function SaveMini()
+    local point, _, rel, x, y = mini:GetPoint()
+    ns.db.miniPlanPos = { point, rel, x, y }
+    ns.db.miniPlanScale = mini:GetScale()
+end
+
+local function MiniTitle()
+    local plan = mini.plan
+    local text = ns.DungeonName(plan.dungeon)
+    if plan.floors and #plan.floors > 1 then text = text .. "  |cffd9c9a8" .. L.MAP_FLOOR_SHORT:format(plan.index) .. "|r" end
+    mini.title:SetText(text)
+end
+
+local function CreateMini()
+    mini = CreateFrame("Frame", "DungeonQuestAtlasMiniPlan", UIParent, "BackdropTemplate")
+    ns.miniPlan = mini
+    mini:SetSize(312, 230)
+    mini:SetFrameStrata("MEDIUM")
+    mini:SetClampedToScreen(true)
+    mini:SetMovable(true)
+    mini:EnableMouse(true)
+    mini:RegisterForDrag("LeftButton")
+    mini:SetScript("OnDragStart", mini.StartMoving)
+    mini:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); SaveMini() end)
+    mini:SetBackdrop({
+        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = true, tileSize = 16, edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    mini:SetBackdropColor(0.03, 0.025, 0.02, 0.92)
+    mini:SetBackdropBorderColor(0.55, 0.43, 0.24)
+    mini.title = mini:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    mini.title:SetPoint("TOPLEFT", 8, -7)
+    mini.title:SetPoint("RIGHT", -24, 0)
+    mini.title:SetJustifyH("LEFT")
+    mini.title:SetWordWrap(false)
+    local close = CreateFrame("Button", nil, mini, "UIPanelCloseButton")
+    close:SetSize(20, 20)
+    close:SetPoint("TOPRIGHT", 0, 0)
+    close:SetScript("OnClick", function()
+        ns.db.miniPlan = false
+        mini:Hide()
+    end)
+    local plan = CreatePlan(mini, function(start)
+        if start then mini:StartMoving() else mini:StopMovingOrSizing(); SaveMini() end
+    end)
+    plan.compact, plan.pinScale = true, 0.6
+    plan.onRightClick = function() end -- el clic derecho es para el tamano
+    plan.sizeBar:Hide()
+    plan.questBar:Hide()
+    plan.viewport:SetPoint("TOPLEFT", 5, -22)
+    plan.viewport:SetPoint("BOTTOMRIGHT", -5, 5)
+    local showFloor = plan.ShowFloor
+    function plan:ShowFloor(index)
+        showFloor(self, index)
+        MiniTitle()
+    end
+    mini.plan = plan
+    ns.AddTooltip(mini, L.MINI_PLAN_HINT)
+    ns.EnableRightDragScale(mini, { mini, plan.viewport }, SaveMini)
+    local pos = ns.db.miniPlanPos
+    if pos then
+        mini:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
+    else
+        mini:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -200, -220)
+    end
+    mini:SetScale(ns.db.miniPlanScale or 1)
+    -- Jefes muertos al dia (ns.Refresh: tras cada cambio de misiones o jefes)
+    hooksecurefunc(ns, "Refresh", function()
+        if mini:IsShown() and plan.dungeon then plan:ShowFloor(plan.index) end
+    end)
+end
+
+function ns.UpdateMiniPlan()
+    local d = ns.db and ns.db.miniPlan and (ns.CurrentDungeon() or CurrentRaid())
+    local floors = ns.DungeonMaps(d)
+    if not floors then
+        if mini then mini:Hide() end
+        return
+    end
+    if not mini then CreateMini() end
+    if mini.plan.dungeon ~= d then mini.plan:SetDungeon(d, floors) end
+    mini:Show()
 end

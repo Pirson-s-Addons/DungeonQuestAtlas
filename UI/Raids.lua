@@ -203,12 +203,6 @@ function ns.RaidAttunement(raid, faction)
     return a.Both or a[faction] or a[faction == "Horde" and "Horde" or "Alliance"]
 end
 
--- Mazmorra en la que empieza una mision (pasos que van dentro: Profundidades...)
-local function DungeonOfQuest(id)
-    for _, d in ipairs(ns.Dungeons) do
-        if tContains(d.quests or {}, id) then return d end
-    end
-end
 
 -- ------------------------------------------
 -- Portada: cuadricula de tarjetas
@@ -806,7 +800,8 @@ function ns.CreateAttunePanel(leftPage, rightPage)
         row.selected:SetShown(id == panel.questID)
         ns.SetStatusIcon(row.status, ns.QuestStatus(id))
         local title = ns.QuestTitle(id)
-        row.title:SetText(item.n .. ". " .. title)
+        local where = ns.QuestWhere(id, 14)
+        row.title:SetText(item.n .. ". " .. (where and (where .. " ") or "") .. title)
         local starts = ns.QuestPlaces(id, "starts")[1]
         local info = L.LEVEL .. " " .. (q.level or "?")
         if starts then info = info .. SEP .. L.STARTS .. " " .. ns.PlaceName(starts) end
@@ -838,7 +833,7 @@ function ns.CreateAttunePanel(leftPage, rightPage)
         end
         steps:SetItems(items)
         self.items = items
-        detail.dungeon = self.questID and DungeonOfQuest(self.questID)
+        detail.dungeon = self.questID and ns.DungeonOfQuest(self.questID)
         detail:Show(self.questID)
     end
 

@@ -10,4 +10,7 @@
     <Binding name="DUNGEONQUESTATLAS_ROLLS" category="ADDONS">
         DungeonQuestAtlas.ToggleRollHistory()
     </Binding>
+    <Binding name="DUNGEONQUESTATLAS_TRACKER" category="ADDONS">
+        DungeonQuestAtlas.ToggleRunTracker()
+    </Binding>
 </Bindings>

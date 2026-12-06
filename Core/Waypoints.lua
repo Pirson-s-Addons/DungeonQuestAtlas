@@ -171,12 +171,6 @@ end
 -- avisa en el chat (opcion "chainGuide"). Si el siguiente lo da el mismo PNJ
 -- con el que acabas de entregar, solo se avisa: ya estas alli.
 
-local function DungeonOfQuest(id)
-    for _, d in ipairs(ns.Dungeons) do
-        if tContains(d.quests, id) then return d end
-    end
-end
-
 function ns.GuideNextStep(questID)
     if not ns.db.chainGuide then return end
     local q = ns.Quests[questID]
@@ -191,7 +185,7 @@ function ns.GuideNextStep(questID)
             local who = place and ns.PlaceName(place) or L.UNKNOWN
             ns.Print(L.NEXT_STEP:format(ns.QuestTitle(nextID), who))
             local sameNpc = place and place.npcID and tContains(q.ends or {}, "npc:" .. place.npcID)
-            if place and not sameNpc then ns.MarkPlace(place, who, DungeonOfQuest(nextID), "start", nextID) end
+            if place and not sameNpc then ns.MarkPlace(place, who, ns.DungeonOfQuest(nextID), "start", nextID) end
             return
         end
     end

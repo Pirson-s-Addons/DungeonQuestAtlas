@@ -52,6 +52,18 @@ local function QuestTooltip(row)
         GameTooltip:AddLine(ns.FactionMarkup(q.faction) .. " " .. L[FACTION_NAME[q.faction]], 1, 1, 1)
     end
     if q.classes then GameTooltip:AddLine(L.CLASS_ONLY:format(ns.ClassNames(q, true)), 1, 1, 1) end
+    local where, whereName = ns.QuestWhere(id, 14, row.context)
+    if where then GameTooltip:AddLine(where .. " " .. whereName, 1, 1, 1) end
+    -- En la lista de su mazmorra: donde se coge y si se entrega dentro
+    if row.context then
+        local kind, name = ns.QuestPickup(id, row.context)
+        if kind then
+            GameTooltip:AddLine((kind == "inside" and L.PICKUP_INSIDE or L.PICKUP_OUTSIDE):format(name), 1, 1, 1)
+        end
+        if ns.QuestEndsInside(id) then
+            GameTooltip:AddLine(L.TURNIN_INSIDE:format(ns.DungeonName(row.context)), 1, 1, 1)
+        end
+    end
     local step, total = ChainStep(q, id)
     if step then GameTooltip:AddLine(L.CHAIN:format(step, total), 0.78, 0.72, 0.6) end
     if not ns.IsVerified(id) then GameTooltip:AddLine(Icon(UNVERIFIED, 12) .. " " .. L.UNVERIFIED, 0.6, 0.6, 0.6, true) end
@@ -79,6 +91,7 @@ local TITLE_COLOR = {
 
 local function CreateQuestList(parent, onSelect)
     local selected
+    local context -- la mazmorra que se esta viendo: en su lista no se marca la mazmorra
 
     local function Setup(row)
         row.bg = row:CreateTexture(nil, "BACKGROUND")
@@ -105,10 +118,29 @@ local function CreateQuestList(parent, onSelect)
         row.faction = row:CreateTexture(nil, "ARTWORK")
         row.faction:SetSize(18, 18)
         row.faction:SetPoint("RIGHT", row.level, "LEFT", -6, 0)
+        -- Donde se coge (solo en la lista de su mazmorra): dentro, en una capital o fuera.
+        -- Todos redondos y del mismo tamano: los iconos, recortados en circulo sobre un aro
+        -- bronce (row.pickup, que tambien sirve de ancla); el portal de mazmorra (atlas, ya
+        -- redondo y con margen), mas grande y sin aro.
+        row.pickup = row:CreateTexture(nil, "ARTWORK")
+        row.pickup:SetSize(20, 20)
+        row.pickup:SetPoint("RIGHT", row.faction, "LEFT", -4, 0)
+        row.pickup:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+        row.pickup:SetVertexColor(0.62, 0.48, 0.26)
+        row.pickupIcon = row:CreateTexture(nil, "ARTWORK", nil, 1)
+        row.pickupIcon:SetSize(16, 16)
+        row.pickupIcon:SetPoint("CENTER", row.pickup)
+        local mask = row:CreateMaskTexture()
+        mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        mask:SetAllPoints(row.pickupIcon)
+        row.pickupIcon:AddMaskTexture(mask)
+        row.pickupAtlas = row:CreateTexture(nil, "ARTWORK", nil, 1)
+        row.pickupAtlas:SetSize(28, 28)
+        row.pickupAtlas:SetPoint("CENTER", row.pickup)
         -- Mision de clase: el circulo de su clase (el del marco de objetivo)
         row.class = row:CreateTexture(nil, "ARTWORK")
         row.class:SetSize(18, 18)
-        row.class:SetPoint("RIGHT", row.faction, "LEFT", -2, 0)
+        row.class:SetPoint("RIGHT", row.pickup, "LEFT", -2, 0)
         row.class:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
         row.label = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
         row.label:SetPoint("TOPLEFT", 42, -7)
@@ -146,7 +178,7 @@ local function CreateQuestList(parent, onSelect)
     end
 
     -- Las regiones de una fila de mision o de un paso (las filas se reutilizan)
-    local QUEST_REGIONS = { "bg", "glow", "chainBar", "status", "level", "faction", "class", "label", "info" }
+    local QUEST_REGIONS = { "bg", "glow", "chainBar", "status", "level", "faction", "pickup", "pickupIcon", "pickupAtlas", "class", "label", "info" }
     local function ShowAs(row, isStep)
         for _, key in ipairs(QUEST_REGIONS) do row[key]:SetShown(not isStep) end
         row.stepBg:SetShown(isStep)
@@ -160,12 +192,16 @@ local function CreateQuestList(parent, onSelect)
         local status = ns.QuestStatus(id)
         local isSelected = id == selected
         row.questID = id
+        row.context = not item.step and context or false
         ShowAs(row, item.step ~= nil)
+        -- Mazmorra o capital donde se hace (los pasos de una cadena, aunque sean de esta mazmorra)
+        local where = ns.QuestWhere(id, item.step and 12 or 16, row.context)
+        where = where and (where .. " ") or ""
         if item.step then
             row.stepBg:SetColorTexture(0.06, 0.04, 0.02, isSelected and 0.95 or 0.82)
             local color = isSelected and "|cffffffff" or (status == ns.STATUS_COMPLETED and "|cff8cd98c" or "|cffd9c9a8")
-            row.step:SetText(("|cff9a8a70%d.|r %s %s%s|r"):format(item.step, ns.StatusMarkup(status, 12), color,
-                ns.QuestTitle(id)))
+            row.step:SetText(("|cff9a8a70%d.|r %s %s%s%s|r"):format(item.step, ns.StatusMarkup(status, 12), where,
+                color, ns.QuestTitle(id)))
             return
         end
         row.bg:SetColorTexture(0.1, 0.07, 0.04, isSelected and 0.95 or 0.78)
@@ -174,10 +210,23 @@ local function CreateQuestList(parent, onSelect)
         local faction = ns.FACTION_ATLAS[q.faction or ""]
         if faction then row.faction:SetAtlas(faction) end
         row.faction:SetShown(faction ~= nil)
+        local kind, _, cityIcon = nil, nil, nil
+        if row.context then kind, _, cityIcon = ns.QuestPickup(id, row.context) end
+        local atlas = kind == "inside" and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("dungeon")
+        if atlas then
+            row.pickupAtlas:SetAtlas("dungeon")
+        elseif kind then
+            row.pickupIcon:SetTexture(cityIcon or (kind == "inside" and "Interface\\Icons\\Spell_Nature_AstralRecal")
+                or "Interface\\Icons\\INV_Misc_Map_01")
+            row.pickupIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92) -- sin el borde del icono
+        end
+        row.pickupAtlas:SetShown(atlas and true or false)
+        row.pickup:SetShown(kind ~= nil and not atlas)
+        row.pickupIcon:SetShown(kind ~= nil and not atlas)
         local coords = q.classes and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[q.classes[1]]
         if coords then row.class:SetTexCoord(unpack(coords)) end
         row.class:SetShown(coords ~= nil)
-        row.label:SetText(ns.QuestTitle(id))
+        row.label:SetText(where .. ns.QuestTitle(id))
         local color = TITLE_COLOR[status]
         if color then row.label:SetTextColor(unpack(color)) else row.label:SetTextColor(1, 0.82, 0) end
         -- Segunda linea: nivel minimo y, si es de una cadena, su paso en azul
@@ -216,8 +265,9 @@ local function CreateQuestList(parent, onSelect)
         -- El ScrollBox guarda tablas, no numeros sueltos. Bajo cualquier mision de cadena
         -- elegida, su cadena entera numerada, con su estado; clic en un paso, su hoja y la
         -- lista sigue desplegada
-        Refresh = function(_, ids, questID)
+        Refresh = function(_, ids, questID, dungeon)
             selected = questID
+            context = dungeon
             if tContains(ids, questID) and #ChainOf(questID) > 0 then
                 expanded = questID
             elseif not (expanded and tContains(ChainOf(expanded), questID)) then
@@ -655,7 +705,9 @@ local function CreateDetail(parent)
             -- Previa opcional: sin numero, con el pan y "(opcional)"; las demas, numeradas
             local mark = crumb and (CRUMB .. " ") or (HEX.number .. number .. ".|r ")
             if crumb then label = label .. " " .. HEX.number .. "(" .. L.BREADCRUMB_TAG .. ")|r" end
-            link:SetText(mark .. ns.StatusMarkup((ns.QuestStatus(stepID))) .. " " .. label)
+            -- Mazmorra o capital donde se hace cada paso
+            local where = ns.QuestWhere(stepID, 14)
+            link:SetText(mark .. ns.StatusMarkup((ns.QuestStatus(stepID))) .. " " .. (where and (where .. " ") or "") .. label)
             link:Show()
         end
         Set(chainNote, q.chain == true and L.CHAIN_UNKNOWN or nil)
@@ -830,7 +882,7 @@ function ns.CreateQuestPanel(left, right)
         local n = #Shareable(ids)
         shareAll:SetText(L.SHARE_ALL:format(n))
         shareAll:SetEnabled(n > 0 and not sending)
-        list:Refresh(ids, self.questID)
+        list:Refresh(ids, self.questID, self.dungeon)
         detail.dungeon = self.dungeon
         detail:Show(self.questID)
     end

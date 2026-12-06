@@ -363,3 +363,90 @@ function ns.PendingInRange()
     end
     return count
 end
+
+-- ------------------------------------------
+-- Donde se hace una mision: mazmorra o capital
+-- ------------------------------------------
+-- Para distinguir, en las cadenas, en Registro de viajero y en Viajes, las misiones de
+-- mazmorra de las del mundo (peticion de un jugador en CurseForge). De mazmorra: las de
+-- la lista de alguna mazmorra. De capital: las que empiezan en una (su PNJ en ese mapa).
+local questDungeon -- questID -> mazmorra (la primera que la lista)
+function ns.DungeonOfQuest(id)
+    if not questDungeon then
+        questDungeon = {}
+        for _, d in ipairs(ns.Dungeons) do
+            for _, qid in ipairs(d.quests or {}) do questDungeon[qid] = questDungeon[qid] or d end
+        end
+        -- Ancestros del Festival Lunar que estan dentro de una mazmorra (Data/Events.lua)
+        for qid, key in pairs(ns.EventDungeon or {}) do
+            questDungeon[qid] = questDungeon[qid] or ns.DungeonByKey[key]
+        end
+    end
+    return questDungeon[id]
+end
+
+-- uiMapID de Forever de las capitales -> icono del portal de mago a esa ciudad
+local CITY_ICON = {
+    [1453] = "Spell_Arcane_TeleportStormWind", [1454] = "Spell_Arcane_TeleportOrgrimmar",
+    [1455] = "Spell_Arcane_TeleportIronForge", [1456] = "Spell_Arcane_TeleportThunderBluff",
+    [1457] = "Spell_Arcane_TeleportDarnassus", [1458] = "Spell_Arcane_TeleportUnderCity",
+}
+
+-- Icono de un hechizo en el texto, sin su borde (para que todos se vean del mismo tamano)
+local function IconMarkup(icon, size)
+    return ("|TInterface\\Icons\\%s:%d:%d:0:0:64:64:5:59:5:59|t"):format(icon, size, size)
+end
+
+local function DungeonMarkup(size)
+    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("dungeon") then
+        -- el atlas trae margen alrededor del portal: algo mas grande para igualar a los iconos
+        local s = math.floor(size * 1.35 + 0.5)
+        return ("|A:dungeon:%d:%d|a"):format(s, s)
+    end
+    return IconMarkup("Spell_Nature_AstralRecal", size)
+end
+
+-- Icono (texto) y nombre del sitio: la mazmorra si es de mazmorra (salvo `except`, la
+-- mazmorra que ya estas viendo: ahi lo son todas) o la capital donde empieza. nil si ninguno.
+function ns.QuestWhere(id, size, except)
+    size = size or 14
+    local d = ns.DungeonOfQuest(id)
+    if d then
+        if except and tContains(except.quests or {}, id) then return end
+        return DungeonMarkup(size), ns.DungeonName(d)
+    end
+    local place = (ns.QuestPlaces(id, "starts") or {})[1]
+    local icon = place and CITY_ICON[place.mapID]
+    if icon then
+        local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(place.mapID)
+        return IconMarkup(icon, size), info and info.name or ""
+    end
+end
+
+-- Donde se coge (para la lista de la propia mazmorra, donde todas son de mazmorra: saber
+-- desde fuera si hay que entrar para cogerla). "inside": dentro de la mazmorra (su PNJ esta
+-- dentro, o empieza con un objeto que suelta un jefe de ella); "city": en una capital (y el
+-- icono de su portal); "world": en otra zona. Con el nombre de la mazmorra o de la zona.
+function ns.QuestPickup(id, d)
+    d = d or ns.DungeonOfQuest(id)
+    local place = (ns.QuestPlaces(id, "starts") or {})[1]
+    if not place then return end
+    if place.inside then return "inside", d and ns.DungeonName(d) or "" end
+    if place.itemID then
+        for _, src in ipairs(ns.ItemSources and ns.ItemSources(place.itemID) or {}) do
+            if src.boss and src.d == d then return "inside", ns.DungeonName(d) end
+        end
+        return
+    end
+    if not place.mapID then return end
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(place.mapID)
+    local zone = info and info.name or ""
+    if CITY_ICON[place.mapID] then return "city", zone, "Interface\\Icons\\" .. CITY_ICON[place.mapID] end
+    return "world", zone
+end
+
+-- Se entrega dentro de la mazmorra (su PNJ u objeto esta dentro)
+function ns.QuestEndsInside(id)
+    local place = (ns.QuestPlaces(id, "ends") or {})[1]
+    return place and place.inside and true or false
+end
