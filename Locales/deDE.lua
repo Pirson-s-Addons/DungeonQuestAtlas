@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Vermächtnis: auf deinem Account noch nicht abgeschlossen"
 L["LEGACY_ACH"] = "Zählt für: %s"
 L["LEGACY_OPTION"] = "Vermächtnis-Schild auf den Dungeonkarten"
 L["LEGACY_OPTION_TOOLTIP"] = "Ein Schild auf jeder Dungeonkarte, die für eine Vermächtnis-Herausforderung zählt: leuchtend, wenn ein Charakter deines Accounts sie abgeschlossen hat, sonst grau. Der Fortschritt deines Charakters bleibt unverändert."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s heute: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: heute schon erbeutet"
+L["REAL_BOSS_OPEN"] = "%s: kann heute droppen"
+L["RUN_REP"] = "Ruf: %s"
+L["RAID_COUNTDOWN"] = "Öffnet in %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Gib sie ab, bevor du %s annimmst: danach ist sie nicht mehr möglich."
+L["QUEST_WARN_AQUANIS"] = "Wer %s plündert, ruft %s herbei."
+L["QUEST_WARN_IDOL"] = "Die ganze Gruppe muss den vorherigen Schritt abgeschlossen haben, bevor sie beginnt."
+L["QUEST_WARN_OUTSIDE"] = "Sie wird außerhalb des Dungeons erledigt: mach sie, bevor du hineingehst."
+L["QUEST_WARN_SHORTCUT"] = "Der Schlüssel, den sie gibt, öffnet eine Abkürzung zum letzten Boss."
+L["QUEST_WARN_GNOMER_TELE"] = "Mit ihrer Belohnung kannst du dich nach Gnomeregan teleportieren."

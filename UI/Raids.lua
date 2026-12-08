@@ -81,9 +81,31 @@ function ns.DaysUntil(s)
     return math.ceil((target - time()) / 86400)
 end
 
+-- Segundos hasta la apertura (unlockAt, hora exacta en UTC) o nil
+function ns.RaidSecondsLeft(raid)
+    if not (raid and raid.unlockAt) then return end
+    return raid.unlockAt - (GetServerTime and GetServerTime() or time())
+end
+
+-- "1 dia 6 h 12 min 30 s" en el idioma del cliente (SecondsToTime del juego)
+function ns.FormatCountdown(left)
+    left = math.max(0, math.floor(left))
+    if SecondsToTime then
+        local ok, text = pcall(SecondsToTime, left, false, false, 4)
+        if ok and type(text) == "string" and text ~= "" then return text end
+    end
+    local f = math.floor
+    return ("%d:%02d:%02d:%02d"):format(f(left / 86400), f(left % 86400 / 3600), f(left % 3600 / 60), left % 60)
+end
+
 -- Texto de cuando abre: "Disponible", "Faltan 58 dias" o la temporada
 local function WhenText(raid)
     if raid.season then return L["RAID_SEASON_" .. raid.season] end
+    local left = ns.RaidSecondsLeft(raid)
+    if left then
+        if left <= 0 then return "|cff40c040" .. L.RAID_AVAILABLE .. "|r" end
+        if left < 86400 * 2 then return L.RAID_COUNTDOWN:format(ns.FormatCountdown(left)) end
+    end
     local days = ns.DaysUntil(raid.unlock)
     if days and days <= 0 then return "|cff40c040" .. L.RAID_AVAILABLE .. "|r" end
     if days then return L.RAID_IN_DAYS:format(days) end
@@ -327,6 +349,20 @@ local function CreateHome(parent, onSelect)
     title:SetText(L.TAB_RAIDS)
     home.subtitle = home:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     home.subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -3)
+    -- Cuenta atras en directo hasta la apertura (unlockAt), al lado de la fecha, cada segundo
+    home.countdown = home:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    home.countdown:SetPoint("LEFT", home.subtitle, "RIGHT", 10, 0)
+    local tick = 0
+    function home.UpdateCountdown()
+        local left = ns.RaidSecondsLeft(home.countRaid)
+        home.countdown:SetText(left and left > 0 and L.RAID_COUNTDOWN:format(ns.FormatCountdown(left)) or "")
+    end
+    home:HookScript("OnUpdate", function(_, elapsed)
+        tick = tick + elapsed
+        if tick < 1 then return end
+        tick = 0
+        home.UpdateCountdown()
+    end)
 
     ns.CreateGridColumnsButton(home, "gridRaids"):SetPoint("TOPRIGHT", -18, -14) -- tarjetas por fila
     COLS, CARD_W, CARD_H, GAP_X, TITLE, OFFSET_X, BANNER = ns.GridLayout("gridRaids", 66)
@@ -1042,6 +1078,8 @@ function ns.CreateRaidsSection(parent)
         home.empty:SetShown(#cards == 0)
         local first = ns.Raids and ns.Raids[1]
         home.subtitle:SetText(first and L.RAID_OPENS:format(ns.FormatRaidDate(first.unlock)) or "")
+        home.countRaid = first
+        home.UpdateCountdown()
     end
 
     function section:Crumbs()

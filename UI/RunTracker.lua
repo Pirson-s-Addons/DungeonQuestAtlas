@@ -32,6 +32,7 @@ local function BossTooltip(self)
         GameTooltip:SetText(ns.BossName(boss, self.dungeon), 1, 0.82, 0)
     end
     if self.boss.oneOf and not self.came then GameTooltip:AddLine(L.RING_OF_LAW_ANY, 1, 1, 1, true) end
+    if self.real and self.real:IsShown() then GameTooltip:AddLine(L.REAL_BOSS_OPEN:format(ns.RealName()), 1, 0.82, 0, true) end
     -- Grupo (los seis del altar): cuantos van y cuales
     if self.boss.members then
         local dead = 0
@@ -80,6 +81,13 @@ local function CreateFace(index)
     face.rare:SetSize(14, 14)
     face.rare:SetPoint("BOTTOMRIGHT", 2, -2)
     face.rare:SetAtlas("nameplates-icon-elite-silver")
+    -- Moneda de Undermine: abajo a la izquierda, solo si este jefe aun puede soltarla hoy
+    face.real = face:CreateTexture(nil, "OVERLAY")
+    face.real:SetSize(12, 12)
+    face.real:SetPoint("BOTTOMLEFT", -2, -2)
+    face.real:SetTexture(ns.REAL_ICON)
+    face.real:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    face.real:Hide()
     face:SetScript("OnEnter", BossTooltip)
     face:SetScript("OnLeave", GameTooltip_Hide)
     -- PostClick: el OnClick es el de la plantilla, que lanza el macro
@@ -278,6 +286,9 @@ function ns.RefreshRunTracker()
             local alive = boss.kind == "rare" and not killed and ns.RunRareAlive(boss.name)
             face.portrait:SetDesaturated(killed)
             face.cross:SetShown(killed)
+            local canReal = false
+            for _, b in ipairs(ns.RealBosses(face.dungeon)) do if b == boss then canReal = true break end end
+            face.real:SetShown(canReal and not ns.RealLooted(face.dungeon, boss))
             face:SetAlpha((boss.kind == "rare" and not killed and not ns.RunRareFound(boss.name)) and 0.4 or 1)
             alive = alive and ns.db.rareGlow
             face.glow:SetShown(alive and true or false)

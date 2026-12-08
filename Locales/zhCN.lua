@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "传承：你的账号尚未完成"
 L["LEGACY_ACH"] = "计入：%s"
 L["LEGACY_OPTION"] = "地下城卡片上的传承盾牌"
 L["LEGACY_OPTION_TOOLTIP"] = "每张计入传承挑战的地下城卡片上显示一个盾牌：账号中任一角色已完成则点亮，否则为灰色。当前角色的进度保持不变。"
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s 今日：%d/%d"
+L["REAL_BOSS_DONE"] = "%s：今天已获得"
+L["REAL_BOSS_OPEN"] = "%s：今天可掉落"
+L["RUN_REP"] = "声望：%s"
+L["RAID_COUNTDOWN"] = "%s后开放"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "在接受%s之前交掉它：之后就无法完成了。"
+L["QUEST_WARN_AQUANIS"] = "拾取%s会召唤%s。"
+L["QUEST_WARN_IDOL"] = "开始前，小队所有人都必须完成上一步。"
+L["QUEST_WARN_OUTSIDE"] = "在地下城外完成：进去之前做好。"
+L["QUEST_WARN_SHORTCUT"] = "任务给的钥匙能打开通往最后首领的捷径。"
+L["QUEST_WARN_GNOMER_TELE"] = "奖励可以让你传送到诺莫瑞根。"

@@ -50,6 +50,17 @@ local function DetailRows(run)
         { left = L.RUN_GOLD, right = ns.FormatRunMoney(run.money) },
     }
     if run.outside > 0 then rows[#rows + 1] = { left = L.RUN_OUTSIDE, right = ns.FormatRunTime(run.outside) } end
+    -- Reputacion ganada (Core/RunLog.lua: UPDATE_FACTION), de mas a menos, nombre del juego
+    local reps = {}
+    for id, gain in pairs(run.rep or {}) do
+        local ok, data = pcall(function() return C_Reputation.GetFactionDataByID(id) end)
+        local name = ok and data and ns.PlainText(data.name)
+        reps[#reps + 1] = { name = type(name) == "string" and name or ("#" .. id), gain = gain }
+    end
+    table.sort(reps, function(a, b) return a.gain > b.gain end)
+    for _, r in ipairs(reps) do
+        rows[#rows + 1] = { left = L.RUN_REP:format(r.name), right = "+" .. r.gain }
+    end
 
     local party = {}
     for name in pairs(run.party) do party[#party + 1] = name end

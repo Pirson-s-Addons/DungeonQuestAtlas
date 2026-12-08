@@ -742,7 +742,18 @@ local function CreateDetail(parent)
         -- Avisos: la previa opcional lo dice, y el aviso propio de la mision (q.warn)
         local warns = {}
         if q.breadcrumb then warns[#warns + 1] = CRUMB .. " " .. L.BREADCRUMB_NOTE end
-        if q.warn then warns[#warns + 1] = L[q.warn] end
+        if q.warn then
+            -- warnArgs: nombres que da el juego ("quest:ID", titulo; "item:ID", objeto) en los %s del aviso
+            local args = {}
+            for _, a in ipairs(q.warnArgs or {}) do
+                local kind, id = a:match("^(%a+):(%d+)$")
+                id = tonumber(id)
+                local name = kind == "quest" and ns.QuestTitle(id)
+                    or kind == "item" and C_Item and C_Item.GetItemNameByID and ns.PlainText(C_Item.GetItemNameByID(id))
+                args[#args + 1] = type(name) == "string" and name ~= "" and name or ("#" .. tostring(id))
+            end
+            warns[#warns + 1] = #args > 0 and L[q.warn]:format(unpack(args)) or L[q.warn]
+        end
         Set(questWarn, #warns > 0 and (HEX.warn .. table.concat(warns, "\n") .. "|r") or nil)
         Set(repLine, ns.RepRequirement(q))
 

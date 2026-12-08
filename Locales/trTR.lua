@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: hesabında henüz tamamlanmadı"
 L["LEGACY_ACH"] = "Sayıldığı başarım: %s"
 L["LEGACY_OPTION"] = "Zindan kartlarında Legacy kalkanı"
 L["LEGACY_OPTION_TOOLTIP"] = "Bir Legacy görevine sayılan her zindan kartında bir kalkan: hesabındaki herhangi bir karakter tamamladıysa parlak, değilse gri. Karakterinin kendi ilerlemesi aynı kalır."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s bugün: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: bugün zaten alındı"
+L["REAL_BOSS_OPEN"] = "%s: bugün düşebilir"
+L["RUN_REP"] = "İtibar: %s"
+L["RAID_COUNTDOWN"] = "Açılmasına %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "%s görevini almadan önce teslim et: sonrasında yapılamaz."
+L["QUEST_WARN_AQUANIS"] = "%s yağmalanınca ortaya çıkan: %s."
+L["QUEST_WARN_IDOL"] = "Başlamadan önce gruptaki herkes önceki adımı bitirmiş olmalı."
+L["QUEST_WARN_OUTSIDE"] = "Zindanın dışında yapılır: içeri girmeden önce yap."
+L["QUEST_WARN_SHORTCUT"] = "Verdiği anahtar son patrona giden bir kestirme açar."
+L["QUEST_WARN_GNOMER_TELE"] = "Ödülü Gnomeregan'a ışınlanmanı sağlar."

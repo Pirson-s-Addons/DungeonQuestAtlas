@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: na tvém účtu ještě nedokončeno"
 L["LEGACY_ACH"] = "Počítá se do: %s"
 L["LEGACY_OPTION"] = "Štít Legacy na kartách dungeonů"
 L["LEGACY_OPTION_TOOLTIP"] = "Štít na každé kartě dungeonu, který se počítá do výzvy Legacy: svítí, pokud ho dokončila kterákoli postava na tvém účtu, jinak je šedý. Postup tvé postavy zůstává stejný."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s dnes: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: dnes už získáno"
+L["REAL_BOSS_OPEN"] = "%s: dnes může padnout"
+L["RUN_REP"] = "Reputace: %s"
+L["RAID_COUNTDOWN"] = "Otevírá se za %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Odevzdej ho před přijetím %s: potom už nepůjde splnit."
+L["QUEST_WARN_AQUANIS"] = "Vyrabování %s přivolá: %s."
+L["QUEST_WARN_IDOL"] = "Celá skupina musí mít hotový předchozí krok, než ho začne."
+L["QUEST_WARN_OUTSIDE"] = "Dělá se mimo dungeon: udělej ho před vstupem."
+L["QUEST_WARN_SHORTCUT"] = "Klíč, který dává, otevírá zkratku k poslednímu bossovi."
+L["QUEST_WARN_GNOMER_TELE"] = "Odměna ti umožní teleportovat se do Gnomeregan."

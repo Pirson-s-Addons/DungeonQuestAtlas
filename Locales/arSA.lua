@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: لم تكتمل بعد على حسابك"
 L["LEGACY_ACH"] = "تُحتسب لـ: %s"
 L["LEGACY_OPTION"] = "درع Legacy على بطاقات الزنزانات"
 L["LEGACY_OPTION_TOOLTIP"] = "درع على كل بطاقة زنزانة تُحتسب لتحدي Legacy: مضيء إذا أكملها أي شخصية في حسابك، ورمادي إن لم يحدث. يبقى تقدم شخصيتك كما هو."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s اليوم: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: حصلت عليه اليوم"
+L["REAL_BOSS_OPEN"] = "%s: يمكن أن يسقط اليوم"
+L["RUN_REP"] = "السمعة: %s"
+L["RAID_COUNTDOWN"] = "يفتح بعد %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "سلّمها قبل قبول %s: بعد ذلك لا يمكن إنجازها."
+L["QUEST_WARN_AQUANIS"] = "نهب %s يستدعي %s."
+L["QUEST_WARN_IDOL"] = "يجب أن تُنهي المجموعة كلها الخطوة السابقة قبل بدئها."
+L["QUEST_WARN_OUTSIDE"] = "تُنجز خارج الزنزانة: أنجزها قبل الدخول."
+L["QUEST_WARN_SHORTCUT"] = "المفتاح الذي تمنحه يفتح طريقًا مختصرًا إلى الزعيم الأخير."
+L["QUEST_WARN_GNOMER_TELE"] = "مكافأتها تتيح لك الانتقال الفوري إلى Gnomeregan."

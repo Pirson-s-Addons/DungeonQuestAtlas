@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: आपके खाते पर अभी पूर
 L["LEGACY_ACH"] = "इसके लिए गिना जाता है: %s"
 L["LEGACY_OPTION"] = "डंजन कार्ड पर Legacy ढाल"
 L["LEGACY_OPTION_TOOLTIP"] = "Legacy चुनौती में गिने जाने वाले हर डंजन कार्ड पर एक ढाल: अगर आपके खाते के किसी भी किरदार ने इसे पूरा किया है तो चमकदार, नहीं तो धूसर। आपके किरदार की अपनी प्रगति वैसी ही रहती है।"
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s आज: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: आज पहले ही मिल चुका"
+L["REAL_BOSS_OPEN"] = "%s: आज गिर सकता है"
+L["RUN_REP"] = "प्रतिष्ठा: %s"
+L["RAID_COUNTDOWN"] = "%s में खुलेगा"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "%s लेने से पहले इसे जमा करें: उसके बाद यह नहीं हो पाएगी।"
+L["QUEST_WARN_AQUANIS"] = "%s लूट करने पर %s आता है।"
+L["QUEST_WARN_IDOL"] = "शुरू करने से पहले पूरे समूह ने पिछला चरण पूरा किया हो।"
+L["QUEST_WARN_OUTSIDE"] = "यह डंजन के बाहर होती है: अंदर जाने से पहले करें।"
+L["QUEST_WARN_SHORTCUT"] = "इससे मिलने वाली चाबी आखिरी बॉस तक का शॉर्टकट खोलती है।"
+L["QUEST_WARN_GNOMER_TELE"] = "इसका इनाम आपको Gnomeregan टेलीपोर्ट करने देता है।"

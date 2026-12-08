@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legado: ainda não concluída na sua conta"
 L["LEGACY_ACH"] = "Conta para: %s"
 L["LEGACY_OPTION"] = "Escudo de Legado nos cartões de masmorra"
 L["LEGACY_OPTION_TOOLTIP"] = "Um escudo em cada cartão de masmorra que conta para um desafio de Legado: aceso se algum personagem da sua conta a concluiu, cinza se não. O progresso do seu personagem continua igual."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s hoje: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: já obtido hoje"
+L["REAL_BOSS_OPEN"] = "%s: pode soltar hoje"
+L["RUN_REP"] = "Reputação: %s"
+L["RAID_COUNTDOWN"] = "Abre em %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Entregue antes de pegar %s: depois disso não dá mais para fazer."
+L["QUEST_WARN_AQUANIS"] = "Saquear %s invoca %s."
+L["QUEST_WARN_IDOL"] = "O grupo todo precisa ter concluído a etapa anterior antes de começá-la."
+L["QUEST_WARN_OUTSIDE"] = "É feita fora da masmorra: faça antes de entrar."
+L["QUEST_WARN_SHORTCUT"] = "A chave que ela dá abre um atalho até o último chefe."
+L["QUEST_WARN_GNOMER_TELE"] = "A recompensa permite se teletransportar para Gnomeregan."

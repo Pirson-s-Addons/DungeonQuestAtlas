@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: chưa hoàn thành trên tài khoản của bạn"
 L["LEGACY_ACH"] = "Được tính cho: %s"
 L["LEGACY_OPTION"] = "Khiên Legacy trên thẻ hầm ngục"
 L["LEGACY_OPTION_TOOLTIP"] = "Một chiếc khiên trên mỗi thẻ hầm ngục được tính cho thử thách Legacy: sáng nếu bất kỳ nhân vật nào trong tài khoản đã hoàn thành, xám nếu chưa. Tiến độ của nhân vật bạn vẫn giữ nguyên."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s hôm nay: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: hôm nay đã nhận"
+L["REAL_BOSS_OPEN"] = "%s: hôm nay có thể rơi"
+L["RUN_REP"] = "Danh vọng: %s"
+L["RAID_COUNTDOWN"] = "Mở sau %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Nộp nó trước khi nhận %s: sau đó sẽ không làm được nữa."
+L["QUEST_WARN_AQUANIS"] = "Nhặt %s sẽ gọi %s xuất hiện."
+L["QUEST_WARN_IDOL"] = "Cả nhóm phải hoàn thành bước trước đó trước khi bắt đầu."
+L["QUEST_WARN_OUTSIDE"] = "Làm bên ngoài hầm ngục: hãy làm trước khi vào."
+L["QUEST_WARN_SHORTCUT"] = "Chìa khóa nhận được mở lối tắt đến trùm cuối."
+L["QUEST_WARN_GNOMER_TELE"] = "Phần thưởng cho phép dịch chuyển đến Gnomeregan."

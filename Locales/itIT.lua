@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Eredità: non ancora completata sul tuo account"
 L["LEGACY_ACH"] = "Conta per: %s"
 L["LEGACY_OPTION"] = "Scudo dell'Eredità sulle schede delle spedizioni"
 L["LEGACY_OPTION_TOOLTIP"] = "Uno scudo su ogni scheda di spedizione che conta per una sfida dell'Eredità: acceso se un personaggio del tuo account l'ha completata, grigio altrimenti. I progressi del tuo personaggio restano invariati."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s oggi: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: già ottenuto oggi"
+L["REAL_BOSS_OPEN"] = "%s: può rilasciarlo oggi"
+L["RUN_REP"] = "Reputazione: %s"
+L["RAID_COUNTDOWN"] = "Apre tra %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Consegnala prima di prendere %s: dopo non si può più fare."
+L["QUEST_WARN_AQUANIS"] = "Saccheggiare %s evoca %s."
+L["QUEST_WARN_IDOL"] = "Tutto il gruppo deve aver finito il passo precedente prima di iniziarla."
+L["QUEST_WARN_OUTSIDE"] = "Si fa fuori dalla spedizione: falla prima di entrare."
+L["QUEST_WARN_SHORTCUT"] = "La chiave che dà apre una scorciatoia fino all'ultimo boss."
+L["QUEST_WARN_GNOMER_TELE"] = "La sua ricompensa ti permette di teletrasportarti a Gnomeregan."

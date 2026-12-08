@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: ikke fullført på kontoen din ennå"
 L["LEGACY_ACH"] = "Teller for: %s"
 L["LEGACY_OPTION"] = "Legacy-skjold på hulekortene"
 L["LEGACY_OPTION_TOOLTIP"] = "Et skjold på hvert hulekort som teller for en Legacy-utfordring: lyser hvis en karakter på kontoen din har fullført den, grått ellers. Karakterens egen fremgang er uendret."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s i dag: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: allerede lootet i dag"
+L["REAL_BOSS_OPEN"] = "%s: kan droppe i dag"
+L["RUN_REP"] = "Omdømme: %s"
+L["RAID_COUNTDOWN"] = "Åpner om %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Lever det inn før du tar %s: etter det kan det ikke gjøres."
+L["QUEST_WARN_AQUANIS"] = "Å loote %s tilkaller %s."
+L["QUEST_WARN_IDOL"] = "Hele gruppen må ha fullført forrige steg før det startes."
+L["QUEST_WARN_OUTSIDE"] = "Gjøres utenfor hulen: gjør det før du går inn."
+L["QUEST_WARN_SHORTCUT"] = "Nøkkelen det gir åpner en snarvei til siste boss."
+L["QUEST_WARN_GNOMER_TELE"] = "Belønningen lar deg teleportere til Gnomeregan."

@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: ยังไม่สำเร็จในบัญ�
 L["LEGACY_ACH"] = "นับสำหรับ: %s"
 L["LEGACY_OPTION"] = "โล่ Legacy บนการ์ดดันเจี้ยน"
 L["LEGACY_OPTION_TOOLTIP"] = "โล่บนการ์ดดันเจี้ยนแต่ละใบที่นับสำหรับความท้าทาย Legacy: สว่างหากตัวละครใดในบัญชีของคุณทำสำเร็จแล้ว เป็นสีเทาหากยัง ความคืบหน้าของตัวละครคุณยังเหมือนเดิม"
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s วันนี้: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: วันนี้ได้แล้ว"
+L["REAL_BOSS_OPEN"] = "%s: วันนี้ดรอปได้"
+L["RUN_REP"] = "ชื่อเสียง: %s"
+L["RAID_COUNTDOWN"] = "เปิดในอีก %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "ส่งก่อนรับ %s: หลังจากนั้นจะทำไม่ได้แล้ว"
+L["QUEST_WARN_AQUANIS"] = "การเก็บ %s จะเรียก %s ออกมา"
+L["QUEST_WARN_IDOL"] = "ทุกคนในกลุ่มต้องทำขั้นก่อนหน้าเสร็จก่อนเริ่ม"
+L["QUEST_WARN_OUTSIDE"] = "ทำนอกดันเจี้ยน: ทำก่อนเข้าไป"
+L["QUEST_WARN_SHORTCUT"] = "กุญแจที่ได้จะเปิดทางลัดไปยังบอสตัวสุดท้าย"
+L["QUEST_WARN_GNOMER_TELE"] = "รางวัลช่วยให้เทเลพอร์ตไป Gnomeregan ได้"

@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Héritage : pas encore terminé sur votre compte"
 L["LEGACY_ACH"] = "Compte pour : %s"
 L["LEGACY_OPTION"] = "Bouclier d'Héritage sur les cartes de donjon"
 L["LEGACY_OPTION_TOOLTIP"] = "Un bouclier sur chaque carte de donjon qui compte pour un défi d'Héritage : allumé si un personnage de votre compte l'a terminé, gris sinon. La progression de votre personnage ne change pas."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s aujourd'hui : %d/%d"
+L["REAL_BOSS_DONE"] = "%s : déjà obtenu aujourd'hui"
+L["REAL_BOSS_OPEN"] = "%s : peut le donner aujourd'hui"
+L["RUN_REP"] = "Réputation : %s"
+L["RAID_COUNTDOWN"] = "Ouvre dans %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Rendez-la avant de prendre %s : ensuite, elle n'est plus faisable."
+L["QUEST_WARN_AQUANIS"] = "Fouiller %s fait apparaître %s."
+L["QUEST_WARN_IDOL"] = "Tout le groupe doit avoir terminé l'étape précédente avant de la commencer."
+L["QUEST_WARN_OUTSIDE"] = "Elle se fait hors du donjon : faites-la avant d'entrer."
+L["QUEST_WARN_SHORTCUT"] = "La clé qu'elle donne ouvre un raccourci vers le dernier boss."
+L["QUEST_WARN_GNOMER_TELE"] = "Sa récompense permet de se téléporter à Gnomeregan."

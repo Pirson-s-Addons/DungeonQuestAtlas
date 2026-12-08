@@ -33,6 +33,101 @@ local preXP, preMoney = 0, 0 -- lo ganado dentro antes de que empiece la partida
 
 local function Now() return GetServerTime and GetServerTime() or time() end
 
+-- ------------------------------------------
+-- Reputacion de la partida: foto al empezar (todas las facciones que se ven en el panel del
+-- juego y las nuevas de Forever) y, con cada UPDATE_FACTION dentro, lo ganado desde entonces.
+-- (CHAT_MSG_COMBAT_FACTION_CHANGE llega secreto dentro de las mazmorras.)
+-- ------------------------------------------
+function ns.RepSnapshot()
+    local t = {}
+    if not (C_Reputation and C_Reputation.GetFactionDataByID) then return t end
+    local function Add(id)
+        if type(id) ~= "number" or t[id] then return end
+        local ok, data = pcall(C_Reputation.GetFactionDataByID, id)
+        local v = ok and data and ns.PlainText(data.currentStanding)
+        if type(v) == "number" then t[id] = v end
+    end
+    if C_Reputation.GetNumFactions and C_Reputation.GetFactionDataByIndex then
+        local ok, n = pcall(C_Reputation.GetNumFactions)
+        for i = 1, ok and tonumber(n) or 0 do
+            local okD, data = pcall(C_Reputation.GetFactionDataByIndex, i)
+            if okD and data and (not data.isHeader or data.isHeaderWithRep) then Add(data.factionID) end
+        end
+    end
+    for _, r in ipairs(ns.Reputations or {}) do Add(r.id) end
+    return t
+end
+
+-- ------------------------------------------
+-- Moneda de Undermine (Tarnished Undermine Real): cada jefe de las mazmorras de nivel 52+ (y
+-- el Templo Sumergido) la suelta una vez al dia, salvo los de ns.REAL_NONE. Se apunta al
+-- abrir su cadaver con ella dentro y vale hasta el reinicio diario. Por personaje.
+-- Hechos (que mazmorras y jefes, objeto y moneda): ForeverDungeonJournal 3.0.4.
+-- ------------------------------------------
+ns.REAL_ITEM, ns.REAL_CURRENCY = 226404, 3469
+ns.REAL_NONE = {
+    LBRS = { ["Quartermaster Zigris"] = true },
+    UBRS = { ["Solakar Flamewreath"] = true, ["Goraluk Anvilcrack"] = true, ["Gyth"] = true },
+    DM_N = { ["Guard Mol'dar"] = true, ["Stomper Kreeg"] = true, ["Guard Fengus"] = true, ["Guard Slip'kik"] = true,
+        ["Captain Kromcrush"] = true, ["Cho'Rush the Observer"] = true },
+    SHAPERS = { Cinder = true, Bolt = true, Snowtalon = true, Vitrix = true },
+    ST = { Gasher = true, Hukku = true, Loro = true, Mijan = true, Zolo = true, ["Zul'Lor"] = true },
+    BRD = { ["High Interrogator Gerstahn"] = true, ["Lord Roccor"] = true, ["Houndmaster Grebmar"] = true,
+        ["Gorosh the Dervish"] = true, ["Grizzle"] = true, ["Eviscerator"] = true, ["Ok'thor the Breaker"] = true,
+        ["Anub'shiah"] = true, ["Hedrum the Creeper"] = true, ["Pyromancer Loregrain"] = true, ["Warder Stilgiss"] = true,
+        ["Ribbly Screwspigot"] = true, ["Plugger Spazzring"] = true, ["Princess Moira Bronzebeard"] = true },
+}
+
+function ns.RealDayStart()
+    local now, left = Now(), nil
+    if C_DateAndTime and C_DateAndTime.GetSecondsUntilDailyReset then
+        local ok, v = pcall(C_DateAndTime.GetSecondsUntilDailyReset)
+        left = ok and tonumber(ns.PlainText(v)) or nil
+    end
+    if not left or left <= 0 or left > 86400 then return now - now % 86400 end
+    return now + left - 86400
+end
+
+-- Los jefes de esa mazmorra que pueden soltarla (vacia si la mazmorra no da)
+function ns.RealBosses(d)
+    if not d or d.size or not ((d.minLevel or 0) >= 52 or d.key == "ST") then return {} end
+    local list, none, faction = {}, ns.REAL_NONE[d.key] or {}, UnitFactionGroup("player")
+    for _, boss in ipairs(ns.Bosses[d.key] or {}) do
+        if boss.kind == nil and not none[boss.name] and not boss.members and not boss.oneOf
+            and (not boss.faction or boss.faction == faction) then
+            list[#list + 1] = boss
+        end
+    end
+    return list
+end
+
+function ns.RealRecord(d, boss)
+    if not (ns.char and d and boss) then return end
+    ns.char.reals = ns.char.reals or {}
+    ns.char.reals[d.key] = ns.char.reals[d.key] or {}
+    ns.char.reals[d.key][boss.name] = Now()
+    if ns.RefreshUI then ns.RefreshUI() end
+    if ns.RefreshRunTracker then ns.RefreshRunTracker() end
+end
+
+function ns.RealLooted(d, boss)
+    local t = ns.char and ns.char.reals and ns.char.reals[d.key]
+    return (t and tonumber(t[boss.name]) or 0) >= ns.RealDayStart()
+end
+
+-- Cuantas lleva hoy y cuantas da (0, 0 si la mazmorra no da)
+function ns.RealCount(d)
+    local list, n = ns.RealBosses(d), 0
+    for _, boss in ipairs(list) do if ns.RealLooted(d, boss) then n = n + 1 end end
+    return n, #list
+end
+
+function ns.RealName()
+    local name = C_Item and C_Item.GetItemNameByID and ns.PlainText(C_Item.GetItemNameByID(ns.REAL_ITEM))
+    return type(name) == "string" and name ~= "" and name or "Tarnished Undermine Real"
+end
+ns.REAL_ICON = "Interface\\Icons\\INV_Misc_Coin_16"
+
 local function Log() return ns.char and ns.char.runLog end
 
 local function Active()
@@ -169,6 +264,7 @@ local function StartRun(zone)
         outside = 0, trash = {}, bosses = {}, found = {}, loot = {}, needs = {}, party = {}, killed = {},
     }
     run.xp, run.money, preXP, preMoney = preXP, preMoney, 0, 0
+    run.repBase, run.rep = ns.RepSnapshot(), {}
     for name in pairs(rares) do run.found[name] = true end
     local log = Log()
     table.insert(log, 1, run)
@@ -409,6 +505,20 @@ local function CheckNeeds()
 end
 
 local function LootOpened()
+    if GetNumLootItems and GetLootSourceInfo and GetLootSlotLink then
+        for slot = 1, GetNumLootItems() do
+            local link = ns.PlainText(GetLootSlotLink(slot))
+            if type(link) == "string" and (link:find("item:" .. ns.REAL_ITEM .. ":", 1, true)
+                or link:find("currency:" .. ns.REAL_CURRENCY, 1, true)) then
+                local sources = { GetLootSourceInfo(slot) }
+                for i = 1, #sources, 2 do
+                    local _, _, npcID = ns.ParseCreatureGUID(sources[i])
+                    local boss, d = npcID and BossFor(npcID, names[npcID])
+                    if boss then ns.RealRecord(d, boss) end
+                end
+            end
+        end
+    end
     local run = Active()
     if not (run and GetNumLootItems and GetLootSourceInfo and GetLootSlotLink) then return end
     for slot = 1, GetNumLootItems() do
@@ -669,6 +779,16 @@ local HANDLERS = {
         end
     end,
     BAG_UPDATE_DELAYED = CheckNeeds,
+    UPDATE_FACTION = function()
+        local run = Active()
+        if not (run and inside and run.repBase) then return end
+        local now = ns.RepSnapshot()
+        run.rep = run.rep or {}
+        for id, base in pairs(run.repBase) do
+            local gain = (now[id] or base) - base
+            run.rep[id] = gain > 0 and gain or nil
+        end
+    end,
 }
 
 function ns.RunLogEvent(event, ...) -- tambien para los tests

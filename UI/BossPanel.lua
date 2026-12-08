@@ -196,6 +196,12 @@ function ns.CreateBossList(parent, onSelect)
         row.cross, row.slain = ns.CreateSlainMark(row, ns.JOURNAL_HOLE_SIZE + 4)
         ns.PlaceInHole(row.cross, row, ns.JOURNAL_HOLE_SIZE + 4)
         row.slain:SetPoint("BOTTOM", row, "BOTTOMLEFT", ns.JOURNAL_HOLE_X, 1)
+        -- Moneda de Undermine (ns.RealBosses, Core/RunLog.lua): encendida si aun puede soltarla hoy
+        row.real = row:CreateTexture(nil, "OVERLAY", nil, 3)
+        row.real:SetSize(16, 16)
+        row.real:SetPoint("RIGHT", -12, 1)
+        row.real:SetTexture(ns.REAL_ICON)
+        row.real:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         DecoratePortrait(row)
         row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         row.padAlt = "PAD_KILLED" -- con mando (UI/GamepadNav.lua): que hace el clic derecho
@@ -211,6 +217,11 @@ function ns.CreateBossList(parent, onSelect)
         row:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.label:GetText())
+            if self.real:IsShown() then
+                local looted = self.realLooted
+                GameTooltip:AddLine((looted and L.REAL_BOSS_DONE or L.REAL_BOSS_OPEN):format(ns.RealName()),
+                    looted and 0.6 or 1, looted and 0.6 or 0.82, looted and 0.6 or 0, true)
+            end
             if self.kind ~= "recipes" then GameTooltip:AddLine(L.BOSS_KILL_HINT, 1, 1, 1, true) end
             GameTooltip:Show()
         end)
@@ -228,6 +239,13 @@ function ns.CreateBossList(parent, onSelect)
         row.label:SetAlpha(killed and 0.6 or 1)
         row.cross:SetShown(killed)
         row.slain:SetShown(killed)
+        local canReal = false
+        for _, b in ipairs(ns.RealBosses(d)) do if b == boss then canReal = true break end end
+        row.realLooted = canReal and ns.RealLooted(d, boss)
+        row.real:SetShown(canReal)
+        row.real:SetDesaturated(row.realLooted or false)
+        row.real:SetAlpha(row.realLooted and 0.35 or 1)
+        row.label:SetPoint("RIGHT", canReal and -32 or -12, 0)
         ns.SetJournalButtonSelected(row, item.index == list.index)
     end)
 

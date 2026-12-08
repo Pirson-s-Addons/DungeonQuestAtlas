@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy：アカウントでまだ未達成"
 L["LEGACY_ACH"] = "対象：%s"
 L["LEGACY_OPTION"] = "ダンジョンカードにLegacyの盾を表示"
 L["LEGACY_OPTION_TOOLTIP"] = "Legacyチャレンジの対象となる各ダンジョンカードに盾を表示します。アカウントのいずれかのキャラクターが達成していれば明るく、未達成なら灰色になります。キャラクター自身の進行状況はそのままです。"
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s 今日：%d/%d"
+L["REAL_BOSS_DONE"] = "%s：今日は入手済み"
+L["REAL_BOSS_OPEN"] = "%s：今日ドロップ可能"
+L["RUN_REP"] = "評判：%s"
+L["RAID_COUNTDOWN"] = "開放まで %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "%s を受ける前に報告すること：その後は達成できなくなります。"
+L["QUEST_WARN_AQUANIS"] = "%s を取ると %s が出現します。"
+L["QUEST_WARN_IDOL"] = "開始前にグループ全員が前の段階を終えている必要があります。"
+L["QUEST_WARN_OUTSIDE"] = "ダンジョンの外で行います：入る前に済ませましょう。"
+L["QUEST_WARN_SHORTCUT"] = "もらえる鍵で最後のボスへの近道が開きます。"
+L["QUEST_WARN_GNOMER_TELE"] = "報酬で Gnomeregan にテレポートできます。"

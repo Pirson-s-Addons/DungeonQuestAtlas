@@ -847,7 +847,8 @@ local function CreateMainFrame()
         SavePosition()
     end)
     frame:SetScript("OnShow", ns.RefreshUI)
-    tinsert(UISpecialFrames, "DungeonQuestAtlasFrame") -- respaldo: clientes sin RegisterGameMenuEscHandler
+    tinsert(UISpecialFrames, "DungeonQuestAtlasFrame") -- respaldo: en combate (ns.HookEscape)
+    ns.HookEscape(frame)
     ns.GamepadNavFor(DungeonQuestAtlasFrame) -- con mando, sus botones son de la ventana
     frame.padCanGoBack, frame.padGoBack = ns.CanGoBack, ns.GoBack -- B / circulo: atras antes que cerrar
     -- Clic derecho mantenido y arrastrar: mas grande o mas pequena (la escala de opciones)
@@ -944,9 +945,12 @@ end
 -- Forever (wow-ui-source, rama forever, 1.60.1.71139) ya no cierra UISpecialFrames en
 -- cuanto se pulsa Esc: ToggleGameMenu recorre los manejadores de Blizzard_GameMenuEsc por
 -- prioridad (dialogos, menus, lanzar hechizos, modo mando...) y CloseAllWindows (que es quien
--- mira UISpecialFrames) va casi al final, en AddOnPost. Se registra el nuestro en la prioridad
--- de los addons (la que Blizzard indica para ellos), antes de ese cierre general: devuelve
--- true si cerro algo y el juego no abre su menu. Lo llama el juego con securecallfunction.
+-- mira UISpecialFrames) va casi al final; cualquiera de antes se queda la pulsacion.
+-- No se usa RegisterGameMenuEscHandler: llamarla desde un addon escribe en las tablas de
+-- Blizzard_GameMenuEsc y contaminaba la barra del mando al cargar (ADDON_ACTION_FORBIDDEN de
+-- SetPreferredGamepadInteractTarget, 4.03). La ventana recibe ella el teclado: Esc la cierra
+-- (y no llega al juego); las demas teclas siguen al juego. En combate SetPropagateKeyboardInput
+-- esta restringida: todo sigue al juego y queda UISpecialFrames.
 -- No entra la ventana de la partida (protegida, no se esconde en combate) ni el plano en pantalla.
 local ESC_FRAMES = { "DungeonQuestAtlasCopyDialog", "DungeonQuestAtlasModeChooser", "DungeonQuestAtlasDressingRoom",
     "DungeonQuestAtlasRollHistory", "DungeonQuestAtlasRunHistory", "DungeonQuestAtlasFrame" }
@@ -961,8 +965,16 @@ function ns.CloseOnEscape()
     end
     return false
 end
-if RegisterGameMenuEscHandler and GameMenuEscPriority and GameMenuEscPriority.AddOn then
-    pcall(RegisterGameMenuEscHandler, GameMenuEscPriority.AddOn, ns.CloseOnEscape)
+function ns.HookEscape(f)
+    if not (f.EnableKeyboard and f.SetPropagateKeyboardInput) then return end
+    f:EnableKeyboard(true)
+    f:SetPropagateKeyboardInput(true)
+    f:SetScript("OnKeyDown", function(self, key)
+        if InCombatLockdown() then return end
+        local esc = key == "ESCAPE"
+        self:SetPropagateKeyboardInput(not esc)
+        if esc then ns.CloseOnEscape() end
+    end)
 end
 
 -- /dqa y el minimapa: se abre en la ultima pagina que viste (los saltos a

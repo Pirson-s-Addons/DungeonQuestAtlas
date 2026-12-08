@@ -818,6 +818,21 @@ L["LEGACY_ACH"] = "Counts for: %s"
 L["LEGACY_OPTION"] = "Legacy shield on dungeon cards"
 L["LEGACY_OPTION_TOOLTIP"] = "A shield on each dungeon card that counts for a Legacy Challenge: lit if any character on your account has completed it, grey if not. Your character's own progress stays as it is."
 
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s today: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: already looted today"
+L["REAL_BOSS_OPEN"] = "%s: can drop today"
+L["RUN_REP"] = "Reputation: %s"
+L["RAID_COUNTDOWN"] = "Opens in %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Hand it in before you pick up %s: after that it can no longer be done."
+L["QUEST_WARN_AQUANIS"] = "Looting the %s summons %s."
+L["QUEST_WARN_IDOL"] = "Everyone in the group must have finished the previous step before starting it."
+L["QUEST_WARN_OUTSIDE"] = "It is done outside the dungeon: do it before you go in."
+L["QUEST_WARN_SHORTCUT"] = "The key it gives opens a shortcut to the last boss."
+L["QUEST_WARN_GNOMER_TELE"] = "Its reward lets you teleport to Gnomeregan."
+
 -- Tiene que ser lo ultimo del fichero (Core.ApplyLanguage copia de aqui)
 local english = {}
 for key, text in pairs(L) do english[key] = text end

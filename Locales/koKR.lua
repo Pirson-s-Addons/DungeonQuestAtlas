@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "유산: 계정에서 아직 완료하지 않음"
 L["LEGACY_ACH"] = "해당 업적: %s"
 L["LEGACY_OPTION"] = "던전 카드에 유산 방패 표시"
 L["LEGACY_OPTION_TOOLTIP"] = "유산 도전에 포함되는 던전 카드마다 방패가 표시됩니다. 계정의 캐릭터 중 하나라도 완료했으면 밝게, 아니면 회색으로 표시됩니다. 현재 캐릭터의 진행 상황은 그대로입니다."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s 오늘: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: 오늘 이미 획득함"
+L["REAL_BOSS_OPEN"] = "%s: 오늘 획득 가능"
+L["RUN_REP"] = "평판: %s"
+L["RAID_COUNTDOWN"] = "%s 후 개방"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "%s 퀘스트를 받기 전에 완료하세요. 그 후에는 할 수 없습니다."
+L["QUEST_WARN_AQUANIS"] = "%s 획득 시 %s 등장."
+L["QUEST_WARN_IDOL"] = "시작하기 전에 파티 전원이 이전 단계를 완료해야 합니다."
+L["QUEST_WARN_OUTSIDE"] = "던전 밖에서 진행합니다. 들어가기 전에 하세요."
+L["QUEST_WARN_SHORTCUT"] = "보상 열쇠로 마지막 우두머리까지 가는 지름길이 열립니다."
+L["QUEST_WARN_GNOMER_TELE"] = "보상으로 놈리건으로 순간이동할 수 있습니다."

@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "傳承：你的帳號尚未完成"
 L["LEGACY_ACH"] = "計入：%s"
 L["LEGACY_OPTION"] = "地城卡片上的傳承盾牌"
 L["LEGACY_OPTION_TOOLTIP"] = "每張計入傳承挑戰的地城卡片上顯示一個盾牌：帳號中任一角色已完成則點亮，否則為灰色。目前角色的進度保持不變。"
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s 今日：%d/%d"
+L["REAL_BOSS_DONE"] = "%s：今天已獲得"
+L["REAL_BOSS_OPEN"] = "%s：今天可掉落"
+L["RUN_REP"] = "聲望：%s"
+L["RAID_COUNTDOWN"] = "%s後開放"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "在接受%s之前交掉它：之後就無法完成了。"
+L["QUEST_WARN_AQUANIS"] = "拾取%s會召喚%s。"
+L["QUEST_WARN_IDOL"] = "開始前，隊伍所有人都必須完成上一步。"
+L["QUEST_WARN_OUTSIDE"] = "在地城外完成：進去之前做好。"
+L["QUEST_WARN_SHORTCUT"] = "任務給的鑰匙能打開通往最後首領的捷徑。"
+L["QUEST_WARN_GNOMER_TELE"] = "獎勵可以讓你傳送到諾姆瑞根。"

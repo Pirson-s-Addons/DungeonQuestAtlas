@@ -33,22 +33,24 @@ local _, ns = ...
 -- wowclassicforever.info/raids/barrow-deeps, Wowhead Forever (npc=10184).
 
 ns.Raids = {
-    { key = "BARROW", name = "The Barrow Deeps", size = 10, unlock = "2026-12-09", isForever = true, bossCount = 8,
+    { key = "BARROW", name = "The Barrow Deeps", size = 10, unlock = "2026-12-09", unlockAt = 1796857200, isForever = true, bossCount = 8,
         names = { esES = "Las Profundidades de los Túmulos", deDE = "Die Grabhügeltiefen",
             frFR = "Les Profondeurs des Tumulus", itIT = "Profondità dei Tumuli", ptBR = "Profundezas dos Túmulos",
             ruRU = "Глубины Курганов", koKR = "무덤 심연", zhCN = "古冢深渊", zhTW = "古塚深淵" },
-        zone = "hyjal", bossSource = "demo",
+        -- Jefes del cliente (su logro), en ese orden: Chillhowl sustituye a "Deepscar Matriarch" de
+        -- la demo de septiembre. El orden de muerte aun no se sabe.
+        zone = "hyjal", bossSource = "beta",
         bosses = {
-            { name = "Deepscar Matriarch" },
-            { name = "Elder Tangleclaw" },
+            { name = "Chillhowl" },
             { name = "Khalith the Dreadspinner" },
-            { name = "Well of Sorrow" },
             { name = "Amethrax" },
-            { name = "Del'lynar Songwood" },
             { name = "Ravus and Darlissa" },
+            { name = "Elder Tangleclaw" },
+            { name = "Well of Sorrow" },
+            { name = "Del'lynar Songwood" },
             { name = "Sonya Darkhallow" },
         } },
-    { key = "HYJAL", name = "Hyjal Summit", size = 20, unlock = "2026-12-09", isForever = true, bossCount = 13,
+    { key = "HYJAL", name = "Hyjal Summit", size = 20, unlock = "2026-12-09", unlockAt = 1796857200, isForever = true, bossCount = 13,
         names = { esES = "La Cima Hyjal", deDE = "Hyjalgipfel", frFR = "Sommet d’Hyjal", itIT = "Sommità di Hyjal",
             ptBR = "Pico Hyjal", ruRU = "Вершина Хиджала", koKR = "하이잘 정상", zhCN = "海加尔峰", zhTW = "海加爾山之巔" },
         zone = "hyjal", bossSource = "beta",
@@ -67,7 +69,7 @@ ns.Raids = {
             { name = "Tracker Stillwind" },
             { name = "Nythus the Dreambound" },
         } },
-    { key = "ONYXIA", name = "Onyxia's Lair", size = 40, unlock = "2026-12-09", instanceID = 249, bossCount = 1,
+    { key = "ONYXIA", name = "Onyxia's Lair", size = 40, unlock = "2026-12-09", unlockAt = 1796857200, instanceID = 249, bossCount = 1,
         zoneMapID = 1445, -- Marjal Revolcafango
         -- Portal: AreaTrigger 2848 (wago.tools, wow_classic_era) pasado a la zona con UiMapAssignment
         entrance = { mapID = 1445, x = 52.9, y = 78.2 },

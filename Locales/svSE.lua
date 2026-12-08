@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: inte klar på ditt konto än"
 L["LEGACY_ACH"] = "Räknas för: %s"
 L["LEGACY_OPTION"] = "Legacy-sköld på grottkorten"
 L["LEGACY_OPTION_TOOLTIP"] = "En sköld på varje grottkort som räknas för en Legacy-utmaning: tänd om någon karaktär på ditt konto har klarat den, grå annars. Din karaktärs egna framsteg är oförändrade."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s i dag: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: redan lootad i dag"
+L["REAL_BOSS_OPEN"] = "%s: kan droppa i dag"
+L["RUN_REP"] = "Rykte: %s"
+L["RAID_COUNTDOWN"] = "Öppnar om %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Lämna in det innan du tar %s: efter det går det inte längre."
+L["QUEST_WARN_AQUANIS"] = "Att loota %s framkallar %s."
+L["QUEST_WARN_IDOL"] = "Hela gruppen måste ha klarat föregående steg innan det startas."
+L["QUEST_WARN_OUTSIDE"] = "Görs utanför grottan: gör det innan du går in."
+L["QUEST_WARN_SHORTCUT"] = "Nyckeln det ger öppnar en genväg till sista bossen."
+L["QUEST_WARN_GNOMER_TELE"] = "Belöningen låter dig teleportera till Gnomeregan."

@@ -123,6 +123,8 @@ local function CreateCard(row, onSelect)
                 if a.name ~= "" then GameTooltip:AddLine("  " .. L.LEGACY_ACH:format(a.name), 0.8, 0.8, 0.8, true) end
             end
         end
+        local reals, realTotal = ns.RealCount(d)
+        if realTotal > 0 then GameTooltip:AddLine(L.REAL_TODAY:format(ns.RealName(), reals, realTotal), 1, 0.82, 0) end
         local killed, bosses = ns.BossKillProgress(d)
         if killed > 0 then GameTooltip:AddLine(L.BOSSES_PROGRESS:format(killed, bosses), 1, 0.4, 0.4) end
         local p = ns.PredictXP(d, ns.FactionFilter())
@@ -156,6 +158,10 @@ local function UpdateCard(card, d)
     card.name:SetText(ns.DungeonName(d))
     local info = ("|c%s%d–%d|r"):format(ns.LevelColor(d.minLevel, d.maxLevel, UnitLevel("player")), d.minLevel, d.maxLevel)
     if d.isForever then info = info .. "  |cffd597ff" .. L.NEW_TAG .. "|r" end
+    local reals, realTotal = ns.RealCount(d)
+    if realTotal > 0 then
+        info = info .. "  " .. "|T" .. ns.REAL_ICON .. ":14:14:0:0:64:64:5:59:5:59|t" .. (reals == realTotal and "|cff40ff40" or "|cffffffff") .. reals .. "/" .. realTotal .. "|r"
+    end
     card.info:SetText(info)
     local done, total = ns.DungeonProgress(d, ns.FactionFilter())
     local progress = ""

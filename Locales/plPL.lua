@@ -781,3 +781,18 @@ L["LEGACY_TODO"] = "Legacy: jeszcze nie ukończono na twoim koncie"
 L["LEGACY_ACH"] = "Liczy się do: %s"
 L["LEGACY_OPTION"] = "Tarcza Legacy na kartach lochów"
 L["LEGACY_OPTION_TOOLTIP"] = "Tarcza na każdej karcie lochu, który liczy się do wyzwania Legacy: jasna, jeśli ukończyła go dowolna postać na twoim koncie, szara, jeśli nie. Postęp twojej postaci się nie zmienia."
+
+-- Moneda de Undermine, reputacion de la partida y cuenta atras de las bandas
+L["REAL_TODAY"] = "%s dziś: %d/%d"
+L["REAL_BOSS_DONE"] = "%s: już zdobyte dziś"
+L["REAL_BOSS_OPEN"] = "%s: może wypaść dziś"
+L["RUN_REP"] = "Reputacja: %s"
+L["RAID_COUNTDOWN"] = "Otwarcie za %s"
+
+-- Avisos de mision (FDJ 3.0.4)
+L["QUEST_WARN_CORRUPTION"] = "Oddaj je przed przyjęciem %s: potem nie da się go już zrobić."
+L["QUEST_WARN_AQUANIS"] = "Złupienie %s przywołuje: %s."
+L["QUEST_WARN_IDOL"] = "Cała drużyna musi ukończyć poprzedni krok przed rozpoczęciem."
+L["QUEST_WARN_OUTSIDE"] = "Wykonuje się je poza lochem: zrób to przed wejściem."
+L["QUEST_WARN_SHORTCUT"] = "Klucz z nagrody otwiera skrót do ostatniego bossa."
+L["QUEST_WARN_GNOMER_TELE"] = "Nagroda pozwala teleportować się do Gnomeregan."
