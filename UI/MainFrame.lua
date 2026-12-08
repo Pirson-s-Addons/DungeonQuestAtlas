@@ -14,7 +14,7 @@ local L = ns.L
 --   Misiones, la izquierda pasa a ser la lista de misiones);
 --   mapa ("Ver mapa"): el plano de la mazmorra, "Principal > Mazmorra > Mapa".
 -- Pestanas abajo, las secciones de la Guia: Viajes, Registro de viajero,
--- Mazmorras, Bandas, JcJ, Probador y Tutoriales (SECTIONS). Mazmorras es la de antes (portada,
+-- Mazmorras, Bandas, JcJ, Probador, Coleccion y Tutoriales (SECTIONS). Mazmorras es la de antes (portada,
 -- libro y mapa); cada una de las demas vive en su fichero de UI/ y cumple el
 -- contrato de seccion (ver SECTIONS).
 -- Se arrastra, se cierra con Esc, recuerda su posicion y cambia de tamano con
@@ -81,6 +81,7 @@ local SECTIONS = {
     { key = "raids", label = "TAB_RAIDS", create = "CreateRaidsSection" },
     { key = "pvp", label = "TAB_PVP", create = "CreatePvPSection" },
     { key = "wardrobe", label = "TAB_WARDROBE", create = "CreateWardrobeSection" },
+    { key = "collect", label = "TAB_COLLECT", create = "CreateCollectSection" },
     { key = "tutorials", label = "TAB_TUTORIALS", create = "CreateTutorialsSection" },
 }
 
@@ -846,7 +847,7 @@ local function CreateMainFrame()
         SavePosition()
     end)
     frame:SetScript("OnShow", ns.RefreshUI)
-    tinsert(UISpecialFrames, "DungeonQuestAtlasFrame")
+    tinsert(UISpecialFrames, "DungeonQuestAtlasFrame") -- respaldo: clientes sin RegisterGameMenuEscHandler
     ns.GamepadNavFor(DungeonQuestAtlasFrame) -- con mando, sus botones son de la ventana
     frame.padCanGoBack, frame.padGoBack = ns.CanGoBack, ns.GoBack -- B / circulo: atras antes que cerrar
     -- Clic derecho mantenido y arrastrar: mas grande o mas pequena (la escala de opciones)
@@ -935,6 +936,33 @@ function ns.RebuildMainFrame()
     frame:Hide()
     CreateMainFrame()
     frame:SetShown(shown)
+end
+
+-- ------------------------------------------
+-- Esc cierra las ventanas de DQA
+-- ------------------------------------------
+-- Forever (wow-ui-source, rama forever, 1.60.1.71139) ya no cierra UISpecialFrames en
+-- cuanto se pulsa Esc: ToggleGameMenu recorre los manejadores de Blizzard_GameMenuEsc por
+-- prioridad (dialogos, menus, lanzar hechizos, modo mando...) y CloseAllWindows (que es quien
+-- mira UISpecialFrames) va casi al final, en AddOnPost. Se registra el nuestro en la prioridad
+-- de los addons (la que Blizzard indica para ellos), antes de ese cierre general: devuelve
+-- true si cerro algo y el juego no abre su menu. Lo llama el juego con securecallfunction.
+-- No entra la ventana de la partida (protegida, no se esconde en combate) ni el plano en pantalla.
+local ESC_FRAMES = { "DungeonQuestAtlasCopyDialog", "DungeonQuestAtlasModeChooser", "DungeonQuestAtlasDressingRoom",
+    "DungeonQuestAtlasRollHistory", "DungeonQuestAtlasRunHistory", "DungeonQuestAtlasFrame" }
+function ns.CloseOnEscape()
+    for _, name in ipairs(ESC_FRAMES) do
+        local f = _G[name]
+        -- Una a una, como las capas: primero los dialogos encima y al final la ventana principal
+        if f and f.IsShown and f:IsShown() then
+            f:Hide()
+            return true
+        end
+    end
+    return false
+end
+if RegisterGameMenuEscHandler and GameMenuEscPriority and GameMenuEscPriority.AddOn then
+    pcall(RegisterGameMenuEscHandler, GameMenuEscPriority.AddOn, ns.CloseOnEscape)
 end
 
 -- /dqa y el minimapa: se abre en la ultima pagina que viste (los saltos a

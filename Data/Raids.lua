@@ -178,6 +178,10 @@ local attunePlaces = {
 for key, place in pairs(attunePlaces) do
     if not ns.Places[key] then ns.Places[key] = place end
 end
+-- Si la mision ya esta en Data/Quests.lua (sin nombre), se le pone el ingles de aqui:
+-- es el respaldo de ns.QuestTitle mientras el juego no la tenga (salia "Quest #4903").
 for id, q in pairs(attuneQuests) do
-    if not ns.Quests[id] then ns.Quests[id] = q end
+    local have = ns.Quests[id]
+    if not have then ns.Quests[id] = q
+    elseif not have.name then have.name = q.name end
 end

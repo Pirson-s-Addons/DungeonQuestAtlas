@@ -263,6 +263,12 @@ local function ShowsEntrances(mapID)
     return info.mapType > continent and ns.db.mapEntrances
 end
 
+-- Si DQA pinta las entradas en ese mapa del mundo (API publica: el plugin de HandyNotes
+-- de las mismas entradas no pinta las suyas donde salen las de DQA)
+function ns.ShowsMapEntrances(mapID)
+    return entranceProvider ~= nil and ns.db ~= nil and mapID ~= nil and ShowsEntrances(mapID) or false
+end
+
 local function CreateEntranceProvider()
     entranceProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 
@@ -292,6 +298,10 @@ end
 
 function ns.RefreshMapPins()
     if ns.UpdateMapButton then ns.UpdateMapButton() end -- las opciones tambien cambian su icono
+    -- El plugin de HandyNotes de las entradas mira ShowsMapEntrances: que se repinte
+    if HandyNotes and HandyNotes.SendMessage then
+        pcall(HandyNotes.SendMessage, HandyNotes, "HandyNotes_NotifyUpdate", "DungeonRaidLocationsForever")
+    end
     if provider and provider:GetMap() and provider:GetMap():IsShown() then provider:RefreshAllData() end
     if entranceProvider and entranceProvider:GetMap() and entranceProvider:GetMap():IsShown() then
         entranceProvider:RefreshAllData()

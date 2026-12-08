@@ -423,6 +423,9 @@ local function CreateAdventurePanel()
         function() return ns.OnyxiaIconShown() end, function(v) db.onyxiaIcon = v and "show" or "hide" end)
     Box(L.TIER_OPTION, L.TIER_OPTION_TOOLTIP, -263, false,
         function() return ns.TierIconShown() end, function(v) db.tierIcon = v and "show" or "hide" end)
+    local legacy = Box(L.LEGACY_OPTION, L.LEGACY_OPTION_TOOLTIP, -237, false, Flag("legacyShield"))
+    legacy:ClearAllPoints()
+    legacy:SetPoint("TOPLEFT", X + 300, -237) -- columna derecha: abajo no cabe
     -- Tarjetas por fila de cada cuadricula (ns.GridLayout): una fila por pestana con un boton por
     -- opcion que dibuja la cuadricula en pequeno; la elegida, en dorado. Textos fijados al crear:
     -- el panel va en el idioma del cliente y L puede cambiar luego al idioma de la ventana.
@@ -501,7 +504,7 @@ local function CreateAdventurePanel()
     reset:SetScript("OnClick", function()
         local grids = db.gridDungeons ~= ns.DEFAULTS.gridDungeons or db.gridRaids ~= ns.DEFAULTS.gridRaids
             or db.gridEvents ~= ns.DEFAULTS.gridEvents
-        for _, key in ipairs({ "rpgAccount", "rpgShowQuests", "onyxiaIcon", "tierIcon", "gridDungeons", "gridRaids", "gridEvents" }) do
+        for _, key in ipairs({ "rpgAccount", "rpgShowQuests", "onyxiaIcon", "tierIcon", "legacyShield", "gridDungeons", "gridRaids", "gridEvents" }) do
             db[key] = ns.DEFAULTS[key]
         end
         Refresh()

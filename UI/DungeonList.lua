@@ -74,6 +74,14 @@ local function CreateCard(row, onSelect)
     card.lock:SetSize(34, 34)
     card.lock:SetPoint("CENTER", 0, -8)
     card.lock:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-LOCK")
+    -- Escudo de Legado (ns.LegacyAccount, UI/JournalMode.lua): la mazmorra cuenta para un desafio
+    -- de Legado de la cuenta; encendido si algun personaje la completo, gris si no
+    card.legacy = card:CreateTexture(nil, "OVERLAY", nil, 2)
+    card.legacy:SetSize(22, 26)
+    if not (card.legacy.SetAtlas and pcall(card.legacy.SetAtlas, card.legacy, "Legacy-Tree-Frame-Points-Icon")) then
+        card.legacy:SetTexture("Interface\\Icons\\Achievement_General")
+    end
+    if BANNER then card.legacy:SetPoint("RIGHT", -10, 0) else card.legacy:SetPoint("TOPRIGHT", -7, -7) end
     card:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     card.padAlt = "PAD_HIDE" -- con mando (UI/GamepadNav.lua): que hace el clic derecho
     card:SetScript("OnClick", function(self, button)
@@ -107,6 +115,14 @@ local function CreateCard(row, onSelect)
         local done, total = ns.DungeonProgress(d, ns.FactionFilter())
         if total > 0 then GameTooltip:AddLine(L.PROGRESS:format(done, total), 1, 1, 1)
         elseif ns.char.unlocked[d.key] then GameTooltip:AddLine(L.LAST_BOSS_KILLED, 0.25, 1, 0.25) end
+        local legacy = ns.LegacyAccount and ns.db.legacyShield and ns.LegacyAccount().ach[d.key]
+        if legacy then
+            local done = ns.LegacyAccount().done[d.key]
+            GameTooltip:AddLine(done and L.LEGACY_DONE or L.LEGACY_TODO, done and 0.25 or 0.6, done and 1 or 0.6, done and 0.25 or 0.6)
+            for _, a in ipairs(legacy) do
+                if a.name ~= "" then GameTooltip:AddLine("  " .. L.LEGACY_ACH:format(a.name), 0.8, 0.8, 0.8, true) end
+            end
+        end
         local killed, bosses = ns.BossKillProgress(d)
         if killed > 0 then GameTooltip:AddLine(L.BOSSES_PROGRESS:format(killed, bosses), 1, 0.4, 0.4) end
         local p = ns.PredictXP(d, ns.FactionFilter())
@@ -180,6 +196,17 @@ local function UpdateCard(card, d)
     card.art:SetDesaturated(locked)
     card.art:SetVertexColor(locked and 0.4 or 1, locked and 0.4 or 1, locked and 0.4 or 1)
     card.lock:SetShown(locked)
+    local account = ns.LegacyAccount and ns.db.legacyShield and ns.LegacyAccount()
+    local counts = account and account.ach[d.key] ~= nil or false
+    local lit = counts and account.done[d.key] or false
+    card.legacy:SetShown(counts)
+    card.legacy:SetDesaturated(not lit)
+    card.legacy:SetAlpha(lit and 1 or 0.55)
+    if not BANNER then -- el nombre, centrado, deja sitio al escudo por los dos lados
+        local inset = counts and 30 or 8
+        card.name:SetPoint("TOPLEFT", inset, -14)
+        card.name:SetPoint("TOPRIGHT", -inset, -14)
+    end
     -- Bloqueada: el candado y, con "Ver misiones de las bloqueadas", sus misiones
     if locked and not ns.db.rpgShowQuests then card.progress:SetText("|cffff6060" .. L.RPG_LOCKED .. "|r") end
     card:SetAlpha(ns.IsDungeonHidden(d) and 0.45 or 1) -- oculta, vista con "Mostrar ocultas"

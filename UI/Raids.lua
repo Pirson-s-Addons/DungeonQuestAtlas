@@ -268,7 +268,7 @@ local function CreateCard(row, onSelect)
             GameTooltip:SetText(ns.DungeonName(raid), 1, 0.82, 0)
             GameTooltip:AddLine(L.RAID_PLAYERS:format(raid.size), 1, 1, 1)
             GameTooltip:AddLine(L.RAID_OPENS:format(ns.FormatRaidDate(raid.unlock)), 1, 1, 1)
-            if raid.bossCount then GameTooltip:AddLine(L.BOSS_COUNT:format(raid.bossCount), 1, 1, 1) end
+            if raid.bossCount then GameTooltip:AddLine((raid.bossCount == 1 and L.BOSS_COUNT_ONE or L.BOSS_COUNT):format(raid.bossCount), 1, 1, 1) end
         else
             GameTooltip:SetText(self.title, 1, 0.82, 0)
             GameTooltip:AddLine(L.RAID_TBA .. SEP .. L["RAID_SEASON_" .. self.season], 1, 1, 1)
@@ -485,7 +485,7 @@ local function CreateOverview(page)
             lines[2] = L.RAID_OPENS:format(ns.FormatRaidDate(raid.unlock)) .. "  (" .. when .. ")"
             local zone = ZoneText(raid)
             if zone then lines[#lines + 1] = L.RAID_ZONE:format(zone) end
-            if raid.bossCount then lines[#lines + 1] = L.BOSS_COUNT:format(raid.bossCount) end
+            if raid.bossCount then lines[#lines + 1] = (raid.bossCount == 1 and L.BOSS_COUNT_ONE or L.BOSS_COUNT):format(raid.bossCount) end
         end
         facts:SetText(table.concat(lines, "\n"))
         note:SetText(raid.bossSource and L.RAID_BOSSES_NOTE or (#(raid.bosses or {}) == 0 and L.RAID_NO_BOSSES or ""))

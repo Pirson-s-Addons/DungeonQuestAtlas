@@ -233,6 +233,12 @@ DungeonQuestAtlasAPI = {
         return out
     end,
 
+    -- true si DQA pinta las entradas de mazmorra y banda en ese mapa del mundo (segun sus
+    -- opciones de zonas y continentes); el minimapa no lo cubre
+    ShowsMapEntrances = function(mapID)
+        return ns.ShowsMapEntrances and ns.ShowsMapEntrances(mapID) or false
+    end,
+
     GetRuns = function()
         local out = {}
         for _, run in ipairs(ns.char and ns.char.runLog or {}) do
