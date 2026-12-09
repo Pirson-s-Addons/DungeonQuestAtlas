@@ -643,7 +643,9 @@ function ns.CreateCollectSection(parent)
         list:SetItems(items)
         sheetEmpty:SetText("")
         ShowDetail(chosen)
-        scroll:SetVerticalScroll(0)
+        -- Arriba solo al cambiar de objeto: cada objeto que llega del servidor refresca
+        if self.shownID ~= state.id then scroll:SetVerticalScroll(0) end
+        self.shownID = state.id
     end
 
     function section:Home()
