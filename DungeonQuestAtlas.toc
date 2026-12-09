@@ -175,6 +175,7 @@ UI/QuestPanel.lua
 UI/BossPanel.lua
 UI/OverviewPanel.lua
 UI/Journeys.lua
+UI/Reputations.lua
 UI/Events.lua
 UI/Raids.lua
 UI/Tutorials.lua

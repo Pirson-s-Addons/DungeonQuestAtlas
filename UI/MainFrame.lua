@@ -13,7 +13,7 @@ local L = ns.L
 --   Resumen, Botin y Modelo (de la mazmorra o del jefe elegido) y Misiones (con
 --   Misiones, la izquierda pasa a ser la lista de misiones);
 --   mapa ("Ver mapa"): el plano de la mazmorra, "Principal > Mazmorra > Mapa".
--- Pestanas abajo, las secciones de la Guia: Viajes, Registro de viajero,
+-- Pestanas abajo, las secciones de la Guia: Viajes, Reputaciones, Registro de viajero,
 -- Mazmorras, Bandas, JcJ, Probador, Coleccion y Tutoriales (SECTIONS). Mazmorras es la de antes (portada,
 -- libro y mapa); cada una de las demas vive en su fichero de UI/ y cumple el
 -- contrato de seccion (ver SECTIONS).
@@ -76,6 +76,7 @@ local OLD_TABS = { bosses = "loot" }
 --   section.search      opcional: true si usa el buscador (ns.GetSearch())
 local SECTIONS = {
     { key = "journeys", label = "TAB_JOURNEYS", create = "CreateJourneysSection" },
+    { key = "reputations", label = "TAB_REPUTATIONS", create = "CreateReputationsSection" },
     { key = "events", label = "TAB_EVENTS", create = "CreateEventsSection" },
     { key = "dungeons", label = "TAB_DUNGEONS" },
     { key = "raids", label = "TAB_RAIDS", create = "CreateRaidsSection" },
@@ -986,6 +987,13 @@ end
 
 -- Salta a una mision (pasos de una cadena)
 function ns.ShowQuest(id)
+    -- Las de monturas, mascotas y juguetes fuera de mazmorras: su hoja, en Coleccion
+    local q = ns.Quests and ns.Quests[id]
+    if q and q.collect and ns.ShowCollectQuest then
+        if not frame then CreateMainFrame() end
+        frame:Show()
+        return ns.ShowCollectQuest(id)
+    end
     if not frame then CreateMainFrame() end
     for _, d in ipairs(ns.Dungeons) do
         if tContains(d.quests, id) then

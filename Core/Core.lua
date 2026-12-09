@@ -18,6 +18,8 @@ local DEFAULTS = {
     gridDungeons = 3, gridRaids = 3, gridEvents = 3, -- tarjetas por fila (ns.GridLayout)
     theme = "light", -- tema de la ventana: "light" (pergamino) o "dark" (UI/Theme.lua)
     hideCompleted = false,
+    questFrequency = {}, -- [questID] = 1 diaria, 2 semanal (lo ve el registro al cogerla)
+    favoriteFactions = {}, -- [factionID] = true: arriba en Reputaciones
     hideOtherClasses = false, -- ocultar las misiones de clase que no son de la tuya
     chainGuide = true,    -- al entregar un paso de una cadena, marcar el inicio del siguiente
     autoFaction = true,
@@ -511,6 +513,10 @@ end)
 -- Coger una mision: su texto, desde el registro (por si no se vio la oferta)
 On("QUEST_ACCEPTED", function(questID)
     ns.ClearQuestMarkers(questID, "start")
+    -- Diaria (1) o semanal (2): Wowhead Forever no lo dice; lo apunta el registro (Viajes > ficha)
+    local index = C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(questID)
+    local info = index and C_QuestLog.GetInfo and C_QuestLog.GetInfo(index)
+    if info and (info.frequency == 1 or info.frequency == 2) then ns.db.questFrequency[questID] = info.frequency end
     if ns.Quests[questID] and not ns.QuestText(questID).desc then ns.CollectFromLog(questID) end
     ns.RequestRefresh()
 end)

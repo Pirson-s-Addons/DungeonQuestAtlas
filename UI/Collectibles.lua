@@ -39,11 +39,16 @@ local STEP_ICON = {
     zone = "Interface\\Icons\\INV_Misc_Map_01",
     spots = "Interface\\Icons\\INV_Misc_Map_01",
     dungeon = "atlas:dungeon",
+    container = "Interface\\Icons\\INV_Misc_Bag_10",
+    craft = "Interface\\Icons\\Trade_Engineering",
+    raredrop = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull",
+    rep = "Interface\\Icons\\Achievement_Reputation_01",
 }
 -- Resumen de una palabra bajo el nombre en la lista (clave de L por clase de paso)
 local SUMMARY = { quest = "COL_SUB_QUEST", chain = "COL_SUB_QUEST", drop = "COL_SUB_DROP", worlddrop = "COL_SUB_DROP",
     npc = "COL_SUB_NPC", event = "COL_SUB_EVENT", legacy = "COL_SUB_LEGACY", store = "COL_SUB_STORE",
-    promo = "COL_SUB_PROMO", spots = "COL_SUB_SPOTS", dungeon = "COL_SUB_DROP" }
+    promo = "COL_SUB_PROMO", spots = "COL_SUB_SPOTS", dungeon = "COL_SUB_DROP", container = "COL_SUB_DROP",
+    raredrop = "COL_SUB_DROP", craft = "COL_SUB_CRAFT", rep = "COL_SUB_REP" }
 
 local section
 
@@ -55,6 +60,15 @@ function ns.CollectibleOwned(c)
     if c.cat == "toy" and PlayerHasToy then
         local ok, has = pcall(PlayerHasToy, c.id)
         if ok and has then return true end
+    end
+    -- Monturas y mascotas aprendidas: los diarios, si el cliente los tiene (si no, el objeto en la bolsa)
+    local mj, pj = C_MountJournal, C_PetJournal
+    if c.cat == "mount" and mj and mj.GetMountFromItem and mj.GetMountInfoByID then
+        local ok, mountID = pcall(mj.GetMountFromItem, c.id)
+        if ok and mountID and select(11, mj.GetMountInfoByID(mountID)) then return true end
+    elseif c.cat == "pet" and pj and pj.GetPetInfoByItemID and pj.GetNumCollectedInfo then
+        local ok, species = pcall(function() return select(13, pj.GetPetInfoByItemID(c.id)) end)
+        if ok and species and (pj.GetNumCollectedInfo(species) or 0) > 0 then return true end
     end
     local count = (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(c.id, true))
         or (GetItemCount and GetItemCount(c.id, true)) or 0
@@ -83,6 +97,7 @@ local function QuestTitle(id) return ns.QuestTitle and ns.QuestTitle(id) or ("#"
 local function OpenQuest(id)
     local q = ns.Quests and ns.Quests[id]
     if not q then return false end
+    if q.collect and ns.ShowCollectQuest then ns.ShowCollectQuest(id) return true end
     if q.event and ns.ShowEventQuest then ns.ShowEventQuest(q.event, id) else ns.ShowQuest(id) end
     return true
 end
@@ -149,6 +164,19 @@ function ns.CollectibleLine(src)
         return L.COL_SRC_DUNGEON:format(ns.DungeonName(d)), function() ns.OpenDungeon(d) end, L.COL_ACT_DUNGEON
     elseif kind == "note" then
         return L[src[2]] or ""
+    elseif kind == "container" then
+        return L.COL_SRC_CONTAINER:format(ns.ItemInfo(src[2]).name or ("#" .. src[2])), nil, nil, src[2]
+    elseif kind == "craft" then
+        return L.COL_SRC_CRAFT
+    elseif kind == "raredrop" then
+        return L.COL_SRC_RAREDROP
+    elseif kind == "rep" then
+        local name = GetFactionInfoByID and GetFactionInfoByID(src[2]) or ("#" .. src[2])
+        local text = L.COL_SRC_REP:format(name, _G["FACTION_STANDING_LABEL" .. src[3]] or src[3])
+        if ns.ReputationsSection then
+            return text, function() ns.ReputationsSection:OpenFaction(src[2]) end, L.COL_ACT_REP
+        end
+        return text
     elseif kind == "spots" then
         local mapID = src[2]
         local text = L.COL_SRC_SPOTS:format(#src - 2, ns.ZoneName and ns.ZoneName(mapID) or "")
@@ -257,6 +285,7 @@ function ns.CreateCollectSection(parent)
         hl:SetColorTexture(1, 0.82, 0.3, 0.12)
         b:SetScript("OnClick", function()
             State().cat, State().id = cat, nil
+            section.questID = nil
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB) end
             ns.RefreshUI()
         end)
@@ -301,6 +330,7 @@ function ns.CreateCollectSection(parent)
         b:SetPoint("RIGHT", -4, 0)
         b.onPlainClick = function(self)
             State().id = self.itemID
+            section.questID = nil
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
             ns.RefreshUI()
         end
@@ -402,6 +432,34 @@ function ns.CreateCollectSection(parent)
         steps[i] = s
     end
 
+    -- Vista 3D de monturas y mascotas (c.display: displayID de su criatura, de Wowhead), como la
+    -- de los jefes: arrastrar gira, la rueda acerca
+    local MODEL_H = 220
+    local preview = ns.CreateDarkBox(sheet, 12)
+    preview:SetSize(sheetW, MODEL_H)
+    local model = CreateFrame("PlayerModel", nil, preview)
+    model:SetPoint("TOPLEFT", 6, -6)
+    model:SetPoint("BOTTOMRIGHT", -6, 6)
+    model:SetScript("OnModelLoaded", function(self)
+        self:SetPortraitZoom(0)
+        self:SetCamDistanceScale(self.distance or 1.6)
+    end)
+    model:EnableMouse(true)
+    model:EnableMouseWheel(true)
+    model:SetScript("OnMouseWheel", function(self, delta)
+        self.distance = math.max(0.6, math.min(4, (self.distance or 1.6) - delta * 0.2))
+        self:SetCamDistanceScale(self.distance)
+    end)
+    model:SetScript("OnMouseDown", function(self) self.dragX = GetCursorPosition() end)
+    model:SetScript("OnMouseUp", function(self) self.dragX = nil end)
+    model:SetScript("OnUpdate", function(self)
+        if not self.dragX then return end
+        local x = GetCursorPosition()
+        self.facing = (self.facing or 0.5) + (x - self.dragX) * 0.02
+        self.dragX = x
+        self:SetFacing(self.facing)
+    end)
+
     -- Consejo: caja oscura con las notas
     local tip = ns.CreateDarkBox(sheet, 12)
     tip:SetWidth(sheetW)
@@ -434,6 +492,7 @@ function ns.CreateCollectSection(parent)
         whatText:Hide()
         howHeader:SetShown(shown)
         tip:Hide()
+        preview:Hide()
         for _, s in ipairs(steps) do s:Hide() end
         sheetEmpty:SetShown(not shown)
         if not shown then return end
@@ -455,9 +514,23 @@ function ns.CreateCollectSection(parent)
 
         local total = 76 + 10
         local prev = head
+        if c.display then
+            Place(preview, head, 10)
+            preview:Show()
+            if model.display ~= c.display then -- solo al cambiar: cada refresco reiniciaba la animacion
+                model.display = c.display
+                model:ClearModel()
+                model:SetDisplayInfo(c.display)
+                model.distance, model.facing = 1.6, 0.5
+                model:SetCamDistanceScale(1.6)
+                model:SetFacing(0.5)
+            end
+            prev = preview
+            total = total + 10 + MODEL_H
+        end
         local use = UseText(c.id)
         if use then
-            Place(whatHeader, head, 14)
+            Place(whatHeader, prev, 14)
             whatHeader:Show()
             whatText:SetText(use)
             Place(whatText, whatHeader, 6)
@@ -509,8 +582,42 @@ function ns.CreateCollectSection(parent)
         sheet:SetHeight(total + 10)
     end
 
+    -- Hoja de mision (la de Mazmorras y Eventos) en lugar de la ficha: las misiones de monturas,
+    -- mascotas y juguetes que no son de mazmorra (q.collect, Data/Collectibles.lua). Sus pasos
+    -- de cadena vuelven aqui por ns.ShowQuest. Volver: a la ficha del objeto.
+    local questPage = CreateFrame("Frame", nil, frame)
+    questPage:SetPoint("TOPLEFT", spine + 18, -20)
+    questPage:SetPoint("BOTTOMRIGHT", -24, 14)
+    questPage:Hide()
+    local back = CreateFrame("Button", nil, questPage, "UIPanelButtonTemplate")
+    back:SetSize(110, 22)
+    back:SetPoint("TOPLEFT")
+    back:SetText("< " .. L.PAD_BACK)
+    back:SetScript("OnClick", function()
+        section.questID = nil
+        ns.RefreshUI()
+    end)
+    local questArea = CreateFrame("Frame", nil, questPage)
+    questArea:SetPoint("TOPLEFT", 0, -28)
+    questArea:SetPoint("BOTTOMRIGHT")
+    local questDetail = ns.CreateQuestDetail and ns.CreateQuestDetail(questArea)
+
+    function ns.ShowCollectQuest(id)
+        section.questID = id
+        ns.ShowSection("collect")
+        ns.RefreshUI()
+    end
+
+    function section:Crumbs()
+        if self.questID then return { { name = ns.QuestTitle(self.questID) } } end
+    end
+
     function section:Refresh()
         local state = State()
+        local inQuest = self.questID ~= nil and questDetail ~= nil
+        questPage:SetShown(inQuest)
+        scroll:SetShown(not inQuest)
+        if inQuest then questDetail:Show(self.questID) end
         if faction.Sync then faction:Sync() end
         for _, b in ipairs(cats) do
             local have, total = Progress(b.cat)
@@ -540,6 +647,7 @@ function ns.CreateCollectSection(parent)
     end
 
     function section:Home()
+        section.questID = nil
         State().cat, State().id = "useful", nil
     end
 
