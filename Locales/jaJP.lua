@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "次のクエストを受ける前に報告してく�
 L["QUEST_WARN_VILLAINY"] = "前のクエストを完了してから受けてください。先に受けると、前のクエストを失います。"
 L["QUEST_WARN_QUESTIONER"] = "最後のボスより先に The Questioner を倒さないでください。倒すとこのクエストを受けられません。"
 L["QUEST_WARN_VORREL"] = "このクエストはダンジョンの外、Undercity の下の湖で完了します。"
+L["QUEST_WARN_BEAST"] = "グループの誰かがThe Beastの死体の皮を剥ぐ必要があります。中からFinkle Einhornが出てきて、このクエストをくれます。"
 L["QUEST_WARN_TABLETS"] = "I'lalaiの石板：1つ目は最初のボスの後の階段を下りた左側、2つ目はVar'Takaの隣、3つ目はDreadrise船長のエリア、4つ目は最後のボスMin'loth the Serpentの隣。"
 L["QUEST_WARN_COLDBRINGER"] = "AmnennarはEyeを落とさない：倒した後、床のEyeをクリックして拾う。"
 L["QUEST_WARN_SOLO"] = "単独の仕事：グループを組まず一人で行う必要がある。"

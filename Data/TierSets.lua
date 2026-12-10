@@ -8,8 +8,8 @@ local _, ns = ...
 -- mazmorra: su jefe sale del botin de Data/Bosses.lua. Tier 0.5 (Dungeon Set 2)
 -- es la recompensa de los cuatro cambios de la cadena de Tier 0.5 (misiones
 -- 8905-9022, una por clase y paso; los nombres son los mismos para todas).
--- Tier 2: en Forever solo el casco, que suelta Onyxia (botin de Data/Raids.lua); el resto
--- cae en Alanegra, que Forever no tiene. Si llegan mas tiers o mas piezas, van aqui.
+-- Sin Tier 2: la Onyxia de Forever no suelta los cascos de Classic, sino los Corrupted Helm
+-- (fichas de Forever, botin de Data/Raids.lua). Si llegan mas tiers o mas piezas, van aqui.
 -- tier: el numero que se ensena ("Tier %s", ns.ItemTier).
 -- name: el nombre ingles del conjunto, hasta que el juego de el suyo.
 
@@ -42,18 +42,6 @@ ns.TierSets = {
         -- An Earnest Proposition, Just Compensation, Anthion's Parting Words, Saving the Best for Last
         quests = { 8909, 8934, 8955, 9003 },
         questNames = { "An Earnest Proposition", "Just Compensation", "Anthion's Parting Words", "Saving the Best for Last" },
-    },
-    {
-        key = "T2", tier = "2",
-        WARRIOR = { 16963, name = "Battlegear of Wrath" },
-        PALADIN = { 16955, name = "Judgement Armor" },
-        HUNTER = { 16939, name = "Dragonstalker Armor" },
-        ROGUE = { 16908, name = "Bloodfang Armor" },
-        PRIEST = { 16921, name = "Vestments of Transcendence" },
-        SHAMAN = { 16947, name = "The Ten Storms" },
-        MAGE = { 16914, name = "Netherwind Regalia" },
-        WARLOCK = { 16929, name = "Nemesis Raiment" },
-        DRUID = { 16900, name = "Stormrage Raiment" },
     },
 }
 

@@ -68,7 +68,7 @@ local function SourceName(e)
     local where = ns.DungeonName(e.d)
     if e.quest then return "|cffffd100!|r " .. ns.QuestTitle(e.quest) .. " - " .. where end
     local boss = e.d.size and e.d.bosses[e.boss] or ns.Bosses[e.d.key][e.boss]
-    local name = e.d.size and (boss.name or "?") or ns.BossName(boss, e.d)
+    local name = e.d.size and (boss.kind and ns.BossName(boss) or boss.name or "?") or ns.BossName(boss, e.d)
     return name .. " - " .. where
 end
 

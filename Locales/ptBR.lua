@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Entregue esta missão antes de aceitar a próxima, o
 L["QUEST_WARN_VILLAINY"] = "Aceite esta missão depois de concluir a anterior: se aceitá-la antes, perderá aquela."
 L["QUEST_WARN_QUESTIONER"] = "Não mate The Questioner antes do último chefe: se fizer isso, não poderá pegar esta missão."
 L["QUEST_WARN_VORREL"] = "Esta missão é concluída fora da masmorra, no lago abaixo de Cidade Baixa."
+L["QUEST_WARN_BEAST"] = "Alguém do grupo precisa esfolar o cadáver da Fera: dele sai Finkle Einhorn, que dá esta missão."
 L["QUEST_WARN_TABLETS"] = "Tabuletas de I'lalai: a primeira descendo a escada após o primeiro chefe, à esquerda; a segunda ao lado de Var'Taka; a terceira na área do capitão Dreadrise; a quarta ao lado do último chefe, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar não deixa cair o Olho: depois de matá-lo, clique no Olho no chão para pegá-lo."
 L["QUEST_WARN_SOLO"] = "Trabalho solo: você precisa fazê-lo sozinho, fora de grupo."

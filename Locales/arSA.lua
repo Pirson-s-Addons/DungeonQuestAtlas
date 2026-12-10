@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "سلّم هذه المهمة قبل قبول الم�
 L["QUEST_WARN_VILLAINY"] = "اقبل هذه المهمة بعد إكمال المهمة السابقة: إن قبلتها أولًا فستفقد تلك المهمة."
 L["QUEST_WARN_QUESTIONER"] = "لا تقتل The Questioner قبل الزعيم الأخير: إن فعلت فلن تتمكن من أخذ هذه المهمة."
 L["QUEST_WARN_VORREL"] = "تكتمل هذه المهمة خارج الزنزانة، في البحيرة أسفل Undercity."
+L["QUEST_WARN_BEAST"] = "يجب أن يسلخ أحد أفراد المجموعة جثة The Beast: يخرج منها Finkle Einhorn ويعطي هذه المهمة."
 L["QUEST_WARN_TABLETS"] = "ألواح I'lalai: الأول أسفل الدرج بعد الزعيم الأول على اليسار؛ الثاني بجانب Var'Taka؛ الثالث في منطقة القبطان Dreadrise؛ الرابع بجانب الزعيم الأخير Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "لا يُسقط Amnennar العين: بعد قتله، انقر على العين على الأرض لالتقاطها."
 L["QUEST_WARN_SOLO"] = "مهمة فردية: يجب أن تنجزها وحدك، خارج أي مجموعة."

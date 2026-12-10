@@ -215,6 +215,7 @@ end
 
 -- Nombre de un jefe: el del juego por su npcID si se sabe
 local function BossName(boss)
+    if boss.kind == "trash" then return L.TRASH end
     return boss.npcID and ns.PlaceName and ns.PlaceName(boss) or boss.name
 end
 
@@ -418,7 +419,7 @@ local function CreateBossList(parent, onSelect)
         row.index = item.index
         ns.SetBossPortrait(row.portrait, item.boss)
         row.label:SetText(BossName(item.boss))
-        row.info:SetText(L.RAID_BOSS_N:format(item.index, item.total))
+        row.info:SetText(item.boss.kind and "" or L.RAID_BOSS_N:format(item.index, item.total))
         ns.SetJournalButtonSelected(row, item.selected)
     end)
     return list
@@ -534,7 +535,7 @@ local function CreateOverview(page)
     return panel
 end
 
--- Botin: el del jefe elegido o el de toda la banda; aun no se conoce ninguno
+-- Botin: el del jefe elegido o el de toda la banda
 local function CreateLoot(page)
     local panel = CreateFrame("Frame", nil, page)
     panel:SetAllPoints()
@@ -550,7 +551,7 @@ local function CreateLoot(page)
     area:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -6)
     area:SetPoint("BOTTOMRIGHT")
     local list = ns.CreateScrollList(area, ns.ITEM_ROW_HEIGHT + 2, ns.SetupItemButton, function(row, item)
-        ns.SetItemButton(row, item[1], nil, item[2] and (item[2] .. "%"))
+        ns.SetItemButton(row, item[1], nil, ns.LootExtra(item))
     end)
     local empty = ns.PaperText(panel, "QuestFont")
     empty:SetPoint("TOP", header, "BOTTOM", 0, -30)
@@ -1008,7 +1009,9 @@ local function CreatePage(parent, section)
         self.title:SetText(ns.DungeonName(raid))
         self.subtitle:SetText(L.RAID_PLAYERS:format(raid.size) .. SEP .. WhenText(raid))
         local items, bosses = {}, raid.bosses or {}
-        for i, boss in ipairs(bosses) do items[i] = { index = i, boss = boss, total = #bosses, selected = i == index } end
+        local total = 0 -- sin la fila de bichos
+        for _, boss in ipairs(bosses) do if not boss.kind then total = total + 1 end end
+        for i, boss in ipairs(bosses) do items[i] = { index = i, boss = boss, total = total, selected = i == index } end
         self.bosses:SetItems(items)
         self.none:SetShown(#items == 0)
         -- La pestana de acceso solo si la banda lo pide

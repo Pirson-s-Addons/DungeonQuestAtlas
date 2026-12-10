@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "다음 퀘스트를 수락하기 전에 완료하세
 L["QUEST_WARN_VILLAINY"] = "이전 퀘스트를 완료한 뒤에 수락하세요. 먼저 수락하면 이전 퀘스트를 잃게 됩니다."
 L["QUEST_WARN_QUESTIONER"] = "마지막 우두머리보다 먼저 The Questioner를 처치하지 마세요. 그러면 이 퀘스트를 받을 수 없습니다."
 L["QUEST_WARN_VORREL"] = "이 퀘스트는 던전 밖, 언더시티 아래의 호수에서 완료합니다."
+L["QUEST_WARN_BEAST"] = "파티원 중 한 명이 괴수의 시체에서 가죽을 벗겨야 합니다. 그 안에서 핑클 아인혼이 나와 이 퀘스트를 줍니다."
 L["QUEST_WARN_TABLETS"] = "이'랄라이의 석판: 첫 번째는 첫 우두머리 뒤 계단 아래 왼쪽, 두 번째는 Var'Taka 옆, 세 번째는 Dreadrise 선장 구역, 네 번째는 마지막 우두머리 Min'loth the Serpent 옆에 있습니다."
 L["QUEST_WARN_COLDBRINGER"] = "암네나르는 눈을 떨어뜨리지 않습니다: 처치한 뒤 바닥에 있는 눈을 클릭해 주우세요."
 L["QUEST_WARN_SOLO"] = "단독 임무: 파티 없이 혼자 해야 합니다."

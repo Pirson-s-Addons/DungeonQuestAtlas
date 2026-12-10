@@ -16,9 +16,15 @@ local _, ns = ...
 --   zone: "hyjal" (L.RAID_ZONE_HYJAL) o zoneMapID (nombre del juego, ns.ZoneName)
 --   bossSource: "demo" (ventana de Legado de la demo de la BlizzCon) o "beta"
 --   (datos de la beta recogidos por warcraft.wiki.gg); los dos pueden cambiar.
---   Jefes: npcID / display si se saben (retrato y modelo); loot = { { itemID }, ... }
---   si se conoce (aun ninguna banda de Forever lo tiene). lootSource = "classic": el de
---   WoW Classic, provisional (sale un aviso encima del botin).
+--   Jefes: npcID / display si se saben (retrato y modelo); loot = { { itemID, % }, ... }.
+--   Botin de Forever (10-12-2026): objetos y jefe de la guia de method.gg, cada ID comprobado
+--   en la API de tooltips de Wowhead Forever, que da tambien "Dropped by" y el % (cuando lo
+--   tiene, manda). Sin %: Wowhead aun no lo ha visto caer; probable = true: una sola fuente.
+--   display: el de la tabla de FDJ (STATIC_DISPLAY_IDS), comprobado en CreatureDisplayInfo y
+--   CreatureModelData del cliente de Forever (wago.tools, wow_cn_beta): existen todos y su modelo
+--   encaja (Onyxia, arana gigante en Khalith, yeti en Chillhowl, gigante de cristal en Amethrax...).
+--   kind = "trash": lo que sueltan los bichos (y las recetas). lootSource = "classic": el de
+--   WoW Classic, provisional (sale un aviso encima del botin); ya ninguna lo usa.
 --   attunement: requisito de acceso. item = la llave; Alliance / Horde = misiones
 --   en orden (las que no estan en Data/Quests.lua se anaden abajo, sin pisar).
 --   names: nombre por idioma mientras el cliente de Forever no traiga la banda
@@ -41,48 +47,123 @@ ns.Raids = {
         -- la demo de septiembre. El orden de muerte aun no se sabe.
         zone = "hyjal", bossSource = "beta",
         bosses = {
-            { name = "Chillhowl" },
-            { name = "Khalith the Dreadspinner" },
-            { name = "Amethrax" },
-            { name = "Ravus and Darlissa" },
-            { name = "Elder Tangleclaw" },
-            { name = "Well of Sorrow" },
-            { name = "Del'lynar Songwood" },
-            { name = "Sonya Darkhallow" },
+            { name = "Chillhowl", npcID = 259867, display = 141938, loot = {
+                { 278657, 33.33 }, { 278666, 25 }, { 278611, 16.67 }, { 278616, 16.67 }, { 18204 },
+                { 278656 }, { 279493 }, { 278555 }, { 278615 }, { 278607 },
+                { 277172, 91.67 },
+            } },
+            { name = "Khalith the Dreadspinner", npcID = 259902, display = 144154, loot = {
+                { 278934, 40 }, { 278938, 40 }, { 279496, 20 }, { 278664 }, { 278936 },
+                { 278939 }, { 278942 }, { 278659 }, { 278935 }, { 278660 },
+                { 277174, 100 },
+            } },
+            { name = "Amethrax", npcID = 259907, display = 144670, loot = {
+                { 278662, 50 }, { 278921, 50 }, { 278914 }, { 278918 }, { 278920 },
+                { 278658 }, { 278919 }, { 278614 }, { 277179, 100 },
+            } },
+            { name = "Ravus and Darlissa", display = 105317 },
+            { name = "Elder Tangleclaw", npcID = 259904, display = 145087, loot = {
+                { 278669, 22.22 }, { 278668, 16.67 }, { 278961, 11.11 }, { 278947, 11.11 }, { 278962, 11.11 },
+                { 278963, 11.11 }, { 278958 }, { 278960 }, { 278959 }, { 279497 },
+                { 277175, 100 },
+            } },
+            { name = "Well of Sorrow", npcID = 259866, display = 144287, loot = {
+                { 278931, 100 }, { 278932 }, { 278928 }, { 278661 }, { 278933 },
+                { 278929 }, { 278930 }, { 277178, 100 },
+            } },
+            { name = "Del'lynar Songwood", npcID = 259911, display = 142070 },
+            { name = "Sonya Darkhallow", npcID = 278397, display = 142071 },
+            { name = "Trash", kind = "trash", loot = {
+                { 279311, 5 }, { 279319, 5 }, { 278992 }, { 279511 }, { 279512 },
+                { 12717 }, { 279308 }, { 279322 }, { 279298 }, { 279310 },
+                { 279301 }, { 17414 }, { 22393 }, { 17683 }, { 279304, 25 },
+                { 275985, probable = true }, { 279302, probable = true }, { 279321, probable = true },
+            } },
         } },
     { key = "HYJAL", name = "Hyjal Summit", size = 20, unlock = "2026-12-09", unlockAt = 1796857200, isForever = true, bossCount = 13,
         names = { esES = "La Cima Hyjal", deDE = "Hyjalgipfel", frFR = "Sommet d’Hyjal", itIT = "Sommità di Hyjal",
             ptBR = "Pico Hyjal", ruRU = "Вершина Хиджала", koKR = "하이잘 정상", zhCN = "海加尔峰", zhTW = "海加爾山之巔" },
         zone = "hyjal", bossSource = "beta",
         bosses = {
-            { name = "Bandalar" },
-            { name = "Time-Lost Battalion" },
-            { name = "Old Gloomlurker" },
-            { name = "Kathris the Haunted" },
-            { name = "Elder Minderel" },
-            { name = "Council of Thorns" },
-            { name = "The Wild King" },
-            { name = "Ancient of Decay" },
-            { name = "Sylvesteris Dusksong" },
-            { name = "Gharalis the Abyssal" },
-            { name = "Anara Chillwind" },
-            { name = "Tracker Stillwind" },
-            { name = "Nythus the Dreambound" },
+            { name = "Bandalar", npcID = 249790, display = 136071, loot = {
+                { 278208, 19.3 }, { 278206, 17.54 }, { 278207, 15.79 }, { 278214, 15.79 }, { 278213, 14.04 },
+                { 278209, 12.28 }, { 278215, 12.28 }, { 278210, 12.28 }, { 278204, 12.28 }, { 278519, 10.53 },
+                { 278509, 9.42 }, { 278513, 8.77 }, { 278211, 8.39 }, { 278202, 7.02 }, { 278205, 5.26 },
+                { 278212, 5.26 }, { 278203, 5.26 }, { 18202 }, { 278496 },
+            } },
+            { name = "Time-Lost Battalion", display = 136165, loot = {
+                { 278269, 100 }, { 278259, 100 }, { 278254 }, { 278266 }, { 278520 },
+                { 278264 }, { 278267 }, { 278526 }, { 278256 }, { 278218 },
+                { 278257 }, { 278260 }, { 278263 }, { 278268 }, { 278255 },
+                { 278258 }, { 279489 }, { 278539, probable = true },
+            } },
+            { name = "Old Gloomlurker", npcID = 250070, display = 140148, loot = {
+                { 278426, 20.83 }, { 278413, 20.83 }, { 278425, 20.83 }, { 278418, 20.83 }, { 278514, 18.42 },
+                { 278416, 16.67 }, { 278419, 14.47 }, { 278424, 12.5 }, { 278420, 12.5 }, { 278227, 8.33 },
+                { 278417, 8.33 }, { 278508, 8.33 }, { 278421, 8.33 }, { 278510, 8.33 }, { 278503, 4.17 },
+                { 278414, 4.17 }, { 278226 }, { 278422 },
+            } },
+            { name = "Kathris the Haunted", npcID = 250077, display = 136184, loot = {
+                { 279029, 66.67 }, { 279030, 33.33 }, { 279028, 33.33 }, { 278449, 33.33 }, { 278450 },
+                { 278229 }, { 278463 }, { 278453 }, { 278445, probable = true },
+            } },
+            { name = "Elder Minderel", npcID = 253861, display = 138023, loot = {
+                { 278313, 100 }, { 278541, 100 }, { 278480 }, { 278312 }, { 278319 },
+                { 278317 }, { 278314 }, { 278315 }, { 278316 }, { 278318 },
+                { 278542 }, { 278320 },
+            } },
+            { name = "Council of Thorns", loot = {
+                { 278443 }, { 278456 }, { 278455 },
+            } },
+            { name = "The Wild King", npcID = 256409, display = 139553, loot = {
+                { 279026 }, { 279025 }, { 279024 }, { 280213 }, { 278477 },
+            } },
+            { name = "Ancient of Decay", npcID = 250076, display = 137771, loot = {
+                { 278270, 33.33 }, { 279484, 33.33 }, { 278251, 16.67 }, { 279486, 16.67 }, { 278253, 16.67 },
+                { 278247, 16.67 }, { 278511, 16.67 }, { 278248, 16.67 }, { 278236, 16.67 }, { 278238, 16.67 },
+                { 278240, 10.34 }, { 279485 }, { 278271 }, { 272403 }, { 278237 },
+                { 278250 }, { 278217 }, { 278239 }, { 278216, probable = true },
+            } },
+            { name = "Sylvestris Dusksong", npcID = 257638, display = 140306, loot = {
+                { 278275, 50 }, { 278546, 50 }, { 278220, 50 }, { 18203 }, { 278219 },
+                { 278280 }, { 278278 }, { 278277 }, { 278297 }, { 278272 },
+                { 278294 }, { 278273 }, { 278274 }, { 278295 }, { 278296 },
+            } },
+            { name = "Gharalis the Abyssal", npcID = 250075, display = 138177, loot = {
+                { 278435, 50 }, { 278428, 50 }, { 279491, 50 }, { 278442, 50 }, { 280206 },
+                { 278228 }, { 278432 }, { 278436 }, { 278504 }, { 278430 },
+                { 278431 }, { 278433 }, { 278434 }, { 278438 }, { 278439 },
+                { 278440 }, { 278441 }, { 279492, probable = true }, { 278545 },
+            } },
+            { name = "Anara Chillwind", npcID = 249787, display = 136065, loot = {
+                { 278221, 33.33 }, { 278304, 33.33 }, { 278303, 33.33 }, { 278305, 28.57 }, { 278524 },
+                { 278311 }, { 278299 }, { 278500 }, { 278301 }, { 278302 },
+                { 278306 }, { 278309 }, { 278300 }, { 278310 }, { 278307 },
+                { 278308 }, { 278538, probable = true },
+            } },
+            { name = "Tracker Stillwind", npcID = 250074, display = 136167, loot = {
+                { 278412, 50 }, { 278390, 50 }, { 279042, 50 }, { 279041 }, { 279040 },
+                { 278224 }, { 278451 }, { 278389 }, { 16665, probable = true }, { 278410, probable = true },
+            } },
+            { name = "Nythus the Dreambound", npcID = 250078, display = 137726, loot = {
+                { 278405 }, { 278429 }, { 278475 }, { 278473 }, { 278394 },
+                { 278464 }, { 278395 }, { 278461 }, { 278474 },
+            } },
+            { name = "Trash", kind = "trash", loot = {
+                { 279516, probable = true },
+            } },
         } },
     { key = "ONYXIA", name = "Onyxia's Lair", size = 40, unlock = "2026-12-09", unlockAt = 1796857200, instanceID = 249, bossCount = 1,
         zoneMapID = 1445, -- Marjal Revolcafango
         -- Portal: AreaTrigger 2848 (wago.tools, wow_classic_era) pasado a la zona con UiMapAssignment
         entrance = { mapID = 1445, x = 52.9, y = 78.2 },
-        -- Botin de WoW Classic hasta que Forever publique el suyo (lootSource): cMaNGOS classic-db
-        -- 1.12.1 (creature_loot_template 10184 y sus reference_loot_template). Cascos de T2: 2 de 9
-        -- (8 por faccion) = 23,4 %; epicas: 1 de 4; armas: 8 % cada una. Sin el botin comun de mundo.
-        lootSource = "classic",
         bosses = { { name = "Onyxia", npcID = 10184, display = 8570, level = 63, loot = {
-            { 16921, 23.4 }, { 16914, 23.4 }, { 16929, 23.4 }, { 16900, 23.4 }, { 16908, 23.4 },
-            { 16939, 23.4 }, { 16947, 23.4 }, { 16955, 23.4 }, { 16963, 23.4 },
-            { 17078, 25 }, { 18205, 25 }, { 17067, 25 }, { 18813, 25 },
-            { 17068, 8 }, { 17075, 8 }, { 17064, 8 },
-            { 17966, 100 }, { 18423, 100 }, { 18422, 100 }, { 18705, 40 } } } },
+            { 279033, 65.22 }, { 279032, 56.52 }, { 279031, 52.17 }, { 18422, 50 }, { 18423, 43.48 },
+            { 18705, 21.74 }, { 228162, 21.74 }, { 228165, 17.39 }, { 17067, 13.21 }, { 278550, 13.04 },
+            { 17078, 7.55 }, { 17068, 5.66 }, { 279047, 4.35 }, { 278548, 4.35 }, { 278549, 4.35 },
+            { 278552, 4.35 }, { 18813, 3.77 }, { 17075, 1.89 }, { 18205 }, { 21106 },
+            { 17064 }, { 228166 }, { 278551 }, { 15410, 4.35 }, { 22891 },
+            { 22890 }, { 17966, 65.96 }, { 278553, 3.77 } } } },
         -- Cadena de Classic (guia de Wowhead Classic); las 30 misiones existen en
         -- Wowhead Forever. Blizzard dijo en una entrevista que las bandas de Forever
         -- no pediran attunement al salir: puede no hacer falta.

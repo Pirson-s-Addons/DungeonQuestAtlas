@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Lämna in uppdraget innan du tar nästa, annars går
 L["QUEST_WARN_VILLAINY"] = "Ta det här uppdraget efter att du har slutfört det föregående: tar du det först förlorar du det andra."
 L["QUEST_WARN_QUESTIONER"] = "Döda inte The Questioner före sista bossen: annars kan du inte ta det här uppdraget."
 L["QUEST_WARN_VORREL"] = "Det här uppdraget slutförs utanför dungeonen, i sjön under Undercity."
+L["QUEST_WARN_BEAST"] = "Någon i gruppen måste flå liket av The Beast: Finkle Einhorn kommer ut ur det och ger detta uppdrag."
 L["QUEST_WARN_TABLETS"] = "I'lalais tavlor: den första nedför trappan efter första bossen, till vänster; den andra bredvid Var'Taka; den tredje i kapten Dreadrises område; den fjärde bredvid sista bossen, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar släpper inte Ögat: när du har dödat honom, klicka på Ögat på marken för att plocka upp det."
 L["QUEST_WARN_SOLO"] = "Ensamuppdrag: du måste göra det ensam, utan grupp."

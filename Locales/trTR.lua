@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Sonraki görevi kabul etmeden önce bunu teslim et, 
 L["QUEST_WARN_VILLAINY"] = "Bu görevi önceki görevi tamamladıktan sonra kabul et: önce kabul edersen öncekini kaybedersin."
 L["QUEST_WARN_QUESTIONER"] = "The Questioner'ı son bosstan önce öldürme: öldürürsen bu görevi alamazsın."
 L["QUEST_WARN_VORREL"] = "Bu görev zindanın dışında, Undercity'nin altındaki gölde tamamlanır."
+L["QUEST_WARN_BEAST"] = "Gruptan biri The Beast'in cesedini yüzmeli: içinden Finkle Einhorn çıkar ve bu görevi verir."
 L["QUEST_WARN_TABLETS"] = "I'lalai Tabletleri: birincisi ilk bostan sonra merdivenlerden aşağıda, solda; ikincisi Var'Taka'nın yanında; üçüncüsü Kaptan Dreadrise'ın bölgesinde; dördüncüsü son boss Min'loth the Serpent'in yanında."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar Göz'ü düşürmez: onu öldürdükten sonra Göz'ü almak için yerdeki Göz'e tıkla."
 L["QUEST_WARN_SOLO"] = "Tek kişilik iş: grupsuz, yalnız yapman gerekir."

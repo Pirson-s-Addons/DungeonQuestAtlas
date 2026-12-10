@@ -498,6 +498,7 @@ L["QUEST_WARN_THAELRID"] = "Hand this in before you accept the next quest, or it
 L["QUEST_WARN_VILLAINY"] = "Accept this after completing the previous quest: if you accept it first, you will lose that one."
 L["QUEST_WARN_QUESTIONER"] = "Don't kill The Questioner before the last boss: if you do, you can't get this quest."
 L["QUEST_WARN_VORREL"] = "This quest is completed outside the dungeon, in the lake below Undercity."
+L["QUEST_WARN_BEAST"] = "Someone in the group has to skin The Beast's corpse: Finkle Einhorn comes out of it and gives this quest."
 L["QUEST_WARN_TABLETS"] = "Tablets of I'lalai: the first down the stairs after the first boss, on the left; the second next to Var'Taka; the third in Captain Dreadrise's area; the fourth next to the last boss, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar doesn't drop the Eye: after killing him, click the Eye on the floor to pick it up."
 L["QUEST_WARN_SOLO"] = "Solo job: you must do it alone, outside any group."

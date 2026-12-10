@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Oddaj to zadanie przed przyjęciem następnego, bo i
 L["QUEST_WARN_VILLAINY"] = "Przyjmij to zadanie po ukończeniu poprzedniego: jeśli przyjmiesz je wcześniej, stracisz tamto."
 L["QUEST_WARN_QUESTIONER"] = "Nie zabijaj The Questioner przed ostatnim bossem: jeśli to zrobisz, nie dostaniesz tego zadania."
 L["QUEST_WARN_VORREL"] = "To zadanie kończy się poza lochem, w jeziorze pod Undercity."
+L["QUEST_WARN_BEAST"] = "Ktoś z grupy musi oskórować zwłoki The Beast: wychodzi z nich Finkle Einhorn i daje to zadanie."
 L["QUEST_WARN_TABLETS"] = "Tablice I'lalai: pierwsza na dole schodów za pierwszym bossem, po lewej; druga obok Var'Taka; trzecia w obszarze kapitana Dreadrise; czwarta obok ostatniego bossa, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar nie upuszcza Oka: po jego zabiciu kliknij Oko na ziemi, by je podnieść."
 L["QUEST_WARN_SOLO"] = "Zadanie w pojedynkę: musisz je wykonać sam, bez grupy."

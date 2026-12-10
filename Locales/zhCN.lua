@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "请在接受下一个任务之前交付此任务，�
 L["QUEST_WARN_VILLAINY"] = "请在完成上一个任务后再接受此任务：如果先接受，将失去上一个任务。"
 L["QUEST_WARN_QUESTIONER"] = "不要在最后一个首领之前击杀The Questioner，否则将无法接取此任务。"
 L["QUEST_WARN_VORREL"] = "此任务在地下城外完成，位于幽暗城下方的湖中。"
+L["QUEST_WARN_BEAST"] = "队伍中需要有人剥取比斯巨兽的尸体：芬克·恩霍尔会从中出来并给予此任务。"
 L["QUEST_WARN_TABLETS"] = "伊拉莱石板：第一块在第一个首领后的楼梯下方左侧；第二块在Var'Taka旁；第三块在Dreadrise船长的区域；第四块在最后一个首领Min'loth the Serpent旁。"
 L["QUEST_WARN_COLDBRINGER"] = "亚门纳尔不会掉落眼睛：击杀他之后，点击地上的眼睛将其拾取。"
 L["QUEST_WARN_SOLO"] = "单人任务：你必须独自完成，不能组队。"

@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Odevzdej tento úkol před přijetím dalšího, jin
 L["QUEST_WARN_VILLAINY"] = "Tento úkol přijmi až po dokončení předchozího: když ho přijmeš dřív, o předchozí přijdeš."
 L["QUEST_WARN_QUESTIONER"] = "Nezabíjej The Questioner před posledním bossem: jinak tento úkol nedostaneš."
 L["QUEST_WARN_VORREL"] = "Tento úkol se dokončuje mimo dungeon, v jezeře pod Undercity."
+L["QUEST_WARN_BEAST"] = "Někdo ze skupiny musí stáhnout kůži z mrtvoly The Beast: vyleze z ní Finkle Einhorn a dá tento úkol."
 L["QUEST_WARN_TABLETS"] = "Desky I'lalai: první dole po schodech za prvním bossem, vlevo; druhá u Var'Taka; třetí v oblasti kapitána Dreadrise; čtvrtá u posledního bosse, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar Oko nepustí: po jeho zabití klikni na Oko na zemi a seber ho."
 L["QUEST_WARN_SOLO"] = "Samostatná práce: musíš ji udělat sám, bez skupiny."

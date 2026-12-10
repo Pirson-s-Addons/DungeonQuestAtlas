@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Rendez cette quête avant d'accepter la suivante, si
 L["QUEST_WARN_VILLAINY"] = "Acceptez cette quête après avoir terminé la précédente : sinon, vous perdrez celle-ci."
 L["QUEST_WARN_QUESTIONER"] = "Ne tuez pas The Questioner avant le dernier boss : sinon, vous ne pourrez pas obtenir cette quête."
 L["QUEST_WARN_VORREL"] = "Cette quête se termine hors du donjon, dans le lac sous Fossoyeuse."
+L["QUEST_WARN_BEAST"] = "Quelqu'un du groupe doit dépecer le cadavre de la Bête : Finkle Einhorn en sort et donne cette quête."
 L["QUEST_WARN_TABLETS"] = "Tablettes d'I'lalai : la première en bas de l'escalier après le premier boss, à gauche ; la deuxième près de Var'Taka ; la troisième dans la zone du capitaine Dreadrise ; la quatrième près du dernier boss, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar ne laisse pas tomber l'Œil : après l'avoir tué, cliquez sur l'Œil au sol pour le ramasser."
 L["QUEST_WARN_SOLO"] = "Mission en solo : vous devez la faire seul, sans groupe."

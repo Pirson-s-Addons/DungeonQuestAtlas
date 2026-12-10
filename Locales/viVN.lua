@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Hãy nộp nhiệm vụ này trước khi nhận nhi
 L["QUEST_WARN_VILLAINY"] = "Hãy nhận nhiệm vụ này sau khi hoàn thành nhiệm vụ trước: nếu nhận trước, bạn sẽ mất nhiệm vụ đó."
 L["QUEST_WARN_QUESTIONER"] = "Đừng giết The Questioner trước trùm cuối: nếu giết, bạn sẽ không nhận được nhiệm vụ này."
 L["QUEST_WARN_VORREL"] = "Nhiệm vụ này hoàn thành bên ngoài hầm ngục, ở hồ bên dưới Undercity."
+L["QUEST_WARN_BEAST"] = "Ai đó trong nhóm phải lột da xác The Beast: Finkle Einhorn sẽ chui ra và giao nhiệm vụ này."
 L["QUEST_WARN_TABLETS"] = "Phiến đá I'lalai: phiến thứ nhất ở dưới cầu thang sau boss đầu tiên, bên trái; thứ hai cạnh Var'Taka; thứ ba trong khu vực của thuyền trưởng Dreadrise; thứ tư cạnh boss cuối, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar không rơi Con Mắt: sau khi hạ hắn, hãy bấm vào Con Mắt trên sàn để nhặt."
 L["QUEST_WARN_SOLO"] = "Việc làm một mình: bạn phải làm một mình, không trong nhóm."

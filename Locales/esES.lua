@@ -482,6 +482,7 @@ L["QUEST_WARN_THAELRID"] = "Entrégala antes de aceptar la siguiente misión o y
 L["QUEST_WARN_VILLAINY"] = "Acéptala después de completar la misión anterior: si la aceptas antes, perderás aquella."
 L["QUEST_WARN_QUESTIONER"] = "No mates a The Questioner antes que al último jefe: si lo haces, no podrás coger esta misión."
 L["QUEST_WARN_VORREL"] = "Esta misión se completa fuera de la mazmorra, en el lago bajo Entrañas."
+L["QUEST_WARN_BEAST"] = "Alguien del grupo tiene que desollar el cadáver de La Bestia: de él sale Finkle Einhorn, que da esta misión."
 L["QUEST_WARN_TABLETS"] = "Tablillas de I'lalai: la primera bajando la escalera tras el primer jefe, a la izquierda; la segunda junto a Var'Taka; la tercera en la zona del capitán Dreadrise; la cuarta junto al último jefe, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar no suelta el Ojo: tras matarlo, haz clic en el Ojo del suelo para recogerlo."
 L["QUEST_WARN_SOLO"] = "Trabajo en solitario: tienes que hacerlo solo, sin grupo."

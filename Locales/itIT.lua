@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Consegnala prima di accettare la missione successiva
 L["QUEST_WARN_VILLAINY"] = "Accettala dopo aver completato la missione precedente: se la accetti prima, perderai quella."
 L["QUEST_WARN_QUESTIONER"] = "Non uccidere The Questioner prima dell'ultimo boss: se lo fai, non potrai prendere questa missione."
 L["QUEST_WARN_VORREL"] = "Questa missione si completa fuori dal dungeon, nel lago sotto Sepulcra."
+L["QUEST_WARN_BEAST"] = "Qualcuno del gruppo deve scuoiare il cadavere della Bestia: ne esce Finkle Einhorn, che dà questa missione."
 L["QUEST_WARN_TABLETS"] = "Tavolette di I'lalai: la prima scendendo le scale dopo il primo boss, a sinistra; la seconda vicino a Var'Taka; la terza nella zona del capitano Dreadrise; la quarta vicino all'ultimo boss, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar non rilascia l'Occhio: dopo averlo ucciso, clicca sull'Occhio a terra per raccoglierlo."
 L["QUEST_WARN_SOLO"] = "Lavoro in solitaria: devi farlo da solo, senza gruppo."

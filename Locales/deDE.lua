@@ -473,6 +473,7 @@ L["QUEST_WARN_THAELRID"] = "Gebt diese Quest ab, bevor Ihr die nächste annehmt,
 L["QUEST_WARN_VILLAINY"] = "Nehmt diese Quest erst nach Abschluss der vorherigen an: Sonst verliert Ihr jene."
 L["QUEST_WARN_QUESTIONER"] = "Tötet The Questioner nicht vor dem letzten Boss, sonst könnt Ihr diese Quest nicht mehr annehmen."
 L["QUEST_WARN_VORREL"] = "Diese Quest wird außerhalb des Dungeons abgeschlossen, im See unterhalb von Unterstadt."
+L["QUEST_WARN_BEAST"] = "Jemand in der Gruppe muss die Leiche der Bestie häuten: Daraus kommt Finkle Einhorn und gibt diese Quest."
 L["QUEST_WARN_TABLETS"] = "Tafeln von I'lalai: die erste die Treppe hinunter nach dem ersten Boss, links; die zweite neben Var'Taka; die dritte im Bereich von Kapitän Dreadrise; die vierte neben dem letzten Boss, Min'loth the Serpent."
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar lässt das Auge nicht fallen: Klicke nach seinem Tod auf das Auge am Boden, um es aufzuheben."
 L["QUEST_WARN_SOLO"] = "Einzelauftrag: Du musst ihn allein erledigen, ohne Gruppe."
