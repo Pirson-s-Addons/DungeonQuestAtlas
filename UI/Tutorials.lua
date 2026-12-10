@@ -36,8 +36,10 @@ local PAGES = {
     { key = "LOOT", art = "SCHOLO", action = function() ns.ShowSection("dungeons") end },
     { key = "RUNS", art = "GNOMER", action = function() ns.ToggleRunHistory() end },
     { key = "JOURNEYS", art = "RFK", action = function() ns.ShowSection("journeys") end },
+    { key = "REPUTATIONS", art = "STRAT_LIVE", action = function() ns.ShowSection("reputations") end },
     { key = "RAIDS", art = "UBRS", action = function() ns.ShowSection("raids") end },
     { key = "WARDROBE", art = "SM_CATH", action = function() ns.ShowSection("wardrobe") end },
+    { key = "COLLECT", art = "ZF", action = function() ns.ShowSection("collect") end },
     { key = "COMMANDS", action = function() ns.OpenOptions() end },
 }
 ns.TUTORIAL_PAGES = PAGES
