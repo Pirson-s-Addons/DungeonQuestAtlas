@@ -45,6 +45,8 @@ ns.Raids = {
             ruRU = "Глубины Курганов", koKR = "무덤 심연", zhCN = "古冢深渊", zhTW = "古塚深淵" },
         -- Jefes del cliente (su logro), en ese orden: Chillhowl sustituye a "Deepscar Matriarch" de
         -- la demo de septiembre. El orden de muerte aun no se sabe.
+        -- Portal: de ForeverDungeonJournal 3.0.6 (una sola fuente, coordenadas redondas): por confirmar en el juego
+        entrance = { mapID = 2482, x = 70.0, y = 62.0 }, -- Monte Hyjal
         zone = "hyjal", bossSource = "beta",
         bosses = {
             { name = "Chillhowl", npcID = 259867, display = 141938, loot = {
@@ -83,6 +85,8 @@ ns.Raids = {
     { key = "HYJAL", name = "Hyjal Summit", size = 20, unlock = "2026-12-09", unlockAt = 1796857200, isForever = true, bossCount = 13,
         names = { esES = "La Cima Hyjal", deDE = "Hyjalgipfel", frFR = "Sommet d’Hyjal", itIT = "Sommità di Hyjal",
             ptBR = "Pico Hyjal", ruRU = "Вершина Хиджала", koKR = "하이잘 정상", zhCN = "海加尔峰", zhTW = "海加爾山之巔" },
+        -- Portal: de ForeverDungeonJournal 3.0.6 (una sola fuente, coordenadas redondas): por confirmar en el juego
+        entrance = { mapID = 2482, x = 85.0, y = 33.0 }, -- Monte Hyjal
         zone = "hyjal", bossSource = "beta",
         bosses = {
             { name = "Bandalar", npcID = 249790, display = 136071, loot = {
