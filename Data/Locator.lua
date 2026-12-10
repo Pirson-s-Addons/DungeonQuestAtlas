@@ -130,6 +130,41 @@ ns.LocatorNodes = {
     [85] = { 3109.31, -4285.13, 109.45 },
     [86] = { 2499.23, -4742.85, 93.50 },
     [87] = { 1857.56, -3658.47, 143.73 },
+    -- El resto de TaxiNodes del cliente de Forever (wago.tools, build 1.60.1.71309), anadidos el 08-12 para
+    -- que haya nodos en pantalla mires hacia donde mires (Core/Locator.lua los usa por la pantalla). Los que el
+    -- juego no deje seguir no salen nunca en pantalla y no cuentan.
+    [1] = { -8888.98, -0.54, 94.39 }, -- Northshire Abbey
+    [3] = { 16391.81, 16341.21, 69.44 }, -- Programmer Isle
+    [9] = { -14271.77, 299.87, 31.09 }, -- Booty Bay, Stranglethorn
+    [15] = { 2253.40, -5344.90, 83.38 }, -- Eastern Plaguelands
+    [24] = { -6666.00, -2222.30, 278.60 }, -- Generic, World target for Zeppelin Paths
+    [34] = { -1965.17, -5824.29, -1.06 }, -- Transport, Booty Bay - Ratchet
+    [35] = { 1320.07, -4649.20, 21.57 }, -- Transport, Orgrimmar Zepplins
+    [36] = { -8644.62, 433.28, 59.46 }, -- Generic, World target
+    [46] = { -986.43, -547.86, -3.86 }, -- Southshore Ferry, Hillsbrad
+    [47] = { -12418.77, 235.43, 1.12 }, -- Transport, Grom'gol - Orgrimmar
+    [54] = { -4203.87, 3284.00, -12.86 }, -- Transport, Feathermoon - Feralas
+    [57] = { 8701.51, 991.37, 14.21 }, -- Fishing Village, Teldrassil
+    [59] = { 574.21, -46.65, 37.61 }, -- Dun Baldar, Alterac Valley
+    [60] = { -1335.44, -319.69, 90.66 }, -- Frostwolf Keep, Alterac Valley
+    [78] = { 3133.31, -3399.93, 139.53 }, -- Naxxramas
+    [559] = { 5283.19, -3306.70, 1658.93 }, -- Summit of Eternity, Mount Hyjal
+    [2913] = { -5167.29, -2788.51, 89.68 }, -- Quest Path 9571: 1.60.0 - Shaman - Level 40 Quest 
+    [2914] = { -5459.70, -2468.31, 89.28 }, -- Quest Path 9574: 1.60.0 - Shaman - Level 40 Quest 
+    [2930] = { 7470.69, -2126.77, 492.42 }, -- Quest Path 9620: S03 - Runecarving - Shaman - Leve
+    [3203] = { -7923.74, -4782.96, 21.58 }, -- Rog'mar, Riverglades
+    [3205] = { -4375.70, 864.78, 32.68 }, -- Tidegear Coast, Dun Morogh
+    [3206] = { -6554.93, -1100.05, 309.57 }, -- zzOLDBolder'ok, Riverglades
+    [3207] = { -711.48, -515.48, 26.11 }, -- zzOLDRiverglades, Farholde Keep
+    [3208] = { -894.59, -3773.01, 11.48 }, -- zzOLDPowderfuse Port, Riverglades
+    [3242] = { 4393.52, -2836.35, 1108.13 }, -- Tainted Foothills, Mount Hyjal
+    [3260] = { 73.12, 224.18, 107.46 }, -- Quest Path 11512: 1.60.0 - Dalaran Translocation P
+    [3261] = { -5167.29, -2788.51, 89.68 }, -- Quest Path 11515: 1.60.0 - Shaman - Level 40 Quest
+    [3262] = { -4491.88, -775.89, -39.52 }, -- Quest Path 11517: 1.60.0 - Shaman - Level 40 Quest
+    [3274] = { -8157.20, -5724.67, 3.09 }, -- Powderfuse Port, Riverglades
+    [3275] = { -8180.05, -5616.26, 4.07 }, -- Powderfuse Port, Riverglades
+    [3276] = { -9104.10, -4830.47, 23.19 }, -- Farholde Keep, Riverglades
+    [3361] = { 3014.21, 134.71, 1161.36 }, -- Quest Path 12018: 1.60.1 - Zephras Isle - Spires W
 }
 
 ns.LocatorAnchors = {

@@ -4,38 +4,41 @@ local _, ns = ...
 -- POSICION DENTRO DE LA MAZMORRA
 -- ==========================================
 -- Dentro de una instancia el juego no da la posicion (UnitPosition es nil y Forever no tiene
--- los uiMap de las mazmorras). Lo que si da es la distancia al punto que sigue la flecha de
--- navegacion (C_Navigation.GetDistance). El localizador va siguiendo, uno tras otro y con la
--- flecha oculta, maestros de vuelo cuyas coordenadas conoce (Data/Locator.lua) y con cuatro o
--- mas distancias saca la posicion (trilateracion, minimos cuadrados). Al pararse devuelve lo
--- que el jugador tenia seguido.
+-- los uiMap de las mazmorras). Hasta la build 71309 (05-12-2026) se sacaba de la distancia a
+-- maestros de vuelo (C_Navigation.GetDistance); ahora esa funcion da nil dentro. Lo que si da el
+-- juego es DONDE pinta en pantalla el punto que sigue la flecha de navegacion (C_Navigation.GetFrame):
+-- se siguen, uno tras otro y con la flecha oculta, maestros de vuelo cuyas coordenadas se conocen
+-- (Data/Locator.lua; el juego los proyecta aunque esten en otro continente) y con los que caen en
+-- pantalla se calcula desde donde mira la camara (posicion, giro, inclinacion y campo de vision:
+-- seis incognitas, minimos cuadrados). El personaje esta delante de la camara a GetCameraZoom.
+-- Comprobado el 08-12 en Sima Ignea: 29 nodos en pantalla, error de 0,3 pixeles.
 -- Solo corre mientras algun plano de la mazmorra en la que estas esta a la vista
 -- (UI/DungeonMap.lua: ns.Locator.Want / Release). /dqa locate: diagnostico.
 
 local Locator = {}
 ns.Locator = Locator
 
-local ACTIVE = 6           -- nodos en el ciclo; los demas, de reserva por si alguno no contesta
-local SAME = 3             -- yardas: una distancia que salta mas que esto ya es la del nodo nuevo
-local STEADY = 0.5         -- yardas entre dos cuadros (mas lo que da tiempo a correr) para fiarse
-local MAX_SPEED = 45       -- yardas/s
-local SETTLE = 0.3         -- s que se espera a la respuesta antes de fiarse de la prediccion
-local TIMEOUT = 0.6        -- s sin respuesta: fallo
-local MAX_AGE = 1.5        -- s que vale una distancia para el calculo
-local MOVE_AGE = 3         -- s que vale andando: el calculo con velocidad sabe donde estabas en cada una
-local MIN_MOVING = 6       -- lecturas para sacar tambien la velocidad (5 incognitas)
-local AHEAD_MAX = 1        -- s como mucho que se adelanta la posicion con la velocidad
-local V_PRIOR = 0.1        -- tira de la velocidad hacia 0 si no hay otra cosa (estabiliza)
-local V_SPEED = 2          -- peso de "vas a la velocidad que dice el juego" (GetUnitSpeed)
-local Z_PRIOR = 0.5        -- andando la altura cambia poco: tira hacia la de antes (la Z sale floja)
-local GATE = 25            -- yardas de diferencia con lo previsto que se aceptan
-local RESIDUAL_MAX = 15    -- yardas de error medio para aceptar una posicion
-local REJECTS_TO_LOSE = 4  -- posiciones rechazadas seguidas: se empieza de cero
-local BURST = 1            -- lecturas como mucho en un cuadro (cuando el juego contesta en el acto)
-local GAP = 0.3           -- s entre cambios de nodo cuando hay que esperar
-local IDLE_CHECK = 0.5    -- s entre miradas a si el jugador se mueve, parado y ya situado
-local FIX_TTL = 3          -- s que se sigue ensenando una posicion sin renovarla
-local IDLE_MAX = 2         -- s como mucho sin medir aunque el juego diga que estas parado
+local LAG_START = 12      -- cuadros que se espera tras cambiar de nodo hasta medir lo que tarda el juego
+local JUMP = 0.02         -- cambio en pantalla que cuenta como "ya es el nodo nuevo"
+local LAG_SAMPLES = 5     -- cambios medidos que se tienen en cuenta (se usa el mayor, mas uno)
+local WINDOW = 0.6        -- s que vale una lectura para el calculo (girar la camara las invalida)
+local WINDOW_MOVING = 0.6 -- andando, sin camara aun: la busqueda desde cero no sabe que te mueves
+local WINDOW_MOVING_MODEL = 1.2 -- andando con camara: el calculo cuenta con que se mueve y gira
+local MIN_MOVING = 6      -- lecturas para el calculo andando (8 incognitas; la velocidad del juego ayuda)
+local SEARCH_EVERY = 2    -- s entre busquedas desde cero (son caras: daban tirones)
+local MAX_SPEED = 45      -- yardas/s: un salto mayor desde la posicion de antes no se cree (a la primera)
+local FIRST_WINDOW = 20   -- sin camara aun se recorren todos los nodos (unos segundos): valen las de todo el barrido
+local STILL_WINDOW = 4    -- parado y ya situado: lecturas de los ultimos s (si giras la camara, cuadra con las nuevas)
+local MIN_POINTS = 6      -- lecturas en pantalla para calcular (6 incognitas)
+local RMS_MAX = 0.004     -- error medio en pantalla (de -1 a 1) para aceptar una posicion
+local SOLVE_EVERY = 0.25  -- s entre calculos
+local IDLE_SWEEP = 1      -- s entre barridos parado y ya situado (cada cambio repinta el rastreador)
+local IDLE_POINTS = 20    -- lecturas parado para dejar de medir un rato
+local EXPLORE = 4         -- nodos fuera de la vista que se prueban en cada barrido (al girar entran)
+local FIX_TTL = 3         -- s que se sigue ensenando una posicion sin renovarla
+local HEAD = 1.5          -- yardas: la camara mira a la cabeza, no a los pies
+local SMOOTH = 0.35       -- andando: cuanto se acerca la posicion a cada calculo nuevo (0-1)
+local FAR = 1500          -- yardas desde el centro de la instancia: mas lejos es un calculo que no vale
 
 local PIN_TYPE = Enum and Enum.SuperTrackingMapPinType and Enum.SuperTrackingMapPinType.TaxiNode
 local TRACK = Enum and Enum.SuperTrackingType
@@ -43,362 +46,359 @@ local TRACK = Enum and Enum.SuperTrackingType
 local users = {}
 local floorFor, floorNow, near = nil, nil, {} -- planta seguida (ver PLANTA) y en que instancia
 local running, instanceID
-local anchors, pool, cur = {}, {}, 0
-local before, seen, seenAt, switchedAt, nextSwitch = nil, nil, 0, 0, 0
-local fix, rejects = nil, 0
-local history = {}        -- todas las lecturas de los ultimos MOVE_AGE s (para el calculo con velocidad)
-local speed, stoppedAt -- GetUnitSpeed (nil si no se puede leer) y desde cuando estas parado
+local queue, qi, current = {}, 0, nil
+local lastU, lastV, lastSeen, waited, changedAt -- donde salio el nodo anterior (y si salio), cuadros esperando y cuando cambio
+local lags, lagFrames = {}, LAG_START -- cuadros que tardo el juego en mover el punto (medidos) y espera
+local seenAt = {}         -- nodo -> ultima vez que salio en pantalla (sin camara, se miran primero)
+local jumped              -- camara que salto lejos de la de antes (se acepta si la siguiente coincide)
+local stillSince, stillK  -- desde cuando estas parado y el campo de vision medido parado
+local nextSearch = 0      -- cuando se puede volver a buscar la camara desde cero
+local movingSince         -- desde cuando andas
+local readings = {}       -- { x, y, z, u, v, time }
+local pose                -- ultima camara calculada { X, Y, Z, yaw, pitch, k, rms, count, time }
+local fix                 -- ultima posicion del personaje { x, y, z, time, rms, count, still }
+local nextSolve, pauseUntil = 0, 0
 local saved, savedAlpha
 local stats
 
 local driver = CreateFrame("Frame")
 driver:Hide()
 
--- La distancia al punto seguido, o nil (sin punto, o secreta)
-local function Distance()
-    local d = ns.PlainText(C_Navigation.GetDistance())
-    if type(d) == "number" and d > 0 then return d end
+-- Donde cae en pantalla el punto seguido: u, v de -1 a 1 (centro 0, arriba v > 0), o nil
+local function ScreenPoint()
+    if not ns.PlainText(C_Navigation.HasValidScreenPosition()) then return end
+    if ns.PlainText(C_Navigation.WasClampedToScreen()) then return end
+    local f = C_Navigation.GetFrame()
+    if not f then return end
+    local fx, fy = f:GetCenter()
+    fx, fy = ns.PlainText(fx), ns.PlainText(fy)
+    if type(fx) ~= "number" or type(fy) ~= "number" then return end
+    local k = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    return fx * k / UIParent:GetWidth() * 2 - 1, fy * k / UIParent:GetHeight() * 2 - 1
 end
 
-local function Range(a, x, y, z)
-    local dx, dy, dz = x - a.x, y - a.y, z - a.z
-    return math.sqrt(dx * dx + dy * dy + dz * dz)
+-- Proyeccion de un punto con la camara p = { X, Y, Z, yaw, pitch, k }: u, v (nil si detras)
+local function Project(p, x, y, z, aspect)
+    local dx, dy, dz = x - p[1], y - p[2], z - p[3]
+    local c, s, ct, st = math.cos(p[4]), math.sin(p[4]), math.cos(p[5]), math.sin(p[5])
+    local zc = dx * c * ct + dy * s * ct + dz * st
+    if zc <= 1 then return end
+    local xc = dx * s - dy * c
+    local yc = -dx * c * st - dy * s * st + dz * ct
+    return xc / zc * p[6], yc / zc * p[6] * aspect
+end
+Locator.Project = Project
+
+-- Camara en el instante de una lectura. p = { X, Y, Z, giro, inclinacion, vx, vy, giro/s }: andando la
+-- camara se mueve y gira mientras se leen los nodos (dt: s desde ahora, negativo)
+local cam = {}
+local function CameraAt(p, k, dt)
+    cam[1], cam[2], cam[3] = p[1] + (p[6] or 0) * dt, p[2] + (p[7] or 0) * dt, p[3]
+    cam[4], cam[5], cam[6] = p[4] + (p[8] or 0) * dt, p[5], k or p[6]
+    return cam
 end
 
--- Sistema 3x3 (simetrico) por Cramer
-local function Solve3(a, b, c, d, e, f, r1, r2, r3)
-    -- | a b c |   | x |   | r1 |
-    -- | b d e | * | y | = | r2 |
-    -- | c e f |   | z |   | r3 |
-    local det = a * (d * f - e * e) - b * (b * f - e * c) + c * (b * e - d * c)
-    if det == 0 or det ~= det then return end
-    local x = (r1 * (d * f - e * e) - b * (r2 * f - e * r3) + c * (r2 * e - d * r3)) / det
-    local y = (a * (r2 * f - e * r3) - r1 * (b * f - e * c) + c * (b * r3 - r2 * c)) / det
-    local z = (a * (d * r3 - r2 * e) - b * (b * r3 - r2 * c) + r1 * (b * e - d * c)) / det
-    return x, y, z
-end
-
--- Primera estimacion sin punto de partida: restando la ecuacion del primer nodo a las demas
--- queda un sistema lineal (minimos cuadrados)
-local function Linear(list)
-    local p = list[1]
-    local base = p.x * p.x + p.y * p.y + p.z * p.z - p.dist * p.dist
-    local a, b, c, d, e, f, r1, r2, r3 = 0, 0, 0, 0, 0, 0, 0, 0, 0
-    for i = 2, #list do
-        local q = list[i]
-        local ax, ay, az = 2 * (q.x - p.x), 2 * (q.y - p.y), 2 * (q.z - p.z)
-        local k = q.x * q.x + q.y * q.y + q.z * q.z - q.dist * q.dist - base
-        a, b, c, d, e, f = a + ax * ax, b + ax * ay, c + ax * az, d + ay * ay, e + ay * az, f + az * az
-        r1, r2, r3 = r1 + ax * k, r2 + ay * k, r3 + az * k
+-- Diferencias entre donde caerian los nodos con la camara p y donde los pinto el juego
+local function Residuals(p, list, aspect, k, now)
+    local r = {}
+    for _, o in ipairs(list) do
+        local u, v = Project(k and now and CameraAt(p, k, o[6] - now) or p, o[1], o[2], o[3], aspect)
+        if not u then u, v = o[4] + 5, o[5] + 5 end
+        r[#r + 1], r[#r + 2] = u - o[4], v - o[5]
     end
-    return Solve3(a, b, c, d, e, f, r1, r2, r3)
+    return r
 end
 
-local function Residual(list, x, y, z)
-    local sum = 0
-    for _, q in ipairs(list) do
-        local miss = Range(q, x, y, z) - q.dist
-        sum = sum + miss * miss
-    end
-    return math.sqrt(sum / #list)
+local function SumSq(r)
+    local t = 0
+    for _, e in ipairs(r) do t = t + e * e end
+    return t
 end
 
--- Gauss-Newton con un poco de amortiguacion: los nodos estan lejos y casi a la misma altura,
--- asi que la Z queda floja y sin ella el paso puede dispararse
-local function Refine(list, x, y, z)
-    for _ = 1, 6 do
-        local a, b, c, d, e, f, r1, r2, r3 = 0, 0, 0, 0, 0, 0, 0, 0, 0
-        for _, q in ipairs(list) do
-            local range = Range(q, x, y, z)
-            if range > 0 then
-                local ux, uy, uz = (x - q.x) / range, (y - q.y) / range, (z - q.z) / range
-                local miss = range - q.dist
-                a, b, c, d, e, f = a + ux * ux, b + ux * uy, c + ux * uz, d + uy * uy, e + uy * uz, f + uz * uz
-                r1, r2, r3 = r1 - ux * miss, r2 - uy * miss, r3 - uz * miss
+-- Levenberg-Marquardt con derivadas numericas sobre los N primeros valores de p
+local STEP = { 1, 1, 1, 1e-4, 1e-4, 1e-4, 0.1, 0.1, 1e-4 }
+local function Refine(p, N, steps, F, rounds)
+    local lambda = 1e-3
+    local r = F(p)
+    local cost = SumSq(r)
+    for _ = 1, rounds do
+        local J = {}
+        for i = 1, N do
+            local q = { unpack(p) }
+            q[i] = q[i] + steps[i]
+            local rq = F(q)
+            local col = {}
+            for n = 1, #r do col[n] = (rq[n] - r[n]) / steps[i] end
+            J[i] = col
+        end
+        local M = {}
+        for i = 1, N do
+            local row = {}
+            for j = 1, N do
+                local t = 0
+                for n = 1, #r do t = t + J[i][n] * J[j][n] end
+                row[j] = t + (i == j and lambda * (1 + t) or 0)
+            end
+            local g = 0
+            for n = 1, #r do g = g - J[i][n] * r[n] end
+            row[N + 1] = g
+            M[i] = row
+        end
+        for i = 1, N do -- Gauss-Jordan
+            local piv = i
+            for j = i + 1, N do if math.abs(M[j][i]) > math.abs(M[piv][i]) then piv = j end end
+            M[i], M[piv] = M[piv], M[i]
+            if M[i][i] == 0 then return p, cost end
+            for j = 1, N do
+                if j ~= i then
+                    local f = M[j][i] / M[i][i]
+                    for c = i, N + 1 do M[j][c] = M[j][c] - f * M[i][c] end
+                end
             end
         end
-        local damp = 1e-3 * (a + d + f)
-        local sx, sy, sz = Solve3(a + damp, b, c, d + damp, e, f + damp, r1, r2, r3)
-        if not sx then break end
-        x, y, z = x + sx, y + sy, z + sz
-        if sx * sx + sy * sy + sz * sz < 1e-4 then break end
+        local q = { unpack(p) }
+        for i = 1, N do q[i] = p[i] + M[i][N + 1] / M[i][i] end
+        local rq = F(q)
+        local cq = SumSq(rq)
+        if cq < cost then
+            p, r, cost, lambda = q, rq, cq, lambda * 0.3
+            if cost < 1e-12 then break end
+        else
+            lambda = lambda * 10
+            if lambda > 1e8 then break end
+        end
     end
-    return x, y, z
+    return p, cost
 end
 
--- Sistema n x n por eliminacion de Gauss con pivote (M por filas; se modifica)
-local function SolveN(M, r, n)
-    for c = 1, n do
-        local p = c
-        for k = c + 1, n do
-            if math.abs(M[k][c]) > math.abs(M[p][c]) then p = k end
-        end
-        if math.abs(M[p][c]) < 1e-12 then return end
-        M[c], M[p], r[c], r[p] = M[p], M[c], r[p], r[c]
-        for k = c + 1, n do
-            local f = M[k][c] / M[c][c]
-            for b = c, n do M[k][b] = M[k][b] - f * M[c][b] end
-            r[k] = r[k] - f * r[c]
-        end
-    end
-    local s = {}
-    for c = n, 1, -1 do
-        local sum = r[c]
-        for b = c + 1, n do sum = sum - M[c][b] * s[b] end
-        s[c] = sum / M[c][c]
-        if s[c] ~= s[c] then return end
-    end
-    return s
-end
+local STATIC_STEPS = { STEP[1], STEP[2], STEP[3], STEP[4], STEP[5], STEP[6] }
+local MOVING_STEPS = { STEP[1], STEP[2], STEP[3], STEP[4], STEP[5], STEP[7], STEP[8], STEP[9] }
 
--- Andando: cada distancia se leyo en un momento distinto. Se buscan la posicion en tref y la
--- velocidad (x, y, z, vx, vy) que mejor explican todas: en la lectura i estabas en
--- p + v * (t_i - tref). speed (GetUnitSpeed, o nil) fija cuanto mide v.
-local function RefineMoving(list, x, y, z, vx, vy, tref, speed, z0)
-    for _ = 1, 8 do
-        local M, r = {}, { 0, 0, 0, 0, 0 }
-        for i = 1, 5 do M[i] = { 0, 0, 0, 0, 0 } end
-        local function Add(g, miss, w)
-            for a = 1, 5 do
-                r[a] = r[a] - w * g[a] * miss
-                for b = 1, 5 do M[a][b] = M[a][b] + w * g[a] * g[b] end
-            end
-        end
-        for _, q in ipairs(list) do
-            local dt = q.time - tref
-            local px, py = x + vx * dt, y + vy * dt
-            local dx, dy, dz = px - q.x, py - q.y, z - q.z
-            local range = math.sqrt(dx * dx + dy * dy + dz * dz)
-            if range > 0 then
-                local ux, uy, uz = dx / range, dy / range, dz / range
-                Add({ ux, uy, uz, ux * dt, uy * dt }, range - q.dist, 1)
-            end
-        end
-        local v = math.sqrt(vx * vx + vy * vy)
-        if speed and speed > 0 and v > 0.01 then
-            Add({ 0, 0, 0, vx / v, vy / v }, v - speed, V_SPEED * V_SPEED)
-        elseif speed ~= 0 then
-            Add({ 0, 0, 0, 1, 0 }, vx, V_PRIOR)
-            Add({ 0, 0, 0, 0, 1 }, vy, V_PRIOR)
-        end
-        if z0 then Add({ 0, 0, 1, 0, 0 }, z - z0, Z_PRIOR) end
-        local damp = 1e-3 * (M[1][1] + M[2][2] + M[3][3])
-        for i = 1, 5 do M[i][i] = M[i][i] + damp + 1e-9 end
-        local s = SolveN(M, r, 5)
-        if not s then return end
-        x, y, z, vx, vy = x + s[1], y + s[2], z + s[3], vx + s[4], vy + s[5]
-        if s[1] * s[1] + s[2] * s[2] + s[3] * s[3] < 1e-4 then break end
+-- Camara quieta que mejor explica las lecturas. start: la de antes (o nil: se prueban 24 giros,
+-- primero a lo bruto y luego solo el mejor). k: campo de vision fijo (nil: se calcula)
+function Locator.SolveCamera(list, aspect, start, cx, cy, cz, k)
+    local F = function(p) return Residuals(p, list, aspect) end
+    local N = k and 5 or 6
+    local best, bestCost
+    local function Try(p, rounds)
+        if k then p[6] = k end
+        local q, cost = Refine(p, N, STATIC_STEPS, F, rounds)
+        if not bestCost or cost < bestCost then best, bestCost = q, cost end
     end
-    return x, y, z, vx, vy
-end
-
--- Error medio de las distancias con el movimiento descontado
-local function ResidualMoving(list, x, y, z, vx, vy, tref)
-    local sum = 0
-    for _, q in ipairs(list) do
-        local dt = q.time - tref
-        local miss = Range(q, x + vx * dt, y + vy * dt, z) - q.dist
-        sum = sum + miss * miss
-    end
-    return math.sqrt(sum / #list)
-end
-
--- Como Solve pero sacando tambien la velocidad. start: posicion (y velocidad) de partida.
--- Devuelve la posicion en la lectura mas nueva (time) y la velocidad, o nil y por que no.
-function Locator.SolveMoving(list, start, speed)
-    if #list < MIN_MOVING then return nil, "few" end
-    local tref = list[1].time
-    for _, q in ipairs(list) do
-        if q.time > tref then tref = q.time end
-    end
-    local x, y, z, vx, vy
     if start then
-        x, y, z, vx, vy = start.x, start.y, start.z, start.vx or 0, start.vy or 0
+        Try({ unpack(start, 1, 6) }, 15)
     else
-        x, y, z = Linear(list)
-        if not x then return nil, "singular" end
-        vx, vy = 0, 0
+        for i = 0, 23 do Try({ cx or 0, cy or 0, cz or 0, i * math.pi / 12, -0.3, 1.1 }, 6) end
+        Try(best, 25)
     end
-    x, y, z, vx, vy = RefineMoving(list, x, y, z, vx, vy, tref, speed, start and start.z)
-    if not x or vx * vx + vy * vy > MAX_SPEED * MAX_SPEED then return nil, "singular" end
-    local residual = ResidualMoving(list, x, y, z, vx, vy, tref)
-    if residual ~= residual or residual > RESIDUAL_MAX then return nil, "residual", residual end
-    return { x = x, y = y, z = z, vx = vx, vy = vy, time = tref, residual = residual, count = #list }
+    return best, math.sqrt(bestCost / (2 * #list))
 end
 
--- Posicion a partir de las distancias recientes, o nil y por que no
-function Locator.Solve(list, start)
-    if #list < 4 then return nil, "few" end
-    local x, y, z
-    if start then
-        x, y, z = start.x, start.y, start.z
-    else
-        x, y, z = Linear(list)
-        if not x then return nil, "singular" end
+-- Andando: camara que se mueve en linea recta y gira a ritmo fijo durante las lecturas (k fijo).
+-- Con pocas lecturas la velocidad sale disparatada: se le pide que valga lo que dice el juego
+-- (speed, yardas/s) y que el giro sea pequeno. Devuelve tambien la velocidad calculada.
+local V_WEIGHT, TURN_WEIGHT = 0.0005, 0.002
+function Locator.SolveMoving(list, aspect, start, k, now, speed)
+    local F = function(p)
+        local r = Residuals(p, list, aspect, k, now)
+        r[#r + 1] = (math.sqrt(p[6] * p[6] + p[7] * p[7]) - speed) * V_WEIGHT
+        r[#r + 1] = p[8] * TURN_WEIGHT
+        return r
     end
-    x, y, z = Refine(list, x, y, z)
-    local residual = Residual(list, x, y, z)
-    if residual ~= residual or residual > RESIDUAL_MAX then return nil, "residual", residual end
-    return { x = x, y = y, z = z, residual = residual, count = #list }
+    local p = Refine({ start[1], start[2], start[3], start[4], start[5], 0, 0, 0 }, 8, MOVING_STEPS, F, 15)
+    local rms = math.sqrt(SumSq(Residuals(p, list, aspect, k, now)) / (2 * #list))
+    return p, rms, math.sqrt(p[6] * p[6] + p[7] * p[7])
 end
 
--- Distancias leidas en los ultimos age s (y despues de since, si se da)
-local function Recent(now, age, since)
+-- Centro de la instancia (plantas con rectangulo, o los puntos calibrados) para empezar a buscar
+local function Center(id)
+    local sx, sy, n = 0, 0, 0
+    for _, r in pairs(ns.LocatorFloors) do
+        if r[5] == id then sx, sy, n = sx + (r[1] + r[3]) / 2, sy + (r[2] + r[4]) / 2, n + 1 end
+    end
+    if n > 0 then return sx / n, sy / n end
+    return 0, 0
+end
+
+-- Campo de vision: el vertical es 0,6 x cameraFov (medido el 08-12: con 90, 54 grados). k = 1 / tan(horizontal / 2)
+function Locator.FovK(aspect)
+    local fov = tonumber(GetCVar and GetCVar("cameraFov")) or 90
+    return 1 / (math.tan(math.rad(fov * 0.6) / 2) * aspect)
+end
+
+-- Nodos que la camara de ahora pinta en pantalla (sin camara: los vistos en el ultimo barrido),
+-- mas unos pocos al azar; al principio, todos
+local function BuildQueue(aspect, now)
+    local list, rest = {}, {}
+    local any = next(seenAt) ~= nil
+    for id, n in pairs(ns.LocatorNodes) do
+        local u, v, inside
+        if pose then
+            u, v = Project(pose, n[1], n[2], n[3], aspect)
+            inside = u and math.abs(u) < 1.05 and math.abs(v) < 1.05
+        else
+            inside = not any or (seenAt[id] and now - seenAt[id] < FIRST_WINDOW)
+        end
+        if inside then
+            list[#list + 1] = id
+        else
+            rest[#rest + 1] = id
+        end
+    end
+    for _ = 1, math.min(EXPLORE, #rest) do list[#list + 1] = table.remove(rest, math.random(#rest)) end
+    return list
+end
+
+local function Since(t)
     local list = {}
-    for _, a in ipairs(anchors) do
-        if a.time and now - a.time <= age and (not since or a.time >= since) then list[#list + 1] = a end
+    for _, o in ipairs(readings) do
+        if o[6] >= t then list[#list + 1] = o end
     end
     return list
 end
 
--- Donde estas ahora: la ultima posicion adelantada con su velocidad (hasta que te paraste)
-local function Predict(now)
-    if not fix then return end
-    local t = stoppedAt and math.min(now, stoppedAt) or now
-    local dt = math.max(0, math.min(AHEAD_MAX, t - fix.time))
-    return fix.x + (fix.vx or 0) * dt, fix.y + (fix.vy or 0) * dt, fix.z
+-- Las n lecturas mas recientes (la busqueda desde cero no necesita mas)
+local function Last(list, n)
+    if #list <= n then return list end
+    local out = {}
+    for i = #list - n + 1, #list do out[#out + 1] = list[i] end
+    return out
 end
 
-local function Lose()
-    fix, rejects, history = nil, 0, {}
-    for _, a in ipairs(anchors) do a.dist, a.time = nil, nil end
-    stats.lost = stats.lost + 1
-end
+local function Solve(now)
+    local aspect = UIParent:GetWidth() / UIParent:GetHeight()
+    for i = #readings, 1, -1 do
+        if now - readings[i][6] > FIRST_WINDOW then table.remove(readings, i) end
+    end
+    local speed = ns.PlainText(GetUnitSpeed and GetUnitSpeed("player"))
+    if type(speed) ~= "number" then speed = nil end
+    local moving = speed and speed > 0
+    -- Andando la camara de antes sirve de partida aunque tenga unos segundos (el calculo la alcanza)
+    local recent = pose and now - pose.time < (moving and 5 or 2)
+    local cx, cy = Center(instanceID)
+    local k = stillK or Locator.FovK(aspect)
+    local p, rms, list
+    if recent then
+        if moving then
+            -- Andando: la camara se mueve y gira durante las lecturas; se calcula con eso
+            -- (desde que echaste a andar: mezclar lecturas de parado y andando no casa con una recta)
+            list = Since(math.max(movingSince or 0, now - WINDOW_MOVING_MODEL))
+            if #list >= MIN_MOVING then
+                local v
+                p, rms, v = Locator.SolveMoving(list, aspect, pose, k, now, speed)
+                if v > speed * 1.5 + 3 then p = nil end -- mas rapido de lo que vas: no vale
+            end
+        else
+            -- Parado: todas desde que te paraste y el campo de vision libre (lo mas preciso);
+            -- si no cuadra (giraste la camara), solo las ultimas
+            list = Since(math.max(stillSince or now, now - STILL_WINDOW))
+            if #list >= MIN_POINTS then p, rms = Locator.SolveCamera(Last(list, 40), aspect, pose, cx, cy, 0) end
+            if p and rms <= RMS_MAX and #list >= 12 then stillK = p[6] end
+            if not p or rms > RMS_MAX then
+                list = Since(now - WINDOW)
+                if #list >= MIN_POINTS then p, rms = Locator.SolveCamera(list, aspect, pose, cx, cy, 0, k) end
+            end
+        end
+    elseif now >= nextSearch then
+        -- Sin camara: busqueda desde cero (la cara), como mucho cada SEARCH_EVERY s
+        nextSearch = now + SEARCH_EVERY
+        list = Last(moving and Since(now - WINDOW_MOVING) or (speed == 0 and Since(stillSince or now)) or readings, 30)
+        if #list >= MIN_POINTS then
+            p, rms = Locator.SolveCamera(list, aspect, nil, cx, cy, 0, moving and k or nil)
+            stats.searches = (stats.searches or 0) + 1
+        end
+    end
+    if not p then return end
+    stats.solves = stats.solves + 1
+    stats.lastRms = rms
+    if rms > RMS_MAX or math.abs(p[1] - cx) > FAR or math.abs(p[2] - cy) > FAR then
+        stats.rejected = stats.rejected + 1
+        return
+    end
+    -- Un salto imposible desde la posicion de antes: se espera a otra que lo confirme
+    if pose and now - pose.time < 2 then
+        local d = math.sqrt((p[1] - pose[1]) ^ 2 + (p[2] - pose[2]) ^ 2)
+        if d > MAX_SPEED * (now - pose.time) + 10 then
+            stats.jumps = (stats.jumps or 0) + 1
+            if not (jumped and math.abs(p[1] - jumped[1]) + math.abs(p[2] - jumped[2]) < 10) then
+                jumped = p
+                return
+            end
+        end
+    end
+    jumped = nil
+    pose = { p[1], p[2], p[3], p[4], p[5], moving and k or p[6], rms = rms, count = #list, time = now }
 
-local function Store(a, d, now)
-    a.dist, a.time, a.misses = d, now, 0
-    stats.readings = stats.readings + 1
-    while history[1] and now - history[1].time > MOVE_AGE do table.remove(history, 1) end
-    history[#history + 1] = { x = a.x, y = a.y, z = a.z, dist = d, time = now }
-    local px, py, pz = Predict(now)
-    local start = px and { x = px, y = py, z = pz, vx = fix.vx, vy = fix.vy }
-    local result, why, residual
-    -- Parado: solo lo leido desde que te paraste. Andando: con velocidad si hay lecturas para
-    -- ello; si no (al empezar), como siempre.
-    local still = speed == 0 and Recent(now, math.huge, stoppedAt) -- parado, todas valen
-    if still and #still >= 4 then
-        result, why, residual = Locator.Solve(still, start)
-        if result then result.still = true end
-    else
-        -- Sin velocidad legible (secreta), como antes: el ajuste no distingue andar de estar
-        -- quieto (los nodos estan tan lejos que lecturas en marcha casan con un punto fijo) y el
-        -- ruido se tomaria por velocidad
-        if speed and speed > 0 and #history >= MIN_MOVING then result, why, residual = Locator.SolveMoving(history, start, speed) end
-        if not result then result, why, residual = Locator.Solve(Recent(now, MAX_AGE), start) end
+    -- El personaje: delante de la camara, a la distancia del zoom
+    local zoom = tonumber(ns.PlainText(GetCameraZoom and GetCameraZoom())) or 0
+    local ct = math.cos(p[5])
+    local x, y, z = p[1] + zoom * ct * math.cos(p[4]), p[2] + zoom * ct * math.sin(p[4]), p[3] + zoom * math.sin(p[5]) - HEAD
+    -- Andando cada calculo lleva pocas lecturas y tiembla: se suaviza con la posicion de antes
+    if moving and fix and now - fix.time < 1 then
+        x, y, z = fix.x + SMOOTH * (x - fix.x), fix.y + SMOOTH * (y - fix.y), fix.z + SMOOTH * (z - fix.z)
     end
-    if result then
-        result.time, fix, rejects = now, result, 0
-        stats.fixes = stats.fixes + 1
-        Locator.Follow(fix.x, fix.y, fix.z, now)
-    elseif why == "residual" then
-        stats.lastResidual = residual
-        rejects = rejects + 1
-        if rejects >= REJECTS_TO_LOSE then Lose() end
-    end
-end
+    fix = { x = x, y = y, z = z, time = now, rms = rms, count = #list, still = speed == 0 }
+    stats.fixes = stats.fixes + 1
 
--- Un nodo que no contesta dos veces seguidas pasa a la reserva y entra otro
-local function Missed(a)
-    stats.misses = stats.misses + 1
-    a.misses = (a.misses or 0) + 1
-    if a.misses >= 2 and #pool > 0 then
-        local id = table.remove(pool, 1)
-        local n = ns.LocatorNodes[id]
-        anchors[cur] = { id = id, x = n[1], y = n[2], z = n[3] }
-        pool[#pool + 1] = a.id
-        stats.swaps = stats.swaps + 1
-    end
+    Locator.Follow(fix.x, fix.y, fix.z, now)
+    -- Parado y con muchas lecturas: se mide menos (cada cambio de nodo repinta el rastreador)
+    if fix.still and #list >= IDLE_POINTS then pauseUntil = now + IDLE_SWEEP end
 end
 
 -- Otro seguimiento (una mision, un waypoint) se ha puesto por encima del nuestro
-local function Outranked()
+local function Outranked(id)
     local top = C_SuperTrack.GetHighestPrioritySuperTrackingType and C_SuperTrack.GetHighestPrioritySuperTrackingType()
     if top ~= nil and TRACK and top ~= TRACK.MapPin then
         stats.outranked = top
         return true
     end
-    local kind, id = C_SuperTrack.GetSuperTrackedMapPin()
-    return id ~= nil and not (kind == PIN_TYPE and id == anchors[cur].id)
+    local kind, pin = C_SuperTrack.GetSuperTrackedMapPin()
+    return not (kind == PIN_TYPE and pin == id)
 end
 
--- Pasa al nodo siguiente. Si el juego contesta en la misma llamada (la distancia salta),
--- la lectura vale ya: devuelve true para leer otro en el mismo cuadro.
-local function Switch(now)
-    cur = cur % #anchors + 1
-    before = Distance()
-    C_SuperTrack.SetSuperTrackedMapPin(PIN_TYPE, anchors[cur].id)
-    local after = Distance()
-    switchedAt, seen, seenAt = now, after, now
-    stats.switches = stats.switches + 1
-    if before and after and math.abs(after - before) > SAME then
-        stats.answered = stats.answered + 1
-        Store(anchors[cur], after, now)
-        return true
-    end
-end
-
--- Espera la distancia del nodo de ahora. Devuelve true si ha terminado con el (leido o fallo).
-local function Wait(now)
-    local a = anchors[cur]
-    local waited = now - switchedAt
-    local d = Distance()
-    if waited >= 0.1 and Outranked() then
-        Missed(a)
-        return true
-    end
-    if d then
-        local steady = seen and math.abs(d - seen) <= STEADY + MAX_SPEED * (now - seenAt)
-        seen, seenAt = d, now
-        local changed = not before or math.abs(d - before) > SAME
-        local ex, ey, ez = Predict(now)
-        local expected = ex and Range(a, ex, ey, ez)
-        if (changed and steady) or (expected and waited >= SETTLE and math.abs(d - expected) <= GATE) then
-            Store(a, d, now)
-            return true
-        end
-    end
-    if waited >= TIMEOUT then
-        Missed(a)
-        return true
-    end
-end
-
--- La lectura mas vieja de los nodos activos: parado no se mide hasta que todos tengan una reciente
-local function Oldest()
-    local t = math.huge
-    for _, a in ipairs(anchors) do t = math.min(t, a.time or 0) end
-    return t
-end
-
-local waiting
 local function Step(now)
-    speed = GetUnitSpeed and ns.PlainText(GetUnitSpeed("player"))
-    if type(speed) ~= "number" then speed = nil end
-    if speed == 0 then stoppedAt = stoppedAt or now else stoppedAt = nil end
-    if waiting then
-        if not Wait(now) then return end
-        waiting = false
-    end
-    if now < nextSwitch then return end
-    -- Parado y ya situado: la posicion no cambia y cada cambio de nodo repinta el rastreador
-    -- de misiones del juego. Con una posicion medida ya parado no se mide mas; vale hasta que
-    -- te muevas. (Sin velocidad legible, secreta, se mide como siempre.)
-    -- Con todos los nodos: con los 4 primeros la posicion puede salir mal (los dos de Everlook
-    -- estan casi en el mismo sitio) y no se corregiria.
-    -- ponytail: se vuelve a medir (todos los nodos) cada IDLE_MAX s aunque speed diga 0 (en Dalaran y Brazanegra
-    -- la posicion se quedo congelada andando); el rastreador repinta como mucho cada 2 s parado.
-    if speed == 0 and fix and fix.still and fix.count >= #anchors and now - Oldest() <= IDLE_MAX then
-        fix.time = now
-        nextSwitch = now + IDLE_CHECK
-        return
-    end
-    for _ = 1, BURST do
-        if not Switch(now) then
-            waiting = true
-            return
+    local speed = ns.PlainText(GetUnitSpeed and GetUnitSpeed("player"))
+    if speed == 0 then stillSince, movingSince = stillSince or now, nil
+    elseif speed then stillSince, pauseUntil, movingSince = nil, 0, movingSince or now end
+    if current then
+        waited = waited + 1
+        local u, v = ScreenPoint()
+        -- Cuando deja de salir donde el nodo anterior: lo que tarda el juego en moverlo
+        -- (un salto de verdad: andando, el mismo punto tiembla un poco de un cuadro a otro)
+        -- (o que pase de estar en pantalla a no estarlo, o al reves)
+        if not changedAt and lastSeen ~= nil then
+            if (u ~= nil) ~= lastSeen or (u and lastU and math.abs(u - lastU) + math.abs(v - lastV) > JUMP) then changedAt = waited end
         end
+        if waited < lagFrames then return end
+        if changedAt then
+            table.insert(lags, 1, changedAt)
+            lags[LAG_SAMPLES + 1] = nil
+            local m = 0
+            for _, l in ipairs(lags) do m = math.max(m, l) end
+            if #lags >= 3 then lagFrames = m + 1 end
+        end
+        lastU, lastV, lastSeen = u, v, u ~= nil
+        if u and not Outranked(current) then
+            local n = ns.LocatorNodes[current]
+            readings[#readings + 1] = { n[1], n[2], n[3], u, v, now }
+            seenAt[current] = now
+            stats.readings = stats.readings + 1
+        end
+        current = nil
     end
-    nextSwitch = now + GAP
+    if now >= nextSolve then
+        nextSolve = now + SOLVE_EVERY
+        Solve(now)
+    end
+    if now < pauseUntil then return end
+    qi = qi + 1
+    if not queue[qi] then
+        queue, qi = BuildQueue(UIParent:GetWidth() / UIParent:GetHeight(), now), 1
+        stats.sweeps = stats.sweeps + 1
+    end
+    current, waited, changedAt = queue[qi], 0, nil
+    C_SuperTrack.SetSuperTrackedMapPin(PIN_TYPE, current)
+    stats.switches = stats.switches + 1
 end
 
 local reported
@@ -407,7 +407,8 @@ driver:SetScript("OnUpdate", function()
     local ok, err = pcall(Step, now)
     if not ok then
         stats.lastError = err
-        nextSwitch = now + 1
+        pauseUntil = now + 1
+        current = nil
         if not reported then
             reported = true
             geterrorhandler()(err)
@@ -458,8 +459,9 @@ local function Restore(s)
 end
 
 local function Supported()
-    return C_Navigation and C_Navigation.GetDistance and C_SuperTrack and C_SuperTrack.SetSuperTrackedMapPin
-        and C_SuperTrack.GetSuperTrackedMapPin and C_SuperTrack.ClearSuperTrackedMapPin and PIN_TYPE ~= nil
+    local N, S = C_Navigation, C_SuperTrack
+    return N and N.GetFrame and N.HasValidScreenPosition and N.WasClampedToScreen and S and S.SetSuperTrackedMapPin
+        and S.GetSuperTrackedMapPin and S.ClearSuperTrackedMapPin and PIN_TYPE ~= nil
 end
 
 local function Stop()
@@ -469,31 +471,21 @@ local function Stop()
     Restore(saved)
     saved = nil
     ShowArrow(true)
-    fix = nil
+    fix, pose, current = nil, nil, nil
 end
 
 local function Start(id)
-    -- Las de Forever no tienen nodos elegidos: valen los de Las Minas (repartidos y a varias alturas)
-    local list = ns.LocatorAnchors[id] or ns.LocatorAnchors[36]
-    if not (list and Supported()) then return false end
+    if not Supported() then return false end
     Stop()
-    anchors, pool = {}, {}
-    for i, nodeID in ipairs(list) do
-        local n = ns.LocatorNodes[nodeID]
-        if i <= ACTIVE then
-            anchors[#anchors + 1] = { id = nodeID, x = n[1], y = n[2], z = n[3] }
-        else
-            pool[#pool + 1] = nodeID
-        end
-    end
     if floorFor ~= id then
         local last = ns.char and ns.char.locFloor -- tras un /reload dentro sigue en la misma
         floorFor, floorNow, near = id, last and last[1] == id and last[2] or nil, {}
     end
     running, instanceID = true, id
-    cur, before, seen, switchedAt, nextSwitch, waiting = 0, nil, nil, 0, 0, false
-    fix, rejects, history = nil, 0, {}
-    stats = { start = GetTime(), switches = 0, answered = 0, readings = 0, misses = 0, swaps = 0, fixes = 0, lost = 0 }
+    queue, qi, current, readings, pose, fix = {}, 0, nil, {}, nil, nil
+    lastU, lastV, lastSeen, lags, lagFrames, seenAt, jumped, stillSince, stillK = nil, nil, nil, {}, LAG_START, {}, nil, nil, nil
+    nextSolve, pauseUntil, nextSearch, movingSince = 0, 0, 0, nil
+    stats = { start = GetTime(), switches = 0, readings = 0, sweeps = 0, solves = 0, rejected = 0, fixes = 0 }
     saved = Remember()
     ShowArrow(false)
     driver:Show()
@@ -508,7 +500,7 @@ end
 
 -- Un plano a la vista pide la posicion en la instancia id; corre mientras alguno la pida
 function Locator.Want(user, id)
-    if not ns.db.mapLocate then return Locator.Release(user) end
+    if not ns.db.mapLocate or Locator.screenTesting then return Locator.Release(user) end
     users[user] = id
     if running and instanceID == id then return true end
     return Start(id)
@@ -522,31 +514,17 @@ end
 -- x, y, z de la instancia y su antiguedad en s, o nil
 function Locator.Get()
     if not (running and fix) then return end
-    local now = GetTime()
-    local age = now - fix.time
+    local age = GetTime() - fix.time
     if age > FIX_TTL then return end
-    local x, y, z = Predict(now)
-    return x, y, z, age
+    return fix.x, fix.y, fix.z, age
 end
 
 function Locator.IsRunning() return running end
 
--- Hacia donde mira la camara: el juego pinta el nodo seguido en pantalla (C_Navigation.GetFrame,
--- con la flecha transparente). Devuelve x, y del nodo y su angulo respecto al centro de la vista
--- (positivo a la derecha), o nil si no se ve o acaba de cambiar.
--- ponytail: proyeccion aproximada con el campo de vision del cvar; vale para orientar la flecha
+-- Hacia donde mira la camara: un punto lejano en esa direccion (el plano gira la flecha hacia el)
 function Locator.ViewAngle()
-    local a = running and anchors[cur]
-    if not (a and C_Navigation.GetFrame) or GetTime() - switchedAt < 0.15 then return end
-    if C_Navigation.WasClampedToScreen and ns.PlainText(C_Navigation.WasClampedToScreen()) then return end
-    local f = C_Navigation.GetFrame()
-    local fx = f and ns.PlainText(f:GetCenter())
-    if not fx then return end
-    local w = UIParent:GetWidth()
-    local u = (fx * f:GetEffectiveScale() / UIParent:GetEffectiveScale() - w / 2) / (w / 2)
-    if u < -1 or u > 1 then return end
-    local fov = math.rad(tonumber(GetCVar and GetCVar("cameraFov")) or 90)
-    return a.x, a.y, math.atan(u * math.tan(fov / 2))
+    if not (running and pose and fix) then return end
+    return fix.x + 100 * math.cos(pose[4]), fix.y + 100 * math.sin(pose[4]), 0
 end
 
 -- ==========================================
@@ -566,6 +544,31 @@ ns.LocatorFit.DALARAN2 = ns.LocatorFit.DALARAN2 or { 0.737407, 0.000288601, -0.0
 -- Cavernas de Brazanegra: paso de la planta 1 a la 2; Ciudad de Dalaran: rampa de las cloacas
 ns.LocatorLinks[48] = ns.LocatorLinks[48] or { { { 222, -544.08, -47.84, -39.29 }, { 221, -553.63, 11.00, -45.61 } } }
 ns.LocatorLinks[2959] = ns.LocatorLinks[2959] or { { { "DALARAN1", 179.37, 282.53, 77.72 }, { "DALARAN2", 177.80, 272.13, 98.79 } } }
+
+-- Sistema lineal n x n (minimos cuadrados de la calibracion)
+local function SolveN(M, r, n)
+    for c = 1, n do
+        local p = c
+        for k = c + 1, n do
+            if math.abs(M[k][c]) > math.abs(M[p][c]) then p = k end
+        end
+        if math.abs(M[p][c]) < 1e-12 then return end
+        M[c], M[p], r[c], r[p] = M[p], M[c], r[p], r[c]
+        for k = c + 1, n do
+            local f = M[k][c] / M[c][c]
+            for b = c, n do M[k][b] = M[k][b] - f * M[c][b] end
+            r[k] = r[k] - f * r[c]
+        end
+    end
+    local s = {}
+    for c = n, 1, -1 do
+        local sum = r[c]
+        for b = c + 1, n do sum = sum - M[c][b] * s[b] end
+        s[c] = sum / M[c][c]
+        if s[c] ~= s[c] then return end
+    end
+    return s
+end
 
 local function Calib()
     ns.db.locCalib = ns.db.locCalib or {}
@@ -725,31 +728,133 @@ end)
 local function Show(label, value) ns.Print(("|cff80c0ff%s|r %s"):format(label, tostring(value))) end
 local function F(v) return type(v) == "number" and ("%.1f"):format(v) or tostring(v) end
 
--- /dqa locate test: un solo maestro de vuelo, sin el localizador: lo que contesta el juego
-local function RawTest()
-    if not Supported() then
-        Show("API", "missing: C_Navigation.GetDistance / C_SuperTrack map pins")
+-- /dqa locate screen: prueba de la posicion por la pantalla (sin GetDistance, bloqueada desde la
+-- build 71309). Recorre los maestros de vuelo y apunta donde los pinta el juego en pantalla; luego
+-- pone waypoints propios en coordenadas de la instancia (mapa de continente) y mira si salen.
+-- Solo diagnostico: devuelve lo que el jugador seguia al acabar.
+local function ScreenOf()
+    local okV, valid = pcall(C_Navigation.HasValidScreenPosition)
+    local okC, clamped = pcall(C_Navigation.WasClampedToScreen)
+    local okS, state = pcall(C_Navigation.GetTargetState)
+    local f = C_Navigation.GetFrame()
+    local fx, fy
+    if f then fx, fy = f:GetCenter() end
+    fx, fy = ns.PlainText(fx), ns.PlainText(fy)
+    local u, v
+    if type(fx) == "number" and type(fy) == "number" then
+        local k = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
+        u = fx * k / UIParent:GetWidth() * 2 - 1
+        v = fy * k / UIParent:GetHeight() * 2 - 1
+    end
+    return okV and ns.PlainText(valid), okC and ns.PlainText(clamped), okS and ns.PlainText(state), u, v
+end
+
+-- Mapa de continente -> conversion de coordenadas del mundo a 0-1 (afin, de tres esquinas)
+local function WorldToMap(uiMapID)
+    if not (C_Map.GetWorldPosFromMapPos and CreateVector2D) then return end
+    local function W(x, y)
+        local _, w = C_Map.GetWorldPosFromMapPos(uiMapID, CreateVector2D(x, y))
+        return w
+    end
+    local o, a, b = W(0, 0), W(1, 0), W(0, 1)
+    if not (o and a and b) then return end
+    local ax, ay, bx, by = a.x - o.x, a.y - o.y, b.x - o.x, b.y - o.y
+    local det = ax * by - ay * bx
+    if det == 0 then return end
+    return function(X, Y)
+        local dx, dy = X - o.x, Y - o.y
+        return (dx * by - dy * bx) / det, (ax * dy - ay * dx) / det
+    end
+end
+
+local function ScreenTest()
+    if not (C_Navigation and C_Navigation.GetFrame and C_SuperTrack and C_SuperTrack.SetSuperTrackedMapPin) then
+        Show("screen:", "API missing")
         return
     end
+    if Locator.screenTesting then return end
+    Locator.screenTesting = true
+    Stop()
     local id = Locator.CurrentInstance()
-    local list = ns.LocatorAnchors[id] or { 80 }
-    local node = list[1]
-    local raw = C_Navigation.GetDistance()
-    Show("before:", ("%s (secret: %s)"):format(F(ns.PlainText(raw)), tostring(issecretvalue and issecretvalue(raw) or false)))
+    local zoom = GetCameraZoom and ns.PlainText(GetCameraZoom())
+    Show("screen:", ("instance %d, fov %s, zoom %s, UI %dx%d. Keep the camera still ~15 s"):format(id,
+        tostring(GetCVar and GetCVar("cameraFov")), F(zoom), UIParent:GetWidth(), UIParent:GetHeight()))
     local s = Remember()
-    C_SuperTrack.SetSuperTrackedMapPin(PIN_TYPE, node)
-    raw = C_Navigation.GetDistance()
-    Show("node " .. node .. " at once:", ("%s (secret: %s)"):format(F(ns.PlainText(raw)), tostring(issecretvalue and issecretvalue(raw) or false)))
-    local kind, pin = C_SuperTrack.GetSuperTrackedMapPin()
-    Show("tracked pin:", ("%s %s, top type %s"):format(tostring(kind), tostring(pin),
-        tostring(C_SuperTrack.GetHighestPrioritySuperTrackingType and C_SuperTrack.GetHighestPrioritySuperTrackingType())))
-    C_Timer.After(0.5, function()
-        local later = C_Navigation.GetDistance()
-        Show("node " .. node .. " after 0.5 s:", F(ns.PlainText(later)))
-        local n = ns.LocatorNodes[node]
-        Show("node xyz:", ("%s %s %s"):format(F(n[1]), F(n[2]), F(n[3])))
+    local oldWaypoint = C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
+    ShowArrow(false)
+    -- Pasos: todos los maestros de vuelo, luego los waypoints
+    local steps = {}
+    for nodeID in pairs(ns.LocatorNodes) do steps[#steps + 1] = { node = nodeID } end
+    table.sort(steps, function(a, b) return a.node < b.node end)
+    local rect
+    for _, r in pairs(ns.LocatorFloors) do
+        if r[5] == id then rect = r break end
+    end
+    if rect then
+        local cx, cy = (rect[1] + rect[3]) / 2, (rect[2] + rect[4]) / 2
+        local spots = { { "centre", cx, cy }, { "minX", rect[1], cy }, { "maxX", rect[3], cy }, { "minY", cx, rect[2] }, { "maxY", cx, rect[4] } }
+        for _, mapID in ipairs({ 1414, 1415 }) do
+            local conv = WorldToMap(mapID)
+            if not conv then Show("waypoint " .. mapID .. ":", "no world rect") end
+            for _, p in ipairs(conv and spots or {}) do
+                local mu, mv = conv(p[2], p[3])
+                steps[#steps + 1] = { map = mapID, name = p[1], u = mu, v = mv, X = p[2], Y = p[3] }
+            end
+        end
+    else
+        Show("waypoints:", "no world rect for this instance (only the classic dungeons have one)")
+    end
+    local onScreen, total, i, seen = 0, 0, 0, {}
+    local function Finish()
+        C_SuperTrack.ClearSuperTrackedMapPin()
+        if C_Map.ClearUserWaypoint then C_Map.ClearUserWaypoint() end
+        if oldWaypoint and C_Map.SetUserWaypoint then C_Map.SetUserWaypoint(oldWaypoint) end
         Restore(s)
-    end)
+        ShowArrow(true)
+        Locator.screenTesting = false
+        Show("screen:", ("done: %d of %d flight masters on screen (not clamped)"):format(onScreen, total))
+        if #seen >= MIN_POINTS then
+            local p, rms = Locator.SolveCamera(seen, UIParent:GetWidth() / UIParent:GetHeight(), nil, Center(id))
+            local zoom = tonumber(ns.PlainText(GetCameraZoom and GetCameraZoom())) or 0
+            local x = p[1] + zoom * math.cos(p[5]) * math.cos(p[4])
+            local y = p[2] + zoom * math.cos(p[5]) * math.sin(p[4])
+            Show("solve:", ("screen error %.4f, camera yaw %.0f pitch %.0f fov %.0f, you at X %s Y %s"):format(rms,
+                math.deg(p[4]) % 360, math.deg(p[5]), 2 * math.deg(math.atan(1 / p[6])), F(x), F(y)))
+            for floorID, r in pairs(ns.LocatorFloors) do
+                if r[5] == id then Show("on plan " .. floorID .. ":", ("%.3f, %.3f"):format(Locator.ToPlan(floorID, x, y))) end
+            end
+        end
+    end
+    local function Next()
+        i = i + 1
+        local st = steps[i]
+        if not st then return Finish() end
+        if st.node then
+            C_SuperTrack.SetSuperTrackedMapPin(PIN_TYPE, st.node)
+        else
+            local ok, wasSet = pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(st.map, st.u, st.v))
+            if C_SuperTrack.SetSuperTrackedUserWaypoint then C_SuperTrack.SetSuperTrackedUserWaypoint(true) end
+            st.set = ok and tostring(wasSet) or ("error " .. tostring(wasSet))
+        end
+        C_Timer.After(0.2, function()
+            local valid, clamped, state, u, v = ScreenOf()
+            local where = u and ("%.3f, %.3f"):format(u, v) or "no frame"
+            if st.node then
+                total = total + 1
+                if valid and not clamped then
+                    onScreen = onScreen + 1
+                    local n = ns.LocatorNodes[st.node]
+                    seen[#seen + 1] = { n[1], n[2], n[3], u, v }
+                    Show("node " .. st.node .. ":", ("ON SCREEN %s, state %s"):format(where, tostring(state)))
+                end
+            else
+                Show(("waypoint %d %s:"):format(st.map, st.name), ("map %.3f, %.3f (world %s, %s), set %s, valid %s, clamped %s, state %s, screen %s")
+                    :format(st.u, st.v, F(st.X), F(st.Y), st.set, tostring(valid), tostring(clamped), tostring(state), where))
+            end
+            Next()
+        end)
+    end
+    Next()
 end
 
 -- ==========================================
@@ -763,7 +868,7 @@ local function Here(what)
     local x, y, z = Locator.Get()
     if not x then
         Show(what, "no position yet: open the dungeon map inside the dungeon and wait")
-    elseif speed ~= 0 or not (fix and fix.still) then
+    elseif not fix.still then
         Show(what, "stand still until the map shows you (moving positions are less precise)")
     elseif not Locator.view then
         Show(what, "open the dungeon map on the floor you are on")
@@ -842,18 +947,18 @@ local function Calibrate(arg)
 end
 
 function Locator.Command(arg)
-    if arg == "test" then return RawTest() end
+    if arg == "test" or arg == "screen" then return ScreenTest() end
     if arg == "calib" or arg == "undo" or arg == "from" or arg == "to" then return Calibrate(arg) end
     local id = Locator.CurrentInstance()
     local ux, uy = UnitPosition("player")
-    Show("instance:", id .. (ns.LocatorAnchors[id] and " (has nodes)" or " (no nodes for it)"))
+    Show("instance:", id)
     Show("UnitPosition:", ("%s %s"):format(F(ns.PlainText(ux)), F(ns.PlainText(uy))))
     Show("GetPlayerFacing:", F(ns.PlainText(GetPlayerFacing and GetPlayerFacing())))
     local best = C_Map.GetBestMapForUnit and ns.PlainText(C_Map.GetBestMapForUnit("player"))
     local info = best and C_Map.GetMapInfo and C_Map.GetMapInfo(best)
     Show("game map:", ("%s %s, subzone %s"):format(tostring(best), info and ns.PlainText(info.name) or "",
         tostring(GetSubZoneText and ns.PlainText(GetSubZoneText()))))
-    Show("speed:", F(speed) .. (stoppedAt and " (stopped)" or ""))
+    Show("speed:", F(GetUnitSpeed and ns.PlainText(GetUnitSpeed("player"))))
     Show("floor:", ("%s (shown %s), %d link(s) here, calibration %s"):format(tostring(floorNow), tostring(Locator.view),
         #(Links(id) or {}), Locator.calibrating and "on" or "off"))
     Show("API:", Supported() and "ok" or "missing")
@@ -863,19 +968,20 @@ function Locator.Command(arg)
         return
     end
     local secs = GetTime() - stats.start
-    Show("locator:", ("%s, %.0f s: %d switches (%d at once), %d readings, %d misses, %d swaps, %d fixes, %d lost, %d floor links")
-        :format(running and "running" or "stopped", secs, stats.switches, stats.answered, stats.readings,
-            stats.misses, stats.swaps, stats.fixes, stats.lost, stats.links or 0))
+    Show("locator:", ("%s, %.0f s: %d switches, %d sweeps, %d on-screen readings, %d solves (%d rejected), %d fixes, %d floor links")
+        :format(running and "running" or "stopped", secs, stats.switches, stats.sweeps, stats.readings, stats.solves,
+            stats.rejected, stats.fixes, stats.links or 0))
+    Show("wait per node:", ("%d frames (%d measured)"):format(lagFrames, #lags))
+    if stats.lastRms then Show("last screen error:", ("%.4f (limit %.4f)"):format(stats.lastRms, RMS_MAX)) end
     if stats.outranked then Show("outranked by type:", stats.outranked) end
-    if stats.lastResidual then Show("last rejected residual:", F(stats.lastResidual)) end
     if stats.lastError then Show("error:", stats.lastError) end
-    local ids = {}
-    for _, a in ipairs(anchors) do ids[#ids + 1] = a.id .. (a.time and ("=" .. F(a.dist)) or "") end
-    Show("nodes:", table.concat(ids, " "))
+    if pose then
+        Show("camera:", ("X %s Y %s Z %s, yaw %.0f, pitch %.0f, fov %.0f"):format(F(pose[1]), F(pose[2]), F(pose[3]),
+            math.deg(pose[4]) % 360, math.deg(pose[5]), 2 * math.deg(math.atan(1 / pose[6]))))
+    end
     if fix then
-        Show("position:", ("X %s Y %s Z %s, error %s yd from %d nodes, %.1f s ago, %s"):format(
-            F(fix.x), F(fix.y), F(fix.z), F(fix.residual), fix.count, GetTime() - fix.time,
-            fix.still and "still" or ("moving %s yd/s"):format(F(math.sqrt((fix.vx or 0) ^ 2 + (fix.vy or 0) ^ 2)))))
+        Show("position:", ("X %s Y %s Z %s, screen error %.4f from %d nodes, %.1f s ago, %s"):format(
+            F(fix.x), F(fix.y), F(fix.z), fix.rms, fix.count, GetTime() - fix.time, fix.still and "still" or "moving"))
         for floorID, r in pairs(ns.LocatorFloors) do
             if r[5] == id then
                 local px, py = Locator.ToPlan(floorID, fix.x, fix.y)
