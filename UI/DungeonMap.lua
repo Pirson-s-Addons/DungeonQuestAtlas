@@ -12,6 +12,7 @@ local L = ns.L
 -- mapa del juego; pulsar una escalera lleva a su planta.
 
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Art\\Maps\\"
+ns.MAP_CREDIT_URL = "https://sreyesmaps.com/"
 local MAP_W, MAP_H = 1002, 668 -- lo que se ve de las 4x3 piezas de 256
 local PIN = 24                 -- la cara; con el aro, la chincheta mide ~1,5 veces
 local PLAYER = 26              -- tu flecha en el plano (Core/Locator.lua)
@@ -463,6 +464,39 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     ns.AddTooltip(questCheck, L.MAP_QUESTS_TOOLTIP)
     plan.questCheck = questCheck
     plan.sizeBar, plan.questBar = sizeBar, questBar
+
+    -- Credito de los mapas de Santiago Reyes (condicion de su permiso), encima de la placa de
+    -- los iconos: abajo a la izquierda, lejos de su marca de agua (abajo a la derecha del dibujo)
+    local credit = CreateFrame("Frame", nil, parent)
+    credit:SetFrameLevel(viewport:GetFrameLevel() + 10)
+    credit:SetHeight(14)
+    credit:SetPoint("BOTTOMLEFT", sizeBar, "TOPLEFT", 0, 4)
+    credit.bg = credit:CreateTexture(nil, "BACKGROUND")
+    credit.bg:SetAllPoints()
+    credit.bg:SetColorTexture(0, 0, 0, 0.4)
+    credit.bg:Hide() -- solo al pasar el raton: los mapas ya llevan su marca de agua
+    credit.text = credit:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    credit.text:SetPoint("LEFT", 4, 0)
+    local font, _, flags = credit.text:GetFont()
+    if font then credit.text:SetFont(font, 9, flags) end -- discreta: sin quitar protagonismo al plano
+    credit:SetAlpha(0.4)
+    credit:EnableMouse(true)
+    credit:SetScript("OnEnter", function(self)
+        self:SetAlpha(1)
+        self.bg:Show()
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(L.MAP_CREDIT_LINK, 1, 0.82, 0)
+        GameTooltip:AddLine(L.MAP_CREDIT_TOOLTIP, 1, 1, 1, true)
+        GameTooltip:AddLine(ns.MAP_CREDIT_URL, 0.6, 0.8, 1)
+        GameTooltip:Show()
+    end)
+    credit:SetScript("OnLeave", function(self)
+        self:SetAlpha(0.4)
+        self.bg:Hide()
+        GameTooltip_Hide()
+    end)
+    credit:Hide()
+    plan.credit = credit
     local updateScale = plan.UpdateBossScale
     function plan:UpdateBossScale()
         updateScale(self)
@@ -485,6 +519,13 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             end
         end
         if fallback > 0 then ns.Debug("mapa %s: %d piezas del addon (el cliente no las tiene)", floor.id, fallback) end
+        -- Los planos con clave de texto son los de Santiago Reyes; los de numero, de Blizzard
+        local own = type(floor.id) == "string"
+        if own then
+            credit.text:SetText(L.MAP_CREDIT)
+            credit:SetWidth(credit.text:GetStringWidth() + 8)
+        end
+        credit:SetShown(own and not self.compact)
         for _, pin in ipairs(pins) do pin:Hide(); pin.focus:Hide() end
         for k, p in ipairs(floor.pins) do
             local pin = pins[k] or CreatePin(canvas, onPinClick)

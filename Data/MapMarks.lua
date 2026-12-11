@@ -73,38 +73,38 @@ ns.MapMarks = {
         { "note", 0.626, 0.562, 3, "MAP_NOTE_VINE" },
     } },
     SM_GY = { { { "entrance", 0.841, 0.831 } } },
-    THANES = { { { "entrance", 0.510, 0.946 } } },
+    THANES = { { { "entrance", 0.509, 0.945 } } },
     -- Blason de Lordaeron (inicia 95189/95204): sale en uno de 5 sitios al azar (guia de
     -- Warcraft Tavern, 17-10-2026). Puestos a ojo sobre el plano siguiendo su recorrido.
     LORDAERON = { {
-        { "entrance", 0.609, 0.204 },
-        { "item", 0.566, 0.586, 275521, "MAP_ITEM_CRYPT" },
-        { "item", 0.455, 0.245, 275521, "MAP_ITEM_FLOOR" },
-        { "item", 0.349, 0.212, 275521, "MAP_ITEM_WALL" },
-        { "item", 0.668, 0.262, 275521, "MAP_ITEM_TOP" },
-        { "item", 0.372, 0.419, 275521, "MAP_ITEM_TOP" },
+        { "entrance", 0.611, 0.212 },
+        { "item", 0.567, 0.597, 275521, "MAP_ITEM_CRYPT" },
+        { "item", 0.454, 0.253, 275521, "MAP_ITEM_FLOOR" },
+        { "item", 0.345, 0.220, 275521, "MAP_ITEM_WALL" },
+        { "item", 0.671, 0.271, 275521, "MAP_ITEM_TOP" },
+        { "item", 0.369, 0.429, 275521, "MAP_ITEM_TOP" },
     } },
-    EXCAVATION = { { { "entrance", 0.888, 0.258 } } },
-    ALCAZ = { { { "entrance", 0.367, 0.171 }, { "down", 0.348, 0.553, 2 } } }, -- la escalera se abre con el llavero de Wrex
+    EXCAVATION = { { { "entrance", 0.888, 0.255 } } },
+    ALCAZ = { { { "entrance", 0.354, 0.155 }, { "down", 0.333, 0.546, 2 } } }, -- la escalera se abre con el llavero de Wrex
     -- Se baja a Atal'Byzal buceando (dos sitios) y se sube por los dos extremos del pasillo
     -- (el del norte, con tiburones).
     DROWNED = {
-        { { "entrance", 0.845, 0.522 }, { "down", 0.575, 0.599, 2 }, { "down", 0.590, 0.837, 2 } },
-        { { "up", 0.679, 0.111, 1 }, { "up", 0.262, 0.792, 1 } },
+        { { "entrance", 0.842, 0.522 }, { "down", 0.575, 0.599, 2 }, { "down", 0.590, 0.837, 2 } },
+        { { "up", 0.678, 0.116, 1 }, { "up", 0.265, 0.792, 1 } },
     },
     -- Pasos de FDJ 2.1.7 en nuestro plano. De la II se vuelve a la I por otra cueva.
     BLACKMAW = {
-        { { "entrance", 0.218, 0.723 }, { "down", 0.687, 0.328, 2 }, { "down", 0.756, 0.512, 3 } },
-        { { "up", 0.570, 0.791, 1 } },
-        { { "up", 0.320, 0.906, 1 }, { "down", 0.313, 0.298, 4 } },
-        { { "up", 0.812, 0.301, 3 }, { "down", 0.638, 0.675, 5 } },
-        { { "up", 0.378, 0.765, 4 }, { "down", 0.635, 0.329, 6 } },
+        { { "entrance", 0.181, 0.734 }, { "down", 0.699, 0.333, 2 }, { "down", 0.775, 0.520, 3 } },
+        { { "up", 0.571, 0.808, 1 } },
+        { { "up", 0.323, 0.912, 1 }, { "down", 0.316, 0.301, 4 } },
+        { { "up", 0.847, 0.304, 3 }, { "down", 0.654, 0.679, 5 } },
+        { { "up", 0.352, 0.785, 4 }, { "down", 0.633, 0.304, 6 } },
     },
-    KROLDOK = { { { "entrance", 0.205, 0.806 } } },
-    SHAPERS = { { { "entrance", 0.280, 0.678 } } },
+    KROLDOK = { { { "entrance", 0.209, 0.807 } } },
+    SHAPERS = { { { "entrance", 0.240, 0.692 } } },
     DALARAN = {
-        { { "entrance", 0.192, 0.835 }, { "up", 0.709, 0.544, 2 } }, -- rampa: medida en el juego (02-12)
-        { { "down", 0.514, 0.677, 1 } },
+        { { "entrance", 0.197, 0.832 }, { "up", 0.707, 0.543, 2 } }, -- rampa: medida en el juego (02-12)
+        { { "down", 0.515, 0.677, 1 } },
     },
     -- Calculadas con datos del cliente (ver arriba); las que tapaban una cara u otra marca, apartadas
     -- unos 45 px a mano.

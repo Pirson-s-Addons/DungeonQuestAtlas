@@ -173,6 +173,47 @@ function ns.DungeonQuests(d, faction, hideCompleted)
     return list
 end
 
+-- Una fila por cadena: de las misiones de la lista que son de la misma cadena (una esta en
+-- la cadena de la otra), solo la del paso en el que vas (la primera sin completar; si estan
+-- todas, la ultima). Al elegirla, la lista despliega la cadena entera (UI/QuestPanel.lua)
+function ns.CollapseChains(ids)
+    local group = {}
+    local function Root(id)
+        while group[id] and group[id] ~= id do id = group[id] end
+        return id
+    end
+    for _, id in ipairs(ids) do group[id] = id end
+    for _, a in ipairs(ids) do
+        local chain = (ns.Quests[a] or {}).chain
+        if type(chain) == "table" then
+            for _, b in ipairs(chain) do
+                if group[b] and Root(a) ~= Root(b) then group[Root(b)] = Root(a) end
+            end
+        end
+    end
+    local function Pos(id)
+        local chain = (ns.Quests[id] or {}).chain
+        if type(chain) == "table" then
+            for i, s in ipairs(chain) do if s == id then return i end end
+        end
+        return 0
+    end
+    local best = {}
+    for _, id in ipairs(ids) do
+        local r, cur = Root(id), best[Root(id)]
+        local done, curDone = IsCompleted(id), cur and IsCompleted(cur)
+        -- La primera sin completar en el orden de la cadena; si todas estan hechas, la ultima
+        if not cur or (curDone and not done) or (curDone == done and (done and Pos(id) > Pos(cur) or not done and Pos(id) < Pos(cur))) then
+            best[r] = id
+        end
+    end
+    local out = {}
+    for _, id in ipairs(ids) do
+        if best[Root(id)] == id then out[#out + 1] = id end
+    end
+    return out
+end
+
 -- "3/7 completadas", contando solo las de la faccion y las de tu clase (una de
 -- brujo no cuenta si no eres brujo: no la puedes hacer). Lo usan la lista, la
 -- cabecera del libro y el "pendientes" del minimapa.

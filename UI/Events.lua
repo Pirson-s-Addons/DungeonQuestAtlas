@@ -297,6 +297,7 @@ local function CreateCard(row, onSelect)
     end)
     card:SetScript("OnLeave", GameTooltip_Hide)
     if BANNER then ns.MakeBannerCard(card, TITLE, card.progress, card.timer) end
+    ns.AddCardHover(card) -- se ilumina y sube al pasar el raton
     return card
 end
 
@@ -367,7 +368,6 @@ function ns.CreateEventsSection(parent)
     ns.AddTooltip(levelCheck, L.EV_MY_LEVEL_TOOLTIP)
     local homeFaction = ns.CreateFactionToggle(home, 22)
     homeFaction:SetPoint("RIGHT", levelCheck, "LEFT", -12, 0)
-    ns.CreateGridColumnsButton(home, "gridEvents"):SetPoint("RIGHT", homeFaction, "LEFT", -12, 0) -- tarjetas por fila
 
     local function Open(ev)
         state.key, state.questID = ev.key, nil

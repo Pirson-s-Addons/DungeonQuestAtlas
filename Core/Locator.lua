@@ -538,9 +538,10 @@ end
 ns.LocatorFit = ns.LocatorFit or {}     -- planta -> { a, b, c, d, e, f }: u = a + b*X + c*Y, v = d + e*X + f*Y
 ns.LocatorLinks = ns.LocatorLinks or {} -- instanceID -> { { {planta, X, Y, Z}, {planta, X, Y, Z} }, ... }
 -- Medido en el juego el 02-12-2026 (DALARAN1: 13 puntos, peor 2,8 %, sin el de la entrada, que
--- salio desplazado; DALARAN2: 4 puntos, peor 0,9 %)
-ns.LocatorFit.DALARAN1 = ns.LocatorFit.DALARAN1 or { 1.22646, -0.00180908, -0.000787352, -9.63308e-05, -0.0012035, 0.00259925 }
-ns.LocatorFit.DALARAN2 = ns.LocatorFit.DALARAN2 or { 0.737407, 0.000288601, -0.000994028, 1.0685, -0.00129327, -0.000620821 }
+-- salio desplazado; DALARAN2: 4 puntos, peor 0,9 %). Pasado el 11-12 a los mapas de Santiago Reyes
+-- (escala y desplazamiento medidos alineando los dos dibujos).
+ns.LocatorFit.DALARAN1 = ns.LocatorFit.DALARAN1 or { 1.21816, -0.00178647, -0.00077751, 0.0013104, -0.00119748, 0.00258625 }
+ns.LocatorFit.DALARAN2 = ns.LocatorFit.DALARAN2 or { 0.737595, 0.000287879, -0.000991543, 1.06739, -0.00129004, -0.000619269 }
 -- Cavernas de Brazanegra: paso de la planta 1 a la 2; Ciudad de Dalaran: rampa de las cloacas
 ns.LocatorLinks[48] = ns.LocatorLinks[48] or { { { 222, -544.08, -47.84, -39.29 }, { 221, -553.63, 11.00, -45.61 } } }
 ns.LocatorLinks[2959] = ns.LocatorLinks[2959] or { { { "DALARAN1", 179.37, 282.53, 77.72 }, { "DALARAN2", 177.80, 272.13, 98.79 } } }

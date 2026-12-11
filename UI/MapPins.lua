@@ -287,9 +287,11 @@ local function CreateEntranceProvider()
             if x then self:GetMap():AcquirePin(ENTRANCE_TEMPLATE, d, x, y) end
         end
         for _, raid in ipairs(ns.Raids or {}) do
-            local e, x, y = raid.entrance
-            if e then x, y = ns.TranslatePoint(e.mapID, e.x / 100, e.y / 100, mapID) end
-            if x then self:GetMap():AcquirePin(ENTRANCE_TEMPLATE, raid, x, y, true) end
+            -- Las bandas con varias puertas (Barrow Deeps) llevan las demas en extraEntrances
+            for k, e in ipairs({ raid.entrance, unpack(raid.extraEntrances or {}) }) do
+                local x, y = ns.TranslatePoint(e.mapID, e.x / 100, e.y / 100, mapID)
+                if x then self:GetMap():AcquirePin(ENTRANCE_TEMPLATE, raid, x, y, true) end
+            end
         end
     end
 

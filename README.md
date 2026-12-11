@@ -215,6 +215,12 @@ Levels, factions, rewards, XP, bosses and loot come from the WoW Forever client 
 Quest descriptions are collected in the game: `/dqa collect on`, open the quests and turn them in, then `/dqa export` gives them as a Lua table. Pull requests welcome!
 </details>
 
+## Map credits
+
+The dungeon and raid maps are the work of **Santiago Reyes**, part of his cartography project *Atlas de Azeroth: Forever*. They are used with his permission.
+
+🌎 https://sreyesmaps.com/
+
 <br/>
 
 <p align="center"><a href="https://github.com/Pirson-s-Addons"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/.github/main/profile/assets/readme-footer-en.svg" width="100%" alt="Part of Pirson's Addons. See all addons."/></a></p>

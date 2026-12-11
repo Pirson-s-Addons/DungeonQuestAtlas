@@ -295,9 +295,14 @@ end
 
 -- Todo el botin de la mazmorra: { itemID, %, from = { jefes } }, sin repetir objetos
 -- (las recetas caen de varios jefes: el primero que la suelta y "+N")
+-- Jefes de una mazmorra (Data/Bosses.lua) o de una banda (los suyos, en Data/Raids.lua)
+function ns.BossesOf(d)
+    return d and (ns.Bosses[d.key] or d.bosses) or {}
+end
+
 function ns.DungeonLoot(d)
     local items, seen = {}, {}
-    for i, boss in ipairs(d and ns.Bosses[d.key] or {}) do
+    for i, boss in ipairs(ns.BossesOf(d)) do
         if boss.kind ~= "recipes" then
             for _, it in ipairs(boss.loot or {}) do
                 local item = seen[it[1]]
@@ -415,7 +420,8 @@ end
 
 -- page: la pagina derecha entera; bar: la franja de arriba (desplegables)
 function ns.CreateLootPanel(page, bar)
-    -- Tipo de objeto y clase: los que dejo el jugador (ns.char.lootFilter / lootClass)
+    -- Tipo de objeto y clase: los que dejo el jugador (ns.char.lootFilter / lootClass).
+-- Lo usan Mazmorras y Bandas (UI/Raids.lua): panel.onSelectBoss elige un jefe al pulsar su nombre.
     local panel = { dungeon = nil, index = nil, filter = ns.char and ns.char.lootFilter or "all",
         class = ns.char and ns.char.lootClass or nil }
     local frame = CreateFrame("Frame", nil, page)
@@ -562,12 +568,12 @@ function ns.CreateLootPanel(page, bar)
         source:SetPoint("TOPLEFT", anchor, "TOPLEFT", -3, 3)
         source:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", 3, -3)
         source:SetFrameLevel(row:GetFrameLevel() + 2)
-        source:SetScript("OnClick", function(self) ns.SelectBoss(self.from[1]) end)
+        source:SetScript("OnClick", function(self) (panel.onSelectBoss or ns.SelectBoss)(self.from[1]) end)
         source:SetScript("OnEnter", function(self)
             anchor:SetTextColor(unpack(ns.INK_HEADER)) -- sobre el papel: granate, no dorado
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(L.TAB_BOSSES)
-            local list, d = ns.Bosses[panel.dungeon.key], panel.dungeon
+            local list, d = ns.BossesOf(panel.dungeon), panel.dungeon
             for _, i in ipairs(self.from) do
                 local pct = ns.LootChance(list[i], self.itemID)
                 GameTooltip:AddDoubleLine(ns.BossName(list[i], d), pct and (pct .. "%") or "", 1, 1, 1, 1, 1, 1)
@@ -584,7 +590,7 @@ function ns.CreateLootPanel(page, bar)
 
     local function BossLabel(from)
         local d = panel.dungeon
-        local boss = from and d and ns.Bosses[d.key][from[1]]
+        local boss = from and d and ns.BossesOf(d)[from[1]]
         return boss and (ns.BossName(boss, d) .. (#from > 1 and (" +" .. (#from - 1)) or ""))
     end
 
@@ -640,10 +646,12 @@ function ns.CreateLootPanel(page, bar)
         filter:SetShown(shown)
         classFilter:SetShown(shown)
     end
+    function panel:IsShown() return frame:IsShown() end
+    panel.empty = empty
 
     function panel:Refresh()
         local d = self.dungeon
-        local boss = d and self.index and ns.Bosses[d.key][self.index]
+        local boss = d and self.index and ns.BossesOf(d)[self.index]
         local items = boss and boss.loot or ns.DungeonLoot(d)
         items = FilterLoot(items, self.filter, self.class)
         items = ProfessionFilter(items, (boss and boss.kind == "recipes") or (not boss and self.filter == "recipes"))
@@ -654,7 +662,7 @@ function ns.CreateLootPanel(page, bar)
         bossArea:SetShown(boss ~= nil)
         if boss then bossLoot:SetItems(items) else allLoot:SetItems(items) end
         empty:SetShown(#items == 0)
-        empty:SetText((self.filter == "all" and not self.class and not self.profession) and L.NO_BOSSES or L.LOOT_NONE)
+        empty:SetText((self.filter == "all" and not self.class and not self.profession) and (self.emptyText or L.NO_BOSSES) or L.LOOT_NONE)
         self.items = items
     end
 

@@ -119,39 +119,41 @@ ns.Maps = {
     STRAT_UD = {
         { id = 318, tex = "interface\\worldmap\\stratholme\\stratholme2_%d", pins = { { 1, 0.653, 0.755 }, { 2, 0.62, 0.251 }, { 3, 0.749, 0.469 }, { 4, 0.727, 0.524 }, { 5, 0.564, 0.469 }, { 6, 0.682, 0.199 }, { 7, 0.451, 0.197 }, { 8, 0.372, 0.199 } } },
     },
-    -- Mazmorras nuevas de Forever: mapas propios del autor (una planta; jefes
-    -- pasados a ojo desde las capturas con su sitio que dio el autor).
-    -- id = clave: Art/Maps/<CLAVE>_<1-12>.tga, generadas con
-    -- _project/tools/dqa_maps/forever_maps.py.
-    -- Sin chinchetas: aun no se sabe en que sala esta cada jefe
-    -- Alcaz, planta 1: salas de un mapa marcado por jugadores, pasado a este dibujo alineando los dos (16-11).
-    ALCAZ = { { id = "ALCAZ", pins = { { 1, 0.627, 0.339 }, { 2, 0.273, 0.175 }, { 3, 0.370, 0.715 } } }, { id = "ALCAZ2", pins = { { 4, 0.404, 0.714 }, { 5, 0.646, 0.713 } } } }, -- Main Unit y Maximum Security Unit
+    -- Mazmorras nuevas de Forever: los mapas de Santiago Reyes ("Atlas de Azeroth: Forever",
+    -- https://sreyesmaps.com/), usados con su permiso: con sus marcas de agua, su credito y sin
+    -- tocar el arte (sin recortes, retoques ni cambios de color). Son 3:2 (3000x2000), lo mismo
+    -- que se ve de las 12 piezas (1002x668): se reducen enteros, sin recortar ni rellenar.
+    -- id = clave: Art/Maps/<CLAVE>_<1-12>.tga. Las chinchetas, marcas y sitios de mision se
+    -- pasaron de los planos anteriores alineando los dos dibujos (11-12-2026).
+    -- Alcaz, planta 1: salas de un mapa marcado por jugadores (16-11).
+    ALCAZ = { { id = "ALCAZ", pins = { { 1, 0.640, 0.327 }, { 2, 0.250, 0.159 }, { 3, 0.357, 0.711 } } }, { id = "ALCAZ2", pins = { { 4, 0.386, 0.732 }, { 5, 0.661, 0.730 } } } }, -- Main Unit y Maximum Security Unit
     DROWNED = {
         -- Primeval Elemental esta en la sala redonda de Atal'Byzal; Umbra y Braxton, raros (16-11).
-        { id = "DROWNED", pins = { { 1, 0.697, 0.572 }, { 2, 0.514, 0.689 }, { 3, 0.546, 0.344 }, { 4, 0.349, 0.536 }, { 9, 0.196, 0.539 }, { 7, 0.545, 0.829 }, { 8, 0.495, 0.368 } } },
-        { id = "DROWNED2", pins = { { 5, 0.667, 0.549 } } }, -- Atal'Byzal
+        { id = "DROWNED", pins = { { 1, 0.695, 0.572 }, { 2, 0.514, 0.689 }, { 3, 0.546, 0.344 }, { 4, 0.351, 0.536 }, { 9, 0.200, 0.539 }, { 7, 0.545, 0.829 }, { 8, 0.496, 0.368 } } },
+        { id = "DROWNED2", pins = { { 5, 0.666, 0.551 } } }, -- Atal'Byzal
     },
-    KROLDOK = { { id = "KROLDOK", pins = { { 1, 0.331, 0.701 }, { 2, 0.392, 0.732 }, { 3, 0.621, 0.526 }, { 4, 0.381, 0.525 }, { 5, 0.617, 0.431 }, { 6, 0.688, 0.242 } } } },
-    SHAPERS = { { id = "SHAPERS", pins = { { 1, 0.140, 0.414 }, { 2, 0.402, 0.615 }, { 3, 0.633, 0.717 }, { 4, 0.830, 0.595 }, { 5, 0.190, 0.620 }, { 6, 0.450, 0.686 }, { 7, 0.162, 0.174 }, { 8, 0.526, 0.320 }, { 9, 0.648, 0.399 }, { 10, 0.728, 0.584 } } } },
+    KROLDOK = { { id = "KROLDOK", pins = { { 1, 0.334, 0.703 }, { 2, 0.395, 0.734 }, { 3, 0.621, 0.528 }, { 4, 0.384, 0.527 }, { 5, 0.617, 0.433 }, { 6, 0.688, 0.244 } } } },
+    SHAPERS = {
+        { id = "SHAPERS", pins = { { 1, 0.087, 0.413 }, { 2, 0.373, 0.626 }, { 3, 0.625, 0.734 }, { 4, 0.840, 0.605 }, { 5, 0.141, 0.631 }, { 6, 0.425, 0.701 }, { 7, 0.111, 0.159 }, { 8, 0.508, 0.314 }, { 9, 0.641, 0.397 }, { 10, 0.728, 0.593 } } },
+        { id = "SHAPERS2", pins = {} }, -- Talus prismatico: aun no se sabe que jefe esta ni por donde se entra
+    },
     -- Bastion Fauce Negra, 6 plantas en el orden de FDJ: Blackmaw Grove, Festering Grotto, Depths of the
-    -- Fallen Grove, Depths of the Elders, Depths of the Burrow, Depths of Forbidden Magic. Dibujos de
-    -- "Atlas de Azeroth: Forever" (Santiago Reyes) con el marco del addon, sin aclarar su permiso
-    -- (_project/docs/DungeonQuestAtlas/logs.md, 14-11). Chinchetas solo donde el dibujo lo dice: en la I, Bonesnout
+    -- Fallen Grove, Depths of the Elders, Depths of the Burrow, Depths of Forbidden Magic. Chinchetas
+    -- solo donde el dibujo lo dice: en la I, Bonesnout
     -- (su original rotula "Bonesnout's Thicket") e Impaan (la otra cabeza, junto a la entrada); en la VI, Varrox en el altar final.
-    -- Jefes y pasos de FDJ 2.1.7 (marcados por un jugador), pasados a nuestro plano: los de 4:3
-    -- llevan relleno a los lados (x * 0.893 + 0.054). Orden real: I, II, vuelta a I, III, IV, V, VI.
+    -- Jefes y pasos de FDJ 2.1.7 (marcados por un jugador). Orden real: I, II, vuelta a I, III, IV, V, VI.
     BLACKMAW = {
-        { id = "BLACKMAW1", pins = { { 1, 0.432, 0.700 }, { 3, 0.580, 0.842 }, { 2, 0.688, 0.773 } } }, { id = "BLACKMAW2", pins = { { 6, 0.692, 0.269 } } }, { id = "BLACKMAW3", pins = { { 9, 0.585, 0.350 } } },
-        { id = "BLACKMAW4", pins = { { 7, 0.453, 0.363 } } }, { id = "BLACKMAW5", pins = { { 8, 0.552, 0.347 } } }, { id = "BLACKMAW6", pins = { { 10, 0.638, 0.586 } } },
+        { id = "BLACKMAW1", pins = { { 1, 0.417, 0.711 }, { 3, 0.581, 0.855 }, { 2, 0.700, 0.785 } } }, { id = "BLACKMAW2", pins = { { 6, 0.709, 0.271 } } }, { id = "BLACKMAW3", pins = { { 9, 0.585, 0.353 } } },
+        { id = "BLACKMAW4", pins = { { 7, 0.448, 0.366 } } }, { id = "BLACKMAW5", pins = { { 8, 0.542, 0.323 } } }, { id = "BLACKMAW6", pins = { { 10, 0.638, 0.587 } } },
     },
-    EXCAVATION = { { id = "EXCAVATION", pins = { { 1, 0.550, 0.361 }, { 2, 0.305, 0.484 }, { 3, 0.324, 0.687 } } } },
-    LORDAERON = { { id = "LORDAERON", pins = { { 1, 0.588, 0.700 }, { 2, 0.688, 0.458 }, { 3, 0.401, 0.504 }, { 4, 0.416, 0.278 }, { 5, 0.451, 0.592 }, { 6, 0.369, 0.614 }, { 7, 0.342, 0.377 } } } },
-    THANES = { { id = "THANES", pins = { { 1, 0.479, 0.675 }, { 2, 0.738, 0.470 }, { 3, 0.501, 0.514 }, { 4, 0.501, 0.16 } } } },
+    EXCAVATION = { { id = "EXCAVATION", pins = { { 1, 0.550, 0.358 }, { 2, 0.305, 0.481 }, { 3, 0.324, 0.685 } } } },
+    LORDAERON = { { id = "LORDAERON", pins = { { 1, 0.590, 0.712 }, { 2, 0.692, 0.468 }, { 3, 0.398, 0.515 }, { 4, 0.414, 0.287 }, { 5, 0.450, 0.603 }, { 6, 0.366, 0.626 }, { 7, 0.338, 0.387 } } } },
+    THANES = { { id = "THANES", pins = { { 1, 0.478, 0.674 }, { 2, 0.740, 0.469 }, { 3, 0.500, 0.513 }, { 4, 0.500, 0.160 } } } },
     -- Dalaran: planta 1 las cloacas (la entrada), planta 2 la ciudad. Todos los
     -- jefes, con la mazmorra ya abierta
     DALARAN = {
-        { id = "DALARAN1", pins = { { 1, 0.535, 0.503 }, { 7, 0.680, 0.177 } } },
-        { id = "DALARAN2", pins = { { 2, 0.527, 0.843 }, { 3, 0.669, 0.503 }, { 4, 0.614, 0.413 }, { 5, 0.416, 0.730 }, { 6, 0.513, 0.549 }, { 8, 0.520, 0.240 } } },
+        { id = "DALARAN1", pins = { { 1, 0.535, 0.502 }, { 7, 0.679, 0.178 } } },
+        { id = "DALARAN2", pins = { { 2, 0.528, 0.842 }, { 3, 0.669, 0.503 }, { 4, 0.614, 0.414 }, { 5, 0.417, 0.730 }, { 6, 0.514, 0.549 }, { 8, 0.521, 0.241 } } },
     },
     -- Guarida de Onyxia (banda, Data/Raids.lua): el mapa de Blizzard de WoW Classic (uiMap 248,
     -- piezas 448070-448081 de wago.tools) y Onyxia en su aparicion de AzerothCore. A mano: gen.py no lo hace.

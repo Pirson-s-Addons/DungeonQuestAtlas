@@ -303,6 +303,7 @@ local function CreateCard(row, onSelect)
         ns.MakeBannerCard(card, TITLE, nil, card.info, card.when)
         card.when:SetJustifyH("RIGHT")
     end
+    ns.AddCardHover(card) -- se ilumina y sube al pasar el raton
     return card
 end
 
@@ -365,7 +366,6 @@ local function CreateHome(parent, onSelect)
         home.UpdateCountdown()
     end)
 
-    ns.CreateGridColumnsButton(home, "gridRaids"):SetPoint("TOPRIGHT", -18, -14) -- tarjetas por fila
     COLS, CARD_W, CARD_H, GAP_X, TITLE, OFFSET_X, BANNER = ns.GridLayout("gridRaids", 66)
     local gridArea = CreateFrame("Frame", nil, home)
     gridArea:SetPoint("TOP", 0, -66)
@@ -535,45 +535,25 @@ local function CreateOverview(page)
     return panel
 end
 
--- Botin: el del jefe elegido o el de toda la banda
-local function CreateLoot(page)
-    local panel = CreateFrame("Frame", nil, page)
-    panel:SetAllPoints()
-    local header = ns.CreatePaperHeader(panel, L.LOOT)
-    header:SetPoint("TOPLEFT")
-    header:SetPoint("TOPRIGHT")
-    -- Botin de WoW Classic mientras Forever no publique el suyo: aviso encima
-    local note = ns.PaperText(panel, "GameFontBlackSmall", ns.INK_LIGHT)
-    note:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -4)
-    note:SetPoint("RIGHT")
-    note:SetJustifyH("LEFT")
-    local area = CreateFrame("Frame", nil, panel)
-    area:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -6)
-    area:SetPoint("BOTTOMRIGHT")
-    local list = ns.CreateScrollList(area, ns.ITEM_ROW_HEIGHT + 2, ns.SetupItemButton, function(row, item)
-        ns.SetItemButton(row, item[1], nil, ns.LootExtra(item))
-    end)
-    local empty = ns.PaperText(panel, "QuestFont")
-    empty:SetPoint("TOP", header, "BOTTOM", 0, -30)
-    empty:SetWidth(320)
-    empty:SetJustifyH("CENTER")
-    empty:SetText(L.RAID_NO_LOOT)
-    panel.empty = empty
-
-    function panel:Set(raid, index)
-        local items = {}
-        for i, boss in ipairs(raid.bosses or {}) do
-            if not index or i == index then
-                for _, it in ipairs(boss.loot or {}) do items[#items + 1] = it end
-            end
-        end
-        local boss = index and raid.bosses[index]
-        header.text:SetText(boss and (L.LOOT .. SEP .. BossName(boss)) or L.LOOT)
-        note:SetText(raid.lootSource == "classic" and #items > 0 and L.RAID_LOOT_CLASSIC or "")
-        list:SetItems(items)
-        empty:SetShown(#items == 0)
+-- Botin: el mismo panel que en Mazmorras (UI/BossPanel.lua): filtro por tipo, por clase y por
+-- profesion; sin jefe, todo el de la banda con "Botin: jefe" debajo de cada objeto
+local function CreateLoot(page, section)
+    local bar = CreateFrame("Frame", nil, page)
+    bar:SetPoint("TOPLEFT")
+    bar:SetPoint("TOPRIGHT")
+    bar:SetHeight(26)
+    bar:SetFrameLevel(page:GetFrameLevel() + 10)
+    local holder = CreateFrame("Frame", nil, page)
+    holder:SetAllPoints()
+    local loot = ns.CreateLootPanel(holder, bar)
+    -- Los filtros en el mismo sitio que en Mazmorras (alli, a su derecha va la faccion)
+    loot.emptyText = L.RAID_NO_LOOT -- jefes sin botin conocido aun (Ravus, Del'lynar, Sonya)
+    loot.onSelectBoss = function(index)
+        section.boss = index
+        ns.RefreshUI()
     end
-    return panel
+    function loot:Set(raid, index) self:SetDungeon(raid, index) end -- contrato de las pestanas de Bandas
+    return loot
 end
 
 -- Mapa: el plano de la banda (UI/DungeonMap.lua) tapando las dos paginas, como
@@ -765,6 +745,12 @@ function ns.CreateAttunePanel(leftPage, rightPage)
     local sheet = CreateFrame("Frame", nil, rightPage)
     sheet:SetAllPoints()
     local detail = ns.CreateQuestDetail(sheet)
+    -- Un paso de la cadena de la hoja se abre aqui, sin saltar a la mazmorra de esa mision
+    panel.stepping = false -- false, no nil (el marco de los tests se inventa los campos nil)
+    detail.onStep = function(id)
+        panel.stepping = true
+        panel:Select(id)
+    end
     local frameSetShown = panel.SetShown
     function panel:SetShown(shown)
         frameSetShown(self, shown)
@@ -788,57 +774,122 @@ function ns.CreateAttunePanel(leftPage, rightPage)
     warn.text:SetJustifyH("LEFT")
     warn.text:SetTextColor(unpack(ns.TEXT_ON_DARK))
     local area = CreateFrame("Frame", nil, panel)
-    area:SetPoint("TOPLEFT", warn, "BOTTOMLEFT", 2, -6)
     area:SetPoint("BOTTOMRIGHT")
+    -- El camino como un esquema: una caja por paso unida a la siguiente por una linea (verde si
+    -- ese paso ya esta hecho). Arriba, el nivel que hace falta. Cajas oscuras con el texto claro
+    -- (regla de contraste); el borde dice el estado: verde hecha, dorado la siguiente, gris el resto
+    local NODE_H, GAP = 42, 14
+    local GREEN, GOLD, GREY = { 0.35, 0.8, 0.3 }, { 1, 0.78, 0.2 }, { 0.42, 0.38, 0.32 }
+    local function Line(row, top)
+        local l = row:CreateTexture(nil, "BACKGROUND")
+        l:SetWidth(3)
+        l:SetPoint("TOP", row, "TOP", 0, top and 0 or -(GAP / 2 + NODE_H))
+        l:SetHeight(GAP / 2) -- media separacion por arriba y por abajo: se juntan con la de la caja vecina
+        return l
+    end
     local steps
-    steps = ns.CreateScrollList(area, 36, function(row)
-        row.selected = row:CreateTexture(nil, "BACKGROUND")
-        row.selected:SetAllPoints()
-        row.selected:SetColorTexture(ns.INK[1], ns.INK[2], ns.INK[3], 0.18)
-        local hl = row:CreateTexture(nil, "HIGHLIGHT")
-        hl:SetAllPoints()
-        hl:SetColorTexture(ns.INK[1], ns.INK[2], ns.INK[3], 0.12)
-        -- Icono de estado sobre un circulo oscuro: los colores, solo sobre fondo oscuro
-        local dot = row:CreateTexture(nil, "BACKGROUND")
-        dot:SetSize(26, 26)
-        dot:SetPoint("LEFT", 2, 0)
-        dot:SetColorTexture(0.08, 0.05, 0.02, 0.85)
-        dot:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask")
-        row.status = row:CreateTexture(nil, "ARTWORK")
-        row.status:SetSize(20, 20)
-        row.status:SetPoint("CENTER", dot)
-        row.title = ns.PaperText(row, "GameFontBlack", ns.INK)
-        row.title:SetPoint("TOPLEFT", 34, -3)
-        row.title:SetPoint("RIGHT", -4, 0)
+    steps = ns.CreateScrollList(area, NODE_H + GAP, function(row)
+        row.up, row.down = Line(row, true), Line(row, false)
+        local box = CreateFrame("Frame", nil, row, "BackdropTemplate")
+        box:SetPoint("TOPLEFT", 30, -GAP / 2)
+        box:SetPoint("TOPRIGHT", -30, -GAP / 2)
+        box:SetHeight(NODE_H)
+        box:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+        box:EnableMouse(false)
+        row.box = box
+        row.status = box:CreateTexture(nil, "ARTWORK")
+        row.status:SetSize(24, 24)
+        row.status:SetPoint("LEFT", 10, 0)
+        row.title = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        row.title:SetPoint("TOPLEFT", 42, -7)
+        row.title:SetPoint("RIGHT", -10, 0) -- la etiqueta aun no existe: Update lo ancla a ella
+        row.title:SetJustifyH("LEFT")
         row.title:SetWordWrap(false)
-        row.info = ns.PaperText(row, "GameFontBlackSmall", ns.INK_LIGHT)
-        row.info:SetPoint("TOPLEFT", row.title, "BOTTOMLEFT", 0, -2)
-        row.info:SetPoint("RIGHT", -4, 0)
+        row.info = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.info:SetPoint("TOPLEFT", row.title, "BOTTOMLEFT", 0, -3)
+        row.info:SetPoint("RIGHT", -10, 0)
+        row.info:SetJustifyH("LEFT")
         row.info:SetWordWrap(false)
+        row.info:SetTextColor(0.72, 0.7, 0.65)
+        -- La elegida: franja dorada a la izquierda, fondo mas claro y halo dorado alrededor
+        row.accent = box:CreateTexture(nil, "ARTWORK")
+        row.accent:SetPoint("TOPLEFT", 3, -3)
+        row.accent:SetPoint("BOTTOMLEFT", 3, 3)
+        row.accent:SetWidth(4)
+        row.accent:SetColorTexture(1, 0.78, 0.2, 1)
+        row.glow = row:CreateTexture(nil, "BACKGROUND", nil, 1)
+        row.glow:SetPoint("TOPLEFT", box, "TOPLEFT", -6, 6)
+        row.glow:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", 6, -6)
+        row.glow:SetColorTexture(1, 0.75, 0.2, 0.22)
+        -- Etiqueta a la derecha: "Siguiente" en el paso que te toca, la marca en los hechos
+        row.tag = box:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        row.tag:SetPoint("TOPRIGHT", -10, -8)
+        local hl = box:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(1, 0.85, 0.5, 0.06)
+        row.hl = hl
         row:SetScript("OnClick", function(self)
+            if not self.questID then return end
             if ns.LinkQuestOnModifiedClick(self.questID) then return end
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_QUEST_LIST_SELECT) end
+            panel.stepping = false
             panel:Select(self.questID)
         end)
         row:SetScript("OnEnter", function(self)
+            if not self.questID then return end
+            self.hl:Show()
             local status, reason = ns.QuestStatus(self.questID)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(self.title:GetText(), 1, 0.82, 0)
+            GameTooltip:SetText(ns.QuestTitle(self.questID), 1, 0.82, 0)
             GameTooltip:AddLine(ns.StatusMarkup(status, 16) .. " " .. ns.STATUS_COLOR[status].light
                 .. L["STATUS_" .. status] .. (reason and (": " .. reason) or "") .. "|r")
             GameTooltip:AddLine(L.CLICK_DETAILS, 0.5, 0.8, 1)
             GameTooltip:Show()
         end)
-        row:SetScript("OnLeave", GameTooltip_Hide)
+        row:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
+        hl:Hide()
     end, function(row, item)
+        local function Color(tex, col, a) tex:SetColorTexture(col[1], col[2], col[3], a or 0.9) end
+        row.questID = item.id
+        row.up:SetShown(not item.first)
+        row.down:SetShown(not item.last)
+        Color(row.up, item.prevDone and GREEN or GREY)
+        Color(row.down, item.done and GREEN or GREY)
+        local selected = item.id ~= nil and item.id == panel.questID
+        local border = selected and GOLD or item.done and GREEN or item.current and GOLD or GREY
+        if selected then
+            row.box:SetBackdropColor(0.22, 0.15, 0.05, 0.97)
+        else
+            row.box:SetBackdropColor(0.06, 0.04, 0.02, 0.82)
+        end
+        row.box:SetBackdropBorderColor(border[1], border[2], border[3], (selected or item.current) and 1 or 0.7)
+        row.accent:SetShown(selected)
+        row.glow:SetShown(selected)
+        row.tag:SetText(item.done and ("|cff60e060" .. L.STATUS_COMPLETED .. "|r")
+            or item.current and ("|cffffd100" .. L.ATTUNE_NEXT .. "|r") or "")
+        row.title:ClearAllPoints()
+        if item.level then -- primer paso: el nivel, con tu nivel debajo
+            row.status:SetTexture("Interface\\Icons\\Achievement_Level_60")
+            row.status:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            row.title:SetPoint("TOPLEFT", 42, -7)
+            row.title:SetPoint("RIGHT", row.tag, "LEFT", -6, 0)
+            row.title:SetText(L.ATTUNE_LEVEL:format(item.level))
+            row.title:SetTextColor(item.done and 0.55 or 1, item.done and 0.9 or 0.82, item.done and 0.45 or 0)
+            row.info:SetText(L.ATTUNE_YOUR_LEVEL:format(UnitLevel("player")))
+            return
+        end
+        row.status:SetTexCoord(0, 1, 0, 1)
+        row.title:SetPoint("TOPLEFT", 42, -7)
+        row.title:SetPoint("RIGHT", row.tag, "LEFT", -6, 0)
         local id = item.id
-        local q = ns.Quests[id] or {}
-        row.questID = id
-        row.selected:SetShown(id == panel.questID)
         ns.SetStatusIcon(row.status, ns.QuestStatus(id))
-        local title = ns.QuestTitle(id)
         local where = ns.QuestWhere(id, 14)
-        row.title:SetText(item.n .. ". " .. (where and (where .. " ") or "") .. title)
+        row.title:SetText(item.n .. ". " .. (where and (where .. " ") or "") .. ns.QuestTitle(id))
+        if selected then row.title:SetTextColor(1, 1, 1)
+        elseif item.done then row.title:SetTextColor(0.55, 0.9, 0.45)
+        else row.title:SetTextColor(1, 0.82, 0) end
+        local q = ns.Quests[id] or {}
         local starts = ns.QuestPlaces(id, "starts")[1]
         local info = L.LEVEL .. " " .. (q.level or "?")
         if starts then info = info .. SEP .. L.STARTS .. " " .. ns.PlaceName(starts) end
@@ -849,24 +900,42 @@ function ns.CreateAttunePanel(leftPage, rightPage)
         local a = raid.attunement
         local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(a.item) or a.itemName
         key:SetText(L.RAID_ATTUNE_KEY:format(name))
-        -- Bandas: el aviso de Blizzard; mazmorras: basta con que la lleve uno
-        warn.text:SetText(L[a.warning or "ATTUNE_ONE_KEY"])
-        warn:SetHeight(warn.text:GetStringHeight() + 14)
-        local items = {}
+        -- Mazmorras: basta con que la lleve uno. Bandas: sin aviso (la cadena se ve abajo)
+        warn:SetShown(not a.warning)
+        area:ClearAllPoints()
+        area:SetPoint("BOTTOMRIGHT")
+        if a.warning then
+            area:SetPoint("TOPLEFT", key, "BOTTOMLEFT", 0, -6)
+        else
+            warn.text:SetText(L.ATTUNE_ONE_KEY)
+            warn:SetHeight(warn.text:GetStringHeight() + 14)
+            area:SetPoint("TOPLEFT", warn, "BOTTOMLEFT", 2, -6)
+        end
         faction:Sync()
         local side = ns.FactionFilter and ns.FactionFilter() or UnitFactionGroup("player")
-        for n, id in ipairs(ns.RaidAttunement(raid, side) or {}) do
-            items[n] = { n = n, id = id }
+        local ids = ns.RaidAttunement(raid, side) or {}
+        -- Arriba, el nivel minimo del primer paso; luego cada paso, con el siguiente por hacer en dorado
+        local items, current = {}, nil
+        local first = ns.Quests[ids[1] or 0] or {}
+        local need = first.minLevel or first.level
+        if need then
+            items[1] = { level = need, done = UnitLevel("player") >= need, first = true }
         end
+        for n, id in ipairs(ids) do
+            local done = ns.QuestStatus(id) == ns.STATUS_COMPLETED
+            local prev = items[#items]
+            local it = { n = n, id = id, done = done, prevDone = prev and prev.done, first = #items == 0 }
+            if not done and not current then current, it.current = id, true end
+            items[#items + 1] = it
+        end
+        if #items > 0 then items[#items].last = true end
+        if items[1] and items[1].level and not items[1].done then items[1].current = true end
         -- Sin paso elegido (o de la otra faccion): el primero sin hacer
         local found = false
-        for _, it in ipairs(items) do if it.id == self.questID then found = true end end
-        if not found then
-            self.questID = nil
-            for _, it in ipairs(items) do
-                if ns.QuestStatus(it.id) ~= ns.STATUS_COMPLETED then self.questID = it.id break end
-            end
-            self.questID = self.questID or (items[1] and items[1].id)
+        for _, it in ipairs(items) do if it.id and it.id == self.questID then found = true end end
+        if not found and not (self.stepping and self.questID) then
+            self.stepping = false
+            self.questID = current or ids[1]
         end
         steps:SetItems(items)
         self.items = items
@@ -919,7 +988,7 @@ local function CreatePage(parent, section)
     ns.AddTooltip(iconButton, L.TAB_OVERVIEW)
     page.title = page:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     page.title:SetPoint("TOPLEFT", iconButton, "TOPRIGHT", 2, -17)
-    page.title:SetPoint("RIGHT", page, "LEFT", 380, 0)
+    page.title:SetPoint("RIGHT", page, "LEFT", ns.TITLE_RIGHT or 316, 0) -- a la derecha, las flechas (UI/MainFrame.lua)
     page.title:SetJustifyH("LEFT")
     page.title:SetWordWrap(false)
     page.title:SetTextColor(unpack(ns.TITLE_LIGHT))
@@ -947,7 +1016,7 @@ local function CreatePage(parent, section)
     local right = CreateFrame("Frame", nil, page)
     right:SetPoint("TOPLEFT", spine + 20, -24)
     right:SetPoint("BOTTOMRIGHT", -26, 18)
-    page.panels = { overview = CreateOverview(right), loot = CreateLoot(right), model = CreateModel(right),
+    page.panels = { overview = CreateOverview(right), loot = CreateLoot(right, section), model = CreateModel(right),
         map = CreateMapPanel(page), attune = ns.CreateAttunePanel(left, right), sets = ns.CreateSetsPanel(right) }
 
     -- Pestanas del borde derecho, las del Diario (como las del libro de mazmorras)
@@ -1079,27 +1148,68 @@ function ns.CreateRaidsSection(parent)
         end
         home.list:SetItems(rows)
         home.empty:SetShown(#cards == 0)
-        local first = ns.Raids and ns.Raids[1]
-        home.subtitle:SetText(first and L.RAID_OPENS:format(ns.FormatRaidDate(first.unlock)) or "")
-        home.countRaid = first
+        -- La proxima que abre, con su fecha y cuenta atras; si ya estan todas abiertas, cuantas hay
+        local next, open = nil, 0
+        for _, raid in ipairs(ns.Raids or {}) do
+            local left = ns.RaidSecondsLeft(raid)
+            if left and left > 0 then next = next or raid else open = open + 1 end
+        end
+        home.subtitle:SetText(next and L.RAID_OPENS:format(ns.FormatRaidDate(next.unlock)) or L.RAID_OPEN_COUNT:format(open))
+        home.countRaid = next or false -- false, no nil (el marco de los tests se inventa los campos nil)
         home.UpdateCountdown()
     end
 
     function section:Crumbs()
         if not self.raid then return end
         local raid = self.raid
+        -- Como en Mazmorras: la banda con el desplegable de todas y el jefe con el de los suyos
+        local function Entry(text, id, action)
+            return { text = text, id = id, func = function() ns.ui.nav.key = nil; action() end }
+        end
         local crumbs = { { name = ns.DungeonName(raid), OnClick = function()
             section.boss, section.tab = nil, "overview"
             ns.RefreshUI()
+        end, listFunc = function()
+            local list = {}
+            for i, r in ipairs(ns.Raids) do
+                list[i] = Entry(ns.DungeonName(r), i, function() section:Open(r) end)
+            end
+            return list
         end } }
         local boss = self.boss and raid.bosses[self.boss]
-        if boss then crumbs[2] = { name = BossName(boss) } end
+        if boss then crumbs[2] = { name = BossName(boss), listFunc = function()
+            local list = {}
+            for i, b in ipairs(raid.bosses) do
+                list[i] = Entry(BossName(b), i, function() section.boss = i; ns.RefreshUI() end)
+            end
+            return list
+        end } end
         if self.tab == "map" then crumbs[#crumbs + 1] = { name = L.MAP } end
         return crumbs
     end
 
     function section:Home()
         self.raid, self.boss = nil, nil
+    end
+
+    -- Otra banda en la misma pestana (si la tiene; si no, SetRaid vuelve al Resumen)
+    function section:Open(raid)
+        self.raid, self.boss = raid, nil
+        if self.tab == "map" then self.tab = "overview" end
+        ns.RefreshUI()
+    end
+
+    -- Flechas de anterior y siguiente de la barra de arriba (UI/MainFrame.lua), como en Mazmorras
+    section.stepTitles = { L.PREV_RAID, L.NEXT_RAID }
+    function section:CanStep() return self.raid ~= nil end
+    function section:Neighbour(delta)
+        for i, r in ipairs(ns.Raids) do
+            if r == self.raid then return ns.Raids[i + delta] end
+        end
+    end
+    function section:Step(delta)
+        local r = self:Neighbour(delta)
+        if r then self:Open(r) end
     end
 
     return section

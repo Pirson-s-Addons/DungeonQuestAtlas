@@ -215,6 +215,12 @@ Niveles, facciones, recompensas, experiencia, jefes y botín salen del cliente d
 Las descripciones de las misiones se recogen en el juego: `/dqa collect on`, abre las misiones y entrégalas, y `/dqa export` las da como tabla Lua. ¡Se aceptan pull requests!
 </details>
 
+## Créditos de los mapas
+
+Los mapas de mazmorras y bandas son obra de **Santiago Reyes**, parte de su proyecto cartográfico *Atlas de Azeroth: Forever*. Se usan con su permiso.
+
+🌎 https://sreyesmaps.com/
+
 <br/>
 
 <p align="center"><a href="https://github.com/Pirson-s-Addons"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/.github/main/profile/assets/readme-footer-es.svg" width="100%" alt="Parte de Pirson's Addons. Ver todos los addons."/></a></p>

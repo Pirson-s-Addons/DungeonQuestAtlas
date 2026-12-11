@@ -33,7 +33,10 @@ local PAGES = {
     { key = "BOSSES", art = "BRD", action = function() ns.ShowBoss(CurrentDungeon(), 1) end },
     { key = "WORLDMAP", art = "ST", action = OpenWorldMap },
     { key = "PROGRESS", art = "ULDA", action = function() ns.ShowSection("dungeons") end },
-    { key = "LOOT", art = "SCHOLO", action = function() ns.ShowSection("dungeons") end },
+    { key = "LOOT", art = "SCHOLO", action = function() -- el buscador de botin (ahora dentro de Filtros)
+        ns.ShowSection("dungeons")
+        ns.SetFilter("loot", true)
+    end },
     { key = "RUNS", art = "GNOMER", action = function() ns.ToggleRunHistory() end },
     { key = "JOURNEYS", art = "RFK", action = function() ns.ShowSection("journeys") end },
     { key = "REPUTATIONS", art = "STRAT_LIVE", action = function() ns.ShowSection("reputations") end },

@@ -134,7 +134,7 @@ local function CreateGeneral()
     Checkbox("mapEntrancesContinent", L.MAP_ENTRANCES_CONTINENT, L.MAP_ENTRANCES_CONTINENT_TOOLTIP, -277,
         EntrancesChanged):SetPoint("TOPLEFT", X + 300, -277)
     -- Desplegable con etiqueta a la izquierda: options = { { valor, texto }, ... }
-    local function Dropdown(key, label, tooltip, y, options)
+    local function Dropdown(key, label, tooltip, y, options, onChange)
         local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         fs:SetPoint("TOPLEFT", X + 4, y)
         fs:SetText(label)
@@ -154,6 +154,7 @@ local function CreateGeneral()
                 info.func = function()
                     db[key] = o[1]
                     UIDropDownMenu_SetText(dd, o[2])
+                    if onChange then onChange(o[1]) end
                 end
                 UIDropDownMenu_AddButton(info)
             end
@@ -173,6 +174,22 @@ local function CreateGeneral()
         { "auto", L.LANG_AUTO },
         { "en", L.LANG_ENGLISH },
     })
+    -- Idioma de la ventana, a la derecha de la guia (antes en la barra de la ventana)
+    local languages = { { "auto", L.LANG_AUTO } }
+    for _, lang in ipairs(ns.LANGUAGES) do languages[#languages + 1] = { lang[1], lang[2] } end
+    local language = Dropdown("language", L.WINDOW_LANGUAGE, L.LANGUAGE_TOOLTIP, -337, languages, ns.SetLanguage)
+    UIDropDownMenu_SetWidth(language, 130)
+    local languageRefresh = language.Refresh
+    language.Refresh = function(self)
+        if not db.language then db.language = "auto" end
+        languageRefresh(self)
+    end
+    for _, region in ipairs({ panel:GetRegions() }) do
+        if region.GetText and region:GetText() == L.WINDOW_LANGUAGE then
+            region:ClearAllPoints()
+            region:SetPoint("TOPLEFT", X + 300, -337)
+        end
+    end
     -- Los dos tamanos lado a lado: abajo ya no cabe nada
     local function Px(v) return tostring(math.floor(v + 0.5)) end
     Slider("pinSize", L.PIN_SIZE, L.PIN_SIZE_TOOLTIP, -422, 10, 32, 1, Px, ns.ApplyPinSize):SetWidth(190)
@@ -494,17 +511,18 @@ local function CreateAdventurePanel()
     Columns("gridDungeons", L.TAB_DUNGEONS, -320)
     Columns("gridRaids", L.TAB_RAIDS, -360)
     Columns("gridEvents", L.TAB_EVENTS, -400)
-    Separator(panel, -440)
+    Columns("gridPvP", L.TAB_PVP, -440)
+    Separator(panel, -480)
 
     panel:SetScript("OnShow", Refresh)
     local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     reset:SetSize(180, 26)
-    reset:SetPoint("TOPLEFT", X, -453)
+    reset:SetPoint("TOPLEFT", X, -493)
     reset:SetText(L.DEFAULTS)
     reset:SetScript("OnClick", function()
         local grids = db.gridDungeons ~= ns.DEFAULTS.gridDungeons or db.gridRaids ~= ns.DEFAULTS.gridRaids
-            or db.gridEvents ~= ns.DEFAULTS.gridEvents
-        for _, key in ipairs({ "rpgAccount", "rpgShowQuests", "onyxiaIcon", "tierIcon", "legacyShield", "gridDungeons", "gridRaids", "gridEvents" }) do
+            or db.gridEvents ~= ns.DEFAULTS.gridEvents or db.gridPvP ~= ns.DEFAULTS.gridPvP
+        for _, key in ipairs({ "rpgAccount", "rpgShowQuests", "onyxiaIcon", "tierIcon", "legacyShield", "gridDungeons", "gridRaids", "gridEvents", "gridPvP" }) do
             db[key] = ns.DEFAULTS[key]
         end
         Refresh()
@@ -951,6 +969,7 @@ function ns.CreateOptions()
         logo = ns.LOGO,
         github = "https://github.com/Pirson-s-Addons/DungeonQuestAtlas",
         issues = ns.ISSUES_URL,
+        credits = { { L.MAP_CREDIT_LINK, ns.MAP_CREDIT_URL } }, -- mapas de Santiago Reyes, con su permiso
         curseforge = "https://www.curseforge.com/wow/addons/dungeon-quest-atlas",
         commands = ns.CommandList(),
     })

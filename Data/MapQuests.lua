@@ -23,8 +23,8 @@ ns.MapQuests = {
     },
     -- Totems de The Twin Bears (FDJ 2.1.7, marcados por un jugador).
     BLACKMAW = {
-        [4] = { { 0.438, 0.445, "Totem of Ursol", { 92066, "loot", item = 249693 } } },
-        [5] = { { 0.477, 0.513, "Totem of Ursoc", { 92066, "loot", item = 249694 } } },
+        [4] = { { 0.431, 0.448, "Totem of Ursol", { 92066, "loot", item = 249693 } } },
+        [5] = { { 0.461, 0.507, "Totem of Ursoc", { 92066, "loot", item = 249694 } } },
     },
     DM_N = {
         [1] = {
@@ -90,28 +90,28 @@ ns.MapQuests = {
     -- oeste cae a 0,01 de nuestra entrada)
     SHAPERS = {
         [1] = {
-            { 0.031, 0.413, "Western Gates", { 95925, "use" } },
-            { 0.211, 0.463, "Unearthed Stone Watcher", { 95925, "use" } },
-            { 0.513, 0.295, "Regrowth Vestibule", { 95925, "use" } },
-            { 0.477, 0.506, "Achromatic Crystal", { 95925, "use" } },
-            { 0.730, 0.591, "Pillar of Assimilation", { 95925, "use" } },
+            { 0.022, 0.405, "Western Gates", { 95925, "use" } },
+            { 0.164, 0.465, "Unearthed Stone Watcher", { 95925, "use" } },
+            { 0.494, 0.287, "Regrowth Vestibule", { 95925, "use" } },
+            { 0.455, 0.510, "Achromatic Crystal", { 95925, "use" } },
+            { 0.731, 0.600, "Pillar of Assimilation", { 95925, "use" } },
         },
     },
     KROLDOK = {
         [1] = {
-            { 0.692, 0.492, "Tunk", { 94980, "loot", item = 267138 }, { 94973, "loot", item = 267137 } },
-            { 0.430, 0.494, "Zalfan Moonshadow", { 96771 } },
+            { 0.692, 0.494, "Tunk", { 94980, "loot", item = 267138 }, { 94973, "loot", item = 267137 } },
+            { 0.432, 0.496, "Zalfan Moonshadow", { 96771 } },
         },
     },
     EXCAVATION = {
         [1] = {
-            { 0.262, 0.668, "Ardin Grassman", { 95647, "end" }, { 95809, "start" } },
-            { 0.074, 0.497, "Daewyn Songblade", { 95772, "end" }, { 95795, "start" } },
+            { 0.262, 0.666, "Ardin Grassman", { 95647, "end" }, { 95809, "start" } },
+            { 0.074, 0.494, "Daewyn Songblade", { 95772, "end" }, { 95795, "start" } },
         },
     },
     LORDAERON = {
         [1] = {
-            { 0.609, 0.262, "Captain Truman", { 95250, "start", "end" } },
+            { 0.611, 0.271, "Captain Truman", { 95250, "start", "end" } },
         },
     },
     RFK = {

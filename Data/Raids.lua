@@ -45,8 +45,11 @@ ns.Raids = {
             ruRU = "Глубины Курганов", koKR = "무덤 심연", zhCN = "古冢深渊", zhTW = "古塚深淵" },
         -- Jefes del cliente (su logro), en ese orden: Chillhowl sustituye a "Deepscar Matriarch" de
         -- la demo de septiembre. El orden de muerte aun no se sabe.
-        -- Portal: de ForeverDungeonJournal 3.0.6 (una sola fuente, coordenadas redondas): por confirmar en el juego
+        -- Tres entradas (guia de Wowhead, 11-12): Monte Hyjal (la misma que da ForeverDungeonJournal 3.0.6),
+        -- Cuna del Invierno (junto al intendente de The Watchers) y por dentro de Bastion Fauce Negra (sin
+        -- coordenadas). La puerta se abre con el Broche de los Guardianes.
         entrance = { mapID = 2482, x = 70.0, y = 62.0 }, -- Monte Hyjal
+        extraEntrances = { { mapID = 1452, x = 52.8, y = 40.4 } }, -- Cuna del Invierno
         zone = "hyjal", bossSource = "beta",
         bosses = {
             { name = "Chillhowl", npcID = 259867, display = 141938, loot = {
@@ -79,14 +82,14 @@ ns.Raids = {
                 { 279311, 5 }, { 279319, 5 }, { 278992 }, { 279511 }, { 279512 },
                 { 12717 }, { 279308 }, { 279322 }, { 279298 }, { 279310 },
                 { 279301 }, { 17414 }, { 22393 }, { 17683 }, { 279304, 25 },
-                { 275985, probable = true }, { 279302, probable = true }, { 279321, probable = true },
+                { 275985 }, { 279302, probable = true }, { 279321, probable = true }, { 18291 },
             } },
         } },
     { key = "HYJAL", name = "Hyjal Summit", size = 20, unlock = "2026-12-09", unlockAt = 1796857200, isForever = true, bossCount = 13,
         names = { esES = "La Cima Hyjal", deDE = "Hyjalgipfel", frFR = "Sommet d’Hyjal", itIT = "Sommità di Hyjal",
             ptBR = "Pico Hyjal", ruRU = "Вершина Хиджала", koKR = "하이잘 정상", zhCN = "海加尔峰", zhTW = "海加爾山之巔" },
-        -- Portal: de ForeverDungeonJournal 3.0.6 (una sola fuente, coordenadas redondas): por confirmar en el juego
-        entrance = { mapID = 2482, x = 85.0, y = 33.0 }, -- Monte Hyjal
+        -- Portal: guia de Wowhead (11-12), cerca de Nordrassil; ForeverDungeonJournal 3.0.6 lo ponia en 85, 33
+        entrance = { mapID = 2482, x = 89.0, y = 32.0 }, -- Monte Hyjal
         zone = "hyjal", bossSource = "beta",
         bosses = {
             { name = "Bandalar", npcID = 249790, display = 136071, loot = {

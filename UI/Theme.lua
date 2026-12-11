@@ -569,7 +569,7 @@ function ns.MakeBannerCard(card, title, topRight, bottomLeft, bottomRight)
     band:SetHeight(34)
     band:SetColorTexture(1, 1, 1, 1)
     if CreateColor and band.SetGradient then
-        band:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0), CreateColor(0, 0, 0, 0.85))
+        band:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0), CreateColor(0, 0, 0, 0.7))
     else
         band:SetColorTexture(0, 0, 0, 0.6)
     end
@@ -589,6 +589,29 @@ function ns.MakeBannerCard(card, title, topRight, bottomLeft, bottomRight)
             region:SetPoint(spot[2], spot[3], spot[4])
         end
     end
+end
+
+-- Tarjetas de las cuadriculas al pasar el raton: borde dorado (no azul) y luz dorada suave. Sin mover la tarjeta: al moverse, el raton salia de ella y volvia a
+-- entrar sin parar. Se llama al final de cada CreateCard (HookScript no pisa sus OnEnter)
+function ns.AddCardHover(card)
+    if not card.HookScript then return end
+    for _, region in ipairs({ card:GetRegions() }) do -- el resaltado del Diario (azul), en oro
+        if region.GetDrawLayer and region:GetDrawLayer() == "HIGHLIGHT" and region.SetVertexColor then
+            region:SetDesaturated(true)
+            region:SetVertexColor(1, 0.86, 0.55)
+            region:SetAlpha(0.45) -- sutil: un borde calido, no un bloque dorado
+        end
+    end
+    -- Luz dorada suave sobre la ilustracion, solo con el raton encima (sin animaciones: con
+    -- SetToFinalAlpha al reves se quedaba encendida en todas y en blanco en algunas)
+    local light = card:CreateTexture(nil, "ARTWORK", nil, 7)
+    light:SetAllPoints(card.art or card)
+    light:SetColorTexture(1, 0.8, 0.45, 0.05)
+    light:SetBlendMode("ADD")
+    light:Hide()
+    card:HookScript("OnEnter", function() light:Show() end)
+    card:HookScript("OnLeave", function() light:Hide() end)
+    card:HookScript("OnHide", function() light:Hide() end)
 end
 
 -- ns.IsBannerCard: para los tests

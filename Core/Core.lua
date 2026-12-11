@@ -15,7 +15,7 @@ local DB_VERSION = 5
 local DEFAULTS = {
     minimap = { hide = false },
     scale = 1,
-    gridDungeons = 3, gridRaids = 3, gridEvents = 3, -- tarjetas por fila (ns.GridLayout)
+    gridDungeons = 2, gridRaids = 2, gridEvents = 2, gridPvP = 2, -- tarjetas por fila (ns.GridLayout)
     theme = "light", -- tema de la ventana: "light" (pergamino) o "dark" (UI/Theme.lua)
     hideCompleted = false,
     questFrequency = {}, -- [questID] = 1 diaria, 2 semanal (lo ve el registro al cogerla)

@@ -66,7 +66,8 @@ local function UrlBox(panel, y, label, url)
     return y - 32
 end
 
--- info: { name, listName, logo, github, curseforge, commands = { { "/cmd", desc }, ... } }
+-- info: { name, listName, logo, github, curseforge, issues, credits = { { etiqueta, url }, ... },
+--         commands = { { "/cmd", desc }, ... } }
 -- listName: nombre para la lista de Opciones si el completo no cabe.
 -- Registra la categoria raiz y la devuelve para colgar de ella los ajustes.
 function ns.CreateAbout(info)
@@ -110,6 +111,7 @@ function ns.CreateAbout(info)
     y = UrlBox(body, y, "GitHub", info.github)
     y = UrlBox(body, y, "CurseForge", info.curseforge)
     if info.issues then y = UrlBox(body, y, L.BUG_REPORT, info.issues) end
+    for _, credit in ipairs(info.credits or {}) do y = UrlBox(body, y, credit[1], credit[2]) end
     y = SectionHeader(body, y - 14, L.COMMANDS)
 
     for _, entry in ipairs(info.commands) do

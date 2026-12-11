@@ -28,7 +28,7 @@ ns.Bosses = {
     -- Abierta desde el 07-11-2026: jefes en el orden del juego, npcID y retratos de Wowhead Forever; botin visto hasta ahora.
     -- probable = true: de la misma tanda del cliente (276732-276746 y el conjunto Defias Enforcer), sin ver caer aun.
     ALCAZ = {
-        { name = "Overseer Wrex", npcID = 255391, level = 50, loot = { { 276733 }, { 276734 }, { 276732 } } },
+        { name = "Overseer Wrex", npcID = 255391, level = 50, loot = { { 263992, 12.29 }, { 276733 }, { 276734 }, { 276732 } } },
         { name = "The Questioner", npcID = 256236, display = 140092, level = 51, loot = { { 276742 }, { 276743 }, { 276741 }, { 274029, quest = true } } },
         { name = "Tidemistress Ca'zass", npcID = 255997, display = 4973, level = 50, loot = { { 276735 }, { 276736 }, { 276737, probable = true }, { 273883, quest = true } } },
         { name = "Katerina the Cleaner", npcID = 257016, display = 2317, level = 52, loot = { { 276739 }, { 276738 }, { 276740 } } },
@@ -47,7 +47,7 @@ ns.Bosses = {
         { name = "Elder Shaman Bloodmane", npcID = 247209, display = 130440, level = 59, loot = { { 280068 }, { 280069 }, { 280070 }, { 276893, quest = true }, { 286415, quest = true } } },
         { name = "Blackmaw Behemoth", npcID = 247207, display = 130436, level = 59, loot = { { 280065 }, { 280066 }, { 280067 } } },
         { name = "Unbound Spirit", npcID = 247231, display = 131644, level = 59, loot = { { 280071 }, { 280073 }, { 280072 } } },
-        { name = "Varrox Bleakhoof", npcID = 247234, display = 130447, level = 60, loot = { { 280074 }, { 280075 }, { 280076 } } },
+        { name = "Varrox Bleakhoof", npcID = 247234, display = 130447, level = 60, loot = { { 249692, 4.63, quest = true }, { 280074 }, { 280075 }, { 280076 } } },
         { name = "Trash mobs", kind = "trash", loot = { { 287036, mobs = "Legashi Ritualist" }, { 287032 }, { 287034 }, { 287028 }, { 251453, mobs = "Legashi Summoner" }, { 287029, mobs = "Blackmaw Berserker / Blackmaw Thrall" }, { 287030, mobs = "Legashi Subjugator" }, { 287033, mobs = "Blackmaw Devotee / Blackmaw Berserker / Legashi Slayer" }, { 252893 }, { 287031 }, { 287035 } } },
         -- Raro de Forever en la entrada de la cueva, dentro de la mazmorra.
         { name = "Sabella No-Eyes", npcID = 269151, kind = "rare", loot = { { 280083 }, { 280084 } } },
@@ -76,7 +76,7 @@ ns.Bosses = {
         { name = "War Handler Ashka", npcID = 259281, display = 141443, level = 43, loot = { { 275001 }, { 275002 }, { 275003 } } },
         { name = "Nar'gurk", npcID = 258964, display = 141215, level = 44, loot = { { 275005 }, { 275004 }, { 275006 }, { 267104, quest = true } } },
         { name = "Bossman Toof", npcID = 264773, display = 14424, level = 42, loot = { { 286430 }, { 286429 }, { 286428 } } },
-        { name = "Overlord Mugg", npcID = 258968, display = 141218, level = 45, loot = { { 275009 }, { 275007 }, { 275010 }, { 275008, probable = true }, { 267086, quest = true } } },
+        { name = "Overlord Mugg", npcID = 258968, display = 141218, level = 45, loot = { { 271721, 14.91 }, { 275009 }, { 275007 }, { 275010 }, { 275008, probable = true }, { 267086, quest = true } } },
         { name = "Kroog", npcID = 262716, kind = "rare", level = 41, loot = { { 279863 }, { 279857 } } },
         { name = "Trash mobs", kind = "trash", loot = { { 287014, probable = true }, { 287012, probable = true }, { 287013, probable = true }, { 287008 }, { 287010 }, { 287007, mobs = "Twilight Grunt / Twilight Lieutenant / Redridge Prisoner" }, { 287009 }, { 287011 }, { 287015 }, { 287016 } } },
     },
@@ -145,10 +145,10 @@ ns.Bosses = {
         { name = "Recipes & Patterns", kind = "recipes", loot = { { 11813, from = { 1 } }, { 11610, from = { 5 } }, { 11207, from = { 10 } }, { 11611, from = { 28 } }, { 11614, from = { 28 } }, { 11615, from = { 28 } }, { 16049, from = { 28 } }, { 16048, from = { 28 } }, { 18654, from = { 28 } }, { 16053, from = { 28 } }, { 18661, from = { 28 } }, { 273122, 0.9, from = { 22 } } } },
     },
     DM_E = {
-        { name = "Pusillin", npcID = 14354, display = 7552, level = 57, loot = { { 18267, 83 }, { 18249, 100 }, { 18316 }, { 18320 } } },
+        { name = "Pusillin", npcID = 14354, display = 7552, level = 57, loot = { { 18261, 38.31, quest = true }, { 18267, 83 }, { 18249, 100 }, { 18316 }, { 18320 } } },
         { name = "Zevrim Thornhoof", npcID = 11490, display = 11335, level = 57, loot = { { 18319, 10.1 }, { 18313, 19.1 }, { 18323, 19.1 }, { 18308, 24.5 }, { 18306, 24.8 } } },
-        { name = "Hydrospawn", npcID = 13280, display = 5489, level = 57, loot = { { 18317, 18.9 }, { 18322, 19.6 }, { 18324, 9.7 }, { 19268, 1.2 }, { 18305, 24.2 }, { 18307, 23.6 }, { 7091 } } },
-        { name = "Lethtendris", npcID = 14327, display = 14378, level = 57, loot = { { 18325, 28.6 }, { 18311, 9.4 }, { 18301, 27.9 }, { 18302, 28.7 } } },
+        { name = "Hydrospawn", npcID = 13280, display = 5489, level = 57, loot = { { 18299, 3.97, quest = true }, { 18317, 18.9 }, { 18322, 19.6 }, { 18324, 9.7 }, { 19268, 1.2 }, { 18305, 24.2 }, { 18307, 23.6 }, { 7091 } } },
+        { name = "Lethtendris", npcID = 14327, display = 14378, level = 57, loot = { { 18426, 33.74, quest = true }, { 18325, 28.6 }, { 18311, 9.4 }, { 18301, 27.9 }, { 18302, 28.7 } } },
         { name = "Alzzin the Wildshaper", npcID = 11492, display = 14416, level = 58, loot = { { 18328, 19 }, { 18312, 18.7 }, { 18309, 18.7 }, { 18326, 18.7 }, { 18327, 18.7 }, { 18318, 18.5 }, { 18321, 18.9 }, { 18310, 19 }, { 18314, 19 }, { 18315, 19 } } },
         { name = "Trash mobs", kind = "trash", loot = { { 18289, 1.7 }, { 18296, 0.6 }, { 18298, 0.7 }, { 18295, 1.3 }, { 18333 }, { 18334 }, { 18332 }, { 18255 }, { 18297 }, { 18337, 0.8 }, { 18338, 0.9 }, { 18339, 1 }, { 18340, 1.2 }, { 18343, 1.1 }, { 18344, 0.9 }, { 18354, 24.3 }, { 18450, 9.9 }, { 18451, 9.1 }, { 18458, 9 }, { 18459, 9.6 }, { 18460, 9.4 }, { 18462, 9.2 }, { 18463, 9.1 }, { 18464, 9.4 }, { 18493, 6 }, { 18494, 6.8 }, { 18496, 6.5 }, { 18497, 5.9 }, { 18498, 6.8 } } },
         -- 0.5: se invoca con el Brasero en la sala de Alzzin (trozos del amuleto de Valthalak).
@@ -157,7 +157,7 @@ ns.Bosses = {
     },
     DM_N = {
         { name = "Guard Mol'dar", npcID = 14326, display = 11561, level = 59, loot = { { 18494, 6.7 }, { 18493, 6.5 }, { 18496, 6.4 }, { 18497, 5.5 }, { 18498, 6.2 }, { 18450, 8.1 }, { 18458, 7.9 }, { 18459, 8.2 }, { 18451, 7.7 }, { 18462, 7.8 }, { 18463, 7.7 }, { 18464, 8.2 }, { 18460, 7.9 }, { 18250, 14.1 }, { 18268, 48.2 } } },
-        { name = "Stomper Kreeg", npcID = 14322, display = 11545, level = 59, loot = { { 18425, 57.1 }, { 18269 }, { 18284 }, { 18287 }, { 18288 }, { 9260 } } },
+        { name = "Stomper Kreeg", npcID = 14322, display = 11545, level = 59, loot = { { 4595, 9.61 }, { 18425, 57.1 }, { 18269 }, { 18284 }, { 18287 }, { 18288 }, { 9260 } } },
         { name = "Guard Fengus", npcID = 14321, display = 11561, level = 59, loot = { { 18450, 12.7 }, { 18458, 10.3 }, { 18459, 12.7 }, { 18451, 11.8 }, { 18462, 12.9 }, { 18463, 10.5 }, { 18464, 13 }, { 18460, 12.5 }, { 18250, 13.4 }, { 18266, 1.1 } } },
         { name = "Guard Slip'kik", npcID = 14323, display = 11561, level = 59, loot = { { 18494, 7 }, { 18493, 5.5 }, { 18496, 6.7 }, { 18497, 5.8 }, { 18498, 7.3 }, { 18450, 8.6 }, { 18458, 8.3 }, { 18459, 7.7 }, { 18451, 8.1 }, { 18462, 7.5 }, { 18463, 8.6 }, { 18464, 7.7 }, { 18460, 7.8 }, { 18250, 13.6 } } },
         { name = "Knot Thimblejack's Cache", kind = "object", level = 50, loot = { { 18414, 1.7 }, { 18517, 1.6 }, { 18518, 1.3 }, { 18519, 2.1 }, { 18415, 12.1 }, { 18416, 12.3 }, { 18417, 12.5 }, { 18418, 11.3 }, { 18514, 10.8 }, { 18515, 12.8 }, { 18516, 12.5 }, { 18258 }, { 18240, 34.3 } } },

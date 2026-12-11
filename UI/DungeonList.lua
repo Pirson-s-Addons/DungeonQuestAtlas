@@ -31,7 +31,7 @@ local function CreateCard(row, onSelect)
     shade:SetAllPoints(card.art)
     if CreateColor and shade.SetGradient then
         shade:SetColorTexture(1, 1, 1, 1)
-        shade:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0.85), CreateColor(0, 0, 0, 0.1))
+        shade:SetGradient("VERTICAL", CreateColor(0, 0, 0, 0.6), CreateColor(0, 0, 0, 0)) -- el arte, mas vivo
     else
         shade:SetColorTexture(0, 0, 0, 0.35)
     end
@@ -39,6 +39,13 @@ local function CreateCard(row, onSelect)
     hl:SetAllPoints()
     ns.SetEJTexture(hl, "DungeonButtonHighlight")
     hl:SetBlendMode("ADD")
+    -- Completada (todas sus misiones): el marco brilla en dorado
+    card.doneGlow = card:CreateTexture(nil, "OVERLAY", nil, -1)
+    card.doneGlow:SetAllPoints()
+    ns.SetEJTexture(card.doneGlow, "DungeonButtonHighlight")
+    card.doneGlow:SetBlendMode("ADD")
+    card.doneGlow:SetVertexColor(1, 0.75, 0.2)
+    card.doneGlow:SetAlpha(0.55)
 
     -- Nombre centrado y grande, en la fuente de los titulos de la Guia (Morpheus
     -- en los idiomas que la tienen)
@@ -148,6 +155,7 @@ local function CreateCard(row, onSelect)
     if BANNER then
         ns.MakeBannerCard(card, TITLE, card.progress, card.info, card.xp)
     end
+    ns.AddCardHover(card) -- se ilumina y sube al pasar el raton
     return card
 end
 
@@ -167,12 +175,15 @@ local function UpdateCard(card, d)
     local progress = ""
     if total > 0 then
         local icon = done == total and ns.StatusMarkup(ns.STATUS_COMPLETED, 14) or ns.StatusMarkup(ns.STATUS_AVAILABLE, 14)
-        progress = icon .. " " .. (done == total and GREEN or "|cffffffff") .. done .. "/" .. total .. "|r"
+        -- Con el emblema de la faccion de las misiones contadas, delante
+        local faction = ns.FactionFilter() or UnitFactionGroup("player")
+        progress = icon .. " " .. ns.FactionMarkup(faction, 15) .. " " .. (done == total and GREEN or "|cffffffff") .. done .. "/" .. total .. "|r"
     elseif ns.char.unlocked[d.key] then
         -- Sin misiones para este personaje: la marca de hecha al matar a su jefe final
         progress = ns.StatusMarkup(ns.STATUS_COMPLETED, 14) .. " " .. GREEN .. L.LAST_BOSS_KILLED .. "|r"
     end
     card.progress:SetText(progress)
+    card.doneGlow:SetShown(total > 0 and done == total and not ns.IsDungeonLocked(d))
     local p = ns.PredictXP(d, ns.FactionFilter())
     local chip = card.xp
     local locked = ns.IsDungeonLocked(d)

@@ -380,7 +380,8 @@ local function CreateDetail(parent)
             -- Cualquier paso abre su hoja, tambien los de fuera de la mazmorra
             -- (Data/Quests.lua los trae con su inicio y final para marcarlos)
             b:SetScript("OnClick", function(self)
-                if not ns.LinkQuestOnModifiedClick(self.questID) then ns.ShowQuest(self.questID) end
+                -- detail.onStep: quien monta la hoja decide (el requisito de acceso la abre ahi mismo)
+                if not ns.LinkQuestOnModifiedClick(self.questID) then (detail.onStep or ns.ShowQuest)(self.questID) end
             end)
             links[i] = b
         end
@@ -878,7 +879,7 @@ function ns.CreateQuestPanel(left, right)
     function panel:Refresh()
         local ids = {}
         if self.dungeon then
-            ids = ns.DungeonQuests(self.dungeon, ns.FactionFilter(), ns.db.hideCompleted)
+            ids = ns.CollapseChains(ns.DungeonQuests(self.dungeon, ns.FactionFilter(), ns.db.hideCompleted))
         end
         -- Sin mision elegida: la primera que te queda por hacer (o la primera).
         -- Una elegida que los filtros ocultan (un paso ya completado de su

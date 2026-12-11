@@ -86,6 +86,23 @@ local SECTIONS = {
     { key = "tutorials", label = "TAB_TUTORIALS", create = "CreateTutorialsSection" },
 }
 
+-- Pestanas de abajo: 5 grupos. Los de dos secciones llevan arriba un selector entre ellas
+-- (UpdateSwitch); Tutoriales va en el "?" de la barra del titulo
+local GROUPS = {
+    { key = "start", label = "TAB_START", sections = { "journeys", "events" } },
+    { key = "dungeons", label = "TAB_DUNGEONS", sections = { "dungeons" } },
+    { key = "raids", label = "TAB_RAIDS", sections = { "raids" } },
+    { key = "character", label = "TAB_CHARACTER", sections = { "reputations", "pvp" } },
+    { key = "collection", label = "TAB_COLLECT", sections = { "collect", "wardrobe" } },
+}
+local function GroupOf(section)
+    for _, g in ipairs(GROUPS) do
+        if tContains(g.sections, section) then return g end
+    end
+end
+local SECTION_LABEL = {}
+for _, sec in ipairs(SECTIONS) do SECTION_LABEL[sec.key] = sec.label end
+
 function ns.GetSearch()
     return filters.search
 end
@@ -142,14 +159,49 @@ local function UpdateNav(d, map, boss)
     SetNav("dungeons>" .. d.key .. ">" .. (map and "map" or tostring(boss)), crumbs)
 end
 
-local function SelectTab(name)
-    for _, sec in ipairs(SECTIONS) do
-        local tab = ui.tabs[sec.key]
-        if PanelTemplates_SelectTab and PanelTemplates_DeselectTab then
-            if sec.key == name then PanelTemplates_SelectTab(tab) else PanelTemplates_DeselectTab(tab) end
+-- Selector entre las dos secciones del grupo, arriba (donde iba el idioma); las migas
+-- se estrechan para dejarle sitio
+local function UpdateSwitch(group)
+    local show = group and #group.sections > 1
+    for i, b in ipairs(ui.switch) do
+        local key = show and group.sections[i]
+        b:SetShown(key and true or false)
+        if key then
+            b.section = key
+            b:SetText(L[SECTION_LABEL[key]])
+            b:SetWidth(b:GetFontString():GetStringWidth() + 28)
+            local on = key == (ns.char.section or "dungeons")
+            b:SetBackdropColor(0, 0, 0, on and 0.75 or 0.45)
+            b:SetBackdropBorderColor(on and 1 or 0.45, on and 0.82 or 0.45, on and 0 or 0.45)
+            b:GetFontString():SetTextColor(on and 1 or 0.7, on and 0.82 or 0.7, on and 0 or 0.7)
         end
-        tab.selected = sec.key == name
     end
+    -- Las migas acaban antes del selector (si no, su fondo lo tapa)
+    if ui.nav and not ui.nav.fallback then
+        -- Hasta el selector o, sin el, hasta el buscador (anclada: sin depender de medir)
+        ui.nav:ClearAllPoints()
+        ui.nav:SetPoint("TOPLEFT", frame, "TOPLEFT", 61, -22)
+        -- Por la esquina de arriba (RIGHT fijaria tambien el centro vertical y cambiaria el alto):
+        -- la barra empieza 9 px por encima del buscador y 7 por encima del selector
+        ui.nav:SetPoint("TOPRIGHT", show and ui.switch[1] or ui.search, "TOPLEFT", -10, show and 7 or 9)
+        ui.nav:SetHeight(34)
+    end
+end
+
+local function SelectTab(name)
+    local group = GroupOf(name)
+    if group then
+        ns.char.lastInGroup = ns.char.lastInGroup or {}
+        ns.char.lastInGroup[group.key] = name
+    end
+    for _, g in ipairs(GROUPS) do
+        local tab = ui.tabs[g.key]
+        if PanelTemplates_SelectTab and PanelTemplates_DeselectTab then
+            if g == group then PanelTemplates_SelectTab(tab) else PanelTemplates_DeselectTab(tab) end
+        end
+        tab.selected = g == group
+    end
+    UpdateSwitch(group)
 end
 
 local function SelectSideTab(name)
@@ -198,13 +250,46 @@ function ns.StepDungeon(delta)
     end
 end
 
+-- Las flechas sirven a Mazmorras y a las secciones con paginas (Bandas): sec:Neighbour(delta)
+-- da la anterior o la siguiente y sec:Step(delta) la abre; sec.stepTitles, los tooltips
+local function StepSection()
+    local key = ns.char.section or "dungeons"
+    if key == "dungeons" then return nil end
+    local sec = ui.sections and ui.sections[key]
+    return sec and sec.Neighbour and sec
+end
+
+-- Las flechas van en la cabecera de la pagina izquierda, a la derecha del nombre (el libro de
+-- Mazmorras o la pagina de la banda): asi se ve que pasan a la mazmorra o banda de al lado
+ns.TITLE_RIGHT = 316 -- el nombre acaba antes de las flechas
+local function PlaceArrows(host)
+    if ui.prevDungeon.host == host then return end
+    ui.prevDungeon.host = host
+    ui.nextDungeon:ClearAllPoints()
+    ui.nextDungeon:SetPoint("TOPLEFT", host, "TOPLEFT", 352, -18)
+    ui.prevDungeon:ClearAllPoints()
+    ui.prevDungeon:SetPoint("RIGHT", ui.nextDungeon, "LEFT", 2, 0)
+    for _, b in ipairs({ ui.prevDungeon, ui.nextDungeon }) do
+        b:SetParent(host)
+        b:SetFrameLevel(host:GetFrameLevel() + 20)
+    end
+end
+
 local function UpdateDungeonArrows()
-    local shown = (ns.char.section or "dungeons") == "dungeons" and (ns.char.view == "dungeon" or ns.char.view == "map")
+    local sec = StepSection()
+    PlaceArrows(sec and sec.page or ui.book)
+    local shown
+    if sec then
+        shown = sec:CanStep()
+    else
+        shown = (ns.char.section or "dungeons") == "dungeons" and (ns.char.view == "dungeon" or ns.char.view == "map")
+    end
     ui.prevDungeon:SetShown(shown)
     ui.nextDungeon:SetShown(shown)
     if shown then
-        ui.prevDungeon:SetEnabled(NeighbourDungeon(-1) ~= nil)
-        ui.nextDungeon:SetEnabled(NeighbourDungeon(1) ~= nil)
+        local find = sec and function(d) return sec:Neighbour(d) end or NeighbourDungeon
+        ui.prevDungeon:SetEnabled(find(-1) ~= nil)
+        ui.nextDungeon:SetEnabled(find(1) ~= nil)
     end
 end
 
@@ -230,7 +315,8 @@ function ns.RefreshUI()
     ui.book:SetShown(not home and not map)
     ui.map:SetShown(map and true or false)
     local list = ns.FilterDungeons(filters)
-    ui.pending:SetText(L.DUNGEON_COUNT:format(#list) .. "   |cffffd100" .. L.MM_PENDING:format(ns.PendingInRange()) .. "|r")
+    ui.pending:SetText("|cffffffff" .. L.GREETING:format(UnitName("player") or "") .. "|r   " .. L.DUNGEON_COUNT:format(#list)
+        .. "   |cffffd100" .. L.MM_PENDING:format(ns.PendingInRange()) .. "|r")
 
     if home then
         local rpg = ns.IsRPGMode()
@@ -239,21 +325,22 @@ function ns.RefreshUI()
         ui.onyxia:Update()
         ui.tier:Update()
         ui.tier:ClearAllPoints() -- a la izquierda de Onyxia, o en su sitio si no sale
-        ui.tier:SetPoint("RIGHT", ui.lootButton, "LEFT", ui.onyxia:IsShown() and -74 or -40, 0)
+        ui.tier:SetPoint("RIGHT", ui.onyxia:IsShown() and ui.onyxia or ui.history, "LEFT", -6, 0)
         if rpg then ui.journey:Update() end
         -- Buscador de botin (UI/LootSearch.lua) en lugar de las tarjetas
         -- Conjuntos de tier (UI/TierSets.lua): otra pagina en lugar de las tarjetas
         local tiers = filters.tiers and ns.TierIconShown() and true or false
-        local loot = not tiers and filters.loot and true or false
-        ui.lootButton:SetChecked(loot)
+        -- Un solo buscador: si ninguna mazmorra casa con lo escrito, busca objetos
+        local text = filters.search or ""
+        local loot = not tiers and (filters.loot or (#text >= ns.LOOT_MIN_SEARCH and #list == 0)) and true or false
         ui.gridArea:SetShown(not loot and not tiers)
         ui.lootSearch:SetShown(loot)
         ui.tierPage:SetShown(tiers)
         if tiers then ui.tierPage:Refresh() end
-        -- Texto fijo: "Ocultas (3)", no el de las casillas marcadas
-        ui.hiddenButton:OverrideText(L.HIDDEN_MENU:format(filters.hiddenCount or 0))
-        ui.hiddenButton:SetShown(not loot and not tiers)
-        ui.gridButton:SetShown(not loot and not tiers)
+        -- Texto fijo: "Filtros (2)" con los que hay puestos
+        local n = (filters.myRange and 1 or 0) + (filters.faction and 1 or 0) + ((filters.kind or "all") ~= "all" and 1 or 0)
+            + (filters.loot and 1 or 0)
+        ui.filterButton:OverrideText(n > 0 and ("%s (%d)"):format(L.FILTERS, n) or L.FILTERS)
         if loot then ui.lootSearch:Refresh() end
         ui.grid:Refresh(list)
         ui.noResults:SetShown(not loot and not tiers and #list == 0)
@@ -429,7 +516,7 @@ local function CreateNav()
     local ok, nav = pcall(CreateFrame, "Frame", nil, frame, "NavBarTemplate")
     if ok and nav and NavBar_Initialize and nav.home then
         nav:SetPoint("TOPLEFT", 61, -22)
-        nav:SetSize(340, 34)
+        nav:SetSize(560, 34) -- hasta el idioma: con 340, un nombre largo escondia "Principal"
         NavBar_Initialize(nav, "NavButtonTemplate", { name = L.HOME, OnClick = NavHome }, nav.home, nav.overflow)
         return nav
     end
@@ -460,11 +547,16 @@ local function CreateDungeonArrow(delta, page, title)
     button:SetPushedTexture(path .. "Down")
     button:SetDisabledTexture(path .. "Disabled")
     button:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-    button:SetScript("OnClick", function() ns.StepDungeon(delta) end)
+    button:SetScript("OnClick", function()
+        local sec = StepSection()
+        if sec then sec:Step(delta) else ns.StepDungeon(delta) end
+    end)
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText(title)
-        local d = ns.NeighbourDungeon(delta)
+        local sec = StepSection()
+        GameTooltip:SetText(sec and sec.stepTitles[delta < 0 and 1 or 2] or title)
+        local d
+        if sec then d = sec:Neighbour(delta) else d = ns.NeighbourDungeon(delta) end
         if d then GameTooltip:AddLine(ns.DungeonName(d), 1, 1, 1) end
         GameTooltip:Show()
     end)
@@ -484,29 +576,32 @@ local function CreateTopBar()
     search:HookScript("OnTextChanged", function(self) ns.SetFilter("search", self:GetText()) end)
     ns.AddTooltip(search, L.SEARCH_TOOLTIP)
 
-    -- Idioma de la ventana: el del juego o cualquiera de los 20
-    local language = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
-    language:SetWidth(140)
-    language:SetPoint("RIGHT", search, "LEFT", -12, 0)
-
-    -- Mazmorra anterior y siguiente, entre las migas y el idioma
-    ui.nextDungeon = CreateDungeonArrow(1, "Next", L.NEXT_DUNGEON)
-    ui.nextDungeon:SetPoint("RIGHT", language, "LEFT", -4, 0)
-    ui.prevDungeon = CreateDungeonArrow(-1, "Prev", L.PREV_DUNGEON)
-    ui.prevDungeon:SetPoint("RIGHT", ui.nextDungeon, "LEFT", 0, 0)
-    if language.SetupMenu then
-        language:SetupMenu(function(_, root)
-            if root.SetScrollMode then root:SetScrollMode(22 * 16) end
-            local function Radio(code, text)
-                root:CreateRadio(text, function() return (ns.db.language or "auto") == code end,
-                    function() ns.SetLanguage(code) end)
-            end
-            Radio("auto", L.LANG_AUTO)
-            for _, lang in ipairs(ns.LANGUAGES) do Radio(lang[1], lang[2]) end
+    -- Selector entre las dos secciones de un grupo (Inicio, Personaje, Coleccion), a la
+    -- izquierda del buscador. El idioma de la ventana va en Opciones > General
+    ui.switch = {}
+    for i = 2, 1, -1 do
+        -- Pestanas planas (fondo oscuro, borde dorado en la elegida), no botones rojos
+        local b = CreateFrame("Button", nil, frame, "BackdropTemplate")
+        b:SetHeight(24)
+        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+        b:SetNormalFontObject("GameFontNormal")
+        b:SetText(" ")
+        b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+        b:SetFrameLevel(frame:GetFrameLevel() + 30) -- encima de las migas
+        if i == 2 then b:SetPoint("RIGHT", search, "LEFT", -14, 0) else b:SetPoint("RIGHT", ui.switch[2], "LEFT", -2, 0) end
+        b:SetScript("OnClick", function(self)
+            if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB) end
+            ns.ShowSection(self.section)
         end)
+        b:Hide()
+        ui.switch[i] = b
     end
-    ns.AddTooltip(language, L.LANGUAGE_TOOLTIP)
-    ui.search, ui.language = search, language
+
+    -- Mazmorra o banda anterior y siguiente: las coloca PlaceArrows en la cabecera de la pagina
+    ui.nextDungeon = CreateDungeonArrow(1, "Next", L.NEXT_DUNGEON)
+    ui.prevDungeon = CreateDungeonArrow(-1, "Prev", L.PREV_DUNGEON)
+    ui.search = search
 end
 
 -- Portada: titulo "Mazmorras", filtros a la derecha y la cuadricula
@@ -522,9 +617,19 @@ local function CreateHome(area)
     band:SetHeight(54)
     band:SetColorTexture(0, 0, 0, 0.45)
 
+    -- Saludo: la cara del personaje con aro dorado a la izquierda del titulo
+    local face = home:CreateTexture(nil, "ARTWORK")
+    face:SetSize(42, 42)
+    face:SetPoint("TOPLEFT", 16, -6)
+    SetPortraitTexture(face, "player")
+    local ring = home:CreateTexture(nil, "OVERLAY")
+    ring:SetPoint("CENTER", face)
+    ring:SetSize(54, 54)
+    ring:SetTexture("Interface\\Common\\GoldRing")
+    home:HookScript("OnShow", function() SetPortraitTexture(face, "player") end)
     local title = home:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
     ns.SetTitleFont(title, 24)
-    title:SetPoint("TOPLEFT", 20, -10)
+    title:SetPoint("TOPLEFT", face, "TOPRIGHT", 10, -4)
     title:SetText(L.TAB_DUNGEONS)
     ui.pending = home:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     ui.pending:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -3)
@@ -547,21 +652,40 @@ local function CreateHome(area)
         end
     end
     filters.started = true
-    local faction = ns.CreateFactionToggle(home, 24)
-    local kind = FilterDropdown(home, 170, { { "all", L.KIND_ALL }, { "classic", L.KIND_CLASSIC },
-        { "forever", L.KIND_FOREVER } }, "kind")
-    kind:SetPoint("TOPRIGHT", -18, -14)
-    faction:SetPoint("RIGHT", kind, "LEFT", -14, 0)
-    local rangeLabel = home:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    rangeLabel:SetPoint("RIGHT", faction, "LEFT", -12, 0)
-    rangeLabel:SetText(L.MY_RANGE)
-    local range = CreateFrame("CheckButton", nil, home, "UICheckButtonTemplate")
-    range:SetSize(26, 26)
-    range:SetPoint("RIGHT", rangeLabel, "LEFT", 0, 0)
-    range:SetChecked(filters.myRange)
-    range:SetScript("OnClick", function(self) ns.SetFilter("myRange", self:GetChecked() and true or false) end)
-    ns.AddTooltip(range, L.MY_RANGE_TOOLTIP)
-    ui.range, ui.kind, ui.faction = range, kind, faction
+    -- Un solo boton "Filtros" (Mi nivel, faccion, tipo, buscar objetos y ocultas); las tarjetas
+    -- por fila y el idioma, en Opciones
+    local filterButton = CreateFrame("DropdownButton", nil, home, "WowStyle1DropdownTemplate")
+    filterButton:SetWidth(150)
+    filterButton:SetPoint("TOPRIGHT", -18, -14)
+    if filterButton.SetupMenu then
+        filterButton:SetupMenu(function(_, root)
+            root:CreateCheckbox(L.MY_RANGE, function() return filters.myRange end,
+                function() ns.SetFilter("myRange", not filters.myRange) end)
+            root:CreateDivider()
+            for _, o in ipairs({ { "Both", L.FACTION_ALL }, { "Alliance", L.FACTION_ALLIANCE }, { "Horde", L.FACTION_HORDE } }) do
+                root:CreateRadio(o[2], function() return (filters.faction or "Both") == o[1] end,
+                    function() ns.SetFilter("faction", o[1] ~= "Both" and o[1] or nil) end)
+            end
+            root:CreateDivider()
+            for _, o in ipairs({ { "all", L.KIND_ALL }, { "classic", L.KIND_CLASSIC }, { "forever", L.KIND_FOREVER } }) do
+                root:CreateRadio(o[2], function() return filters.kind == o[1] end, function() ns.SetFilter("kind", o[1]) end)
+            end
+            root:CreateDivider()
+            root:CreateCheckbox(L.LOOT_SEARCH, function() return filters.loot end, function()
+                filters.tiers = nil
+                ns.SetFilter("loot", not filters.loot or nil)
+            end)
+            local hidden = root:CreateButton(L.HIDDEN_MENU:format(filters.hiddenCount or 0))
+            hidden:CreateCheckbox(L.HIDE_SHOW, function() return filters.showHidden end,
+                function() ns.SetFilter("showHidden", not filters.showHidden or nil) end)
+            hidden:CreateCheckbox(L.HIDE_OUTLEVELED, function() return ns.db.hideOutleveled end,
+                function() ns.db.hideOutleveled = not ns.db.hideOutleveled; ns.RefreshUI() end)
+            hidden:CreateCheckbox(L.HIDE_DONE_DUNGEONS, function() return ns.db.hideDoneDungeons end,
+                function() ns.db.hideDoneDungeons = not ns.db.hideDoneDungeons; ns.RefreshUI() end)
+            hidden:CreateButton(L.HIDE_RESET, function() wipe(ns.char.hiddenDungeons); ns.RefreshUI() end)
+        end)
+    end
+    ui.filterButton = filterButton
 
     local gridArea = CreateFrame("Frame", nil, home)
     gridArea:SetPoint("TOP", 0, -72)
@@ -573,52 +697,15 @@ local function CreateHome(area)
     lootArea:SetAllPoints(gridArea)
     ui.lootSearch = ns.CreateLootSearch(lootArea, filters)
 
-    -- Arriba, entre el titulo y los filtros: el buscador de botin (interruptor) y
-    -- el menu de las mazmorras ocultas
-    local lootButton = CreateFrame("CheckButton", nil, home, "UICheckButtonTemplate")
-    lootButton:SetSize(26, 26)
-    lootButton:SetPoint("RIGHT", range, "LEFT", -150, 0)
-    lootButton:SetScript("OnClick", function(self)
-        if self:GetChecked() then filters.tiers = nil end
-        ns.SetFilter("loot", self:GetChecked() and true or nil)
-    end)
-    ns.AddTooltip(lootButton, L.LOOT_SEARCH_TOOLTIP)
-    local lootLabel = home:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    lootLabel:SetPoint("LEFT", lootButton, "RIGHT", 0, 0)
-    lootLabel:SetText(L.LOOT_SEARCH)
-    ui.lootButton = lootButton
-    ns.CreateRunHistoryButton(home):SetPoint("RIGHT", lootButton, "LEFT", -6, 0)
+    -- A la izquierda de Filtros: historial de partidas, requisito de Onyxia y conjuntos de tier
+    ui.history = ns.CreateRunHistoryButton(home)
+    ui.history:SetPoint("RIGHT", filterButton, "LEFT", -12, 0)
     ui.onyxia = ns.CreateOnyxiaButton(home) -- requisito de acceso de Onyxia (UI/Raids.lua)
-    ui.onyxia:SetPoint("RIGHT", lootButton, "LEFT", -40, 0)
+    ui.onyxia:SetPoint("RIGHT", ui.history, "LEFT", -6, 0)
     ui.tier = ns.CreateTierButton(home) -- conjuntos de tier (UI/TierSets.lua)
-    ui.tier:SetPoint("RIGHT", lootButton, "LEFT", -74, 0)
     local tierArea = CreateFrame("Frame", nil, home)
     tierArea:SetAllPoints(gridArea)
     ui.tierPage = ns.CreateTierPage(tierArea)
-    local hiddenButton = CreateFrame("DropdownButton", nil, home, "WowStyle1DropdownTemplate")
-    hiddenButton:SetWidth(130)
-    hiddenButton:SetPoint("TOPRIGHT", -18, -40)
-    if hiddenButton.SetupMenu then
-        hiddenButton:SetupMenu(function(_, root)
-            root:CreateCheckbox(L.HIDE_SHOW, function() return filters.showHidden end,
-                function() ns.SetFilter("showHidden", not filters.showHidden or nil) end)
-            root:CreateCheckbox(L.HIDE_OUTLEVELED, function() return ns.db.hideOutleveled end,
-                function() ns.db.hideOutleveled = not ns.db.hideOutleveled; ns.RefreshUI() end)
-            root:CreateCheckbox(L.HIDE_DONE_DUNGEONS, function() return ns.db.hideDoneDungeons end,
-                function() ns.db.hideDoneDungeons = not ns.db.hideDoneDungeons; ns.RefreshUI() end)
-            root:CreateButton(L.HIDE_RESET, function() wipe(ns.char.hiddenDungeons); ns.RefreshUI() end)
-        end)
-    end
-    -- HookScript: el menu tiene su propio OnEnter (el brillo del boton)
-    hiddenButton:HookScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:SetText(L.HIDDEN_TOOLTIP, nil, nil, nil, nil, true)
-        GameTooltip:Show()
-    end)
-    hiddenButton:HookScript("OnLeave", GameTooltip_Hide)
-    ui.hiddenButton = hiddenButton
-    ui.gridButton = ns.CreateGridColumnsButton(home, "gridDungeons") -- tarjetas por fila
-    ui.gridButton:SetPoint("RIGHT", hiddenButton, "LEFT", -8, 0)
     ui.noResults = home:CreateFontString(nil, "OVERLAY", "GameFontDisableLarge")
     ui.noResults:SetPoint("CENTER", 0, -20)
     ui.noResults:SetText(L.NO_RESULTS)
@@ -659,7 +746,7 @@ local function CreateBook(area)
     ns.AddTooltip(iconButton, L.TAB_OVERVIEW)
     ui.title = book:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     ui.title:SetPoint("TOPLEFT", iconButton, "TOPRIGHT", 2, -17)
-    ui.title:SetPoint("RIGHT", book, "LEFT", 380, 0)
+    ui.title:SetPoint("RIGHT", book, "LEFT", ns.TITLE_RIGHT, 0)
     ui.title:SetJustifyH("LEFT")
     ui.title:SetWordWrap(false)
     ui.title:SetTextColor(unpack(ns.TITLE_LIGHT))
@@ -728,7 +815,7 @@ local TAB_MAX_W = math.floor((FRAME_W - 11 - (#SECTIONS - 1) * 3 - 10) / #SECTIO
 local function CreateTabs()
     ui.tabs = {}
     local previous
-    for i, sec in ipairs(SECTIONS) do
+    for i, sec in ipairs(GROUPS) do
         local tab = CreateFrame("Button", "DungeonQuestAtlasFrameTab" .. i, frame, "PanelTabButtonTemplate")
         tab:SetText(L[sec.label])
         -- Todas caben bajo la ventana: las largas se recortan ("Registro de...",
@@ -750,7 +837,8 @@ local function CreateTabs()
         end
         tab:SetScript("OnClick", function()
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB) end
-            ns.ShowSection(sec.key)
+            local last = ns.char.lastInGroup and ns.char.lastInGroup[sec.key]
+            ns.ShowSection(tContains(sec.sections, last) and last or sec.sections[1])
         end)
         ui.tabs[sec.key] = tab
         previous = tab
@@ -836,7 +924,9 @@ local function CreateMainFrame()
     frame:SetSize(FRAME_W, FRAME_H)
     local w = ns.db.window
     frame:SetPoint(w.point or "CENTER", UIParent, w.relPoint or "CENTER", w.x or 0, w.y or 0)
-    frame:SetFrameStrata("HIGH")
+    -- DIALOG (como otros diarios de mazmorras): con HIGH, una ventana DIALOG de otro addon nos tapaba.
+    -- Con SetToplevel, la ultima pulsada queda encima
+    frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -888,6 +978,15 @@ local function CreateMainFrame()
     theme:SetSize(22, 22)
     theme:SetPoint("RIGHT", cog, "LEFT", -2, 0)
     theme:SetFrameLevel(cog:GetFrameLevel())
+    -- "?" de Tutoriales, a la izquierda del tema
+    local help = CreateFrame("Button", nil, frame)
+    help:SetSize(22, 22)
+    help:SetPoint("RIGHT", theme, "LEFT", -2, 0)
+    help:SetFrameLevel(cog:GetFrameLevel())
+    help:SetNormalTexture("Interface\\Common\\help-i")
+    help:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    help:SetScript("OnClick", function() ns.ShowSection("tutorials") end)
+    ns.AddTooltip(help, L.TAB_TUTORIALS)
     local themeIcon = theme:CreateTexture(nil, "ARTWORK")
     themeIcon:SetAllPoints()
     themeIcon:SetTexture(ns.IMG .. (ns.IsDarkTheme() and "theme_sun" or "theme_moon"))
@@ -982,7 +1081,13 @@ end
 -- una mision o a un jefe, ns.ShowQuest / ns.ShowBoss, van a su pagina)
 function ns.ToggleMainFrame()
     if not frame then CreateMainFrame() end
+    -- La primera vez (y tras la 4.06, que cambio las pestanas): los tutoriales
+    if not frame:IsShown() and not ns.db.tutorialSeen then
+        ns.db.tutorialSeen = true
+        ns.char.section = "tutorials"
+    end
     frame:SetShown(not frame:IsShown())
+    if frame:IsShown() then frame:Raise() end -- encima de las demas ventanas de su capa
 end
 
 -- Salta a una mision (pasos de una cadena)

@@ -191,6 +191,7 @@ local function CreateCard(row, onSelect)
         onSelect(self.bg)
     end)
     if BANNER then ns.MakeBannerCard(card, TITLE, card.size, card.levels) end
+    ns.AddCardHover(card) -- se ilumina y sube al pasar el raton
     return card
 end
 
@@ -266,7 +267,6 @@ function ns.CreatePvPSection(parent)
     rankText:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 1, -10)
     local homeFaction = ns.CreateFactionToggle(home, 22)
     homeFaction:SetPoint("TOPRIGHT", -20, -40)
-    ns.CreateGridColumnsButton(home, "gridPvP"):SetPoint("RIGHT", homeFaction, "LEFT", -12, 0)
 
     COLS, CARD_W, CARD_H, GAP_X, TITLE, OFFSET_X, BANNER = ns.GridLayout("gridPvP", HEADER_H + 8)
     local gridArea = CreateFrame("Frame", nil, home)

@@ -203,10 +203,10 @@ ns.Reputations = {
             { 98908, 200, 60, "H" }, { 98919, 200, 60, "H" } },
         icons = { "inv_tabard_darkspearc60", "inv_bannerpvp_01" } },
     -- Icono: carceleros elfos de la noche: llave (sin icono propio)
-    { id = 2819, group = "new", name = "The Watchers", rewards = 18,
+    { id = 2819, group = "new", name = "The Watchers", raid = "BARROW", rewards = 19,
         vendor = { mapID = 1452, x = 52.8, y = 40.4, name = "Nelanna Keeneye" },
         items = { [5] = { 275968, 275969, 275970, 275971 }, [6] = { 275972, 275973, 275974, 275975, 277153,
-            277519 }, [7] = { 275976, 275977, 275979, 275980 }, [8] = { 275981, 275982, 275983, 275984 } },
+            277519 }, [7] = { 275976, 275977, 275979, 275980 }, [8] = { 275981, 275982, 275983, 275984, 280579 } }, -- 280579: Gray Warden Saber Mount (guia de Wowhead, 10-12)
         quests = { { 97267, 1500, 60 } },
         icons = { "inv_misc_key_03" } },
     -- Icono: exploradores (sin icono propio)
