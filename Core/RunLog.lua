@@ -71,12 +71,18 @@ ns.REAL_NONE = {
     DM_N = { ["Guard Mol'dar"] = true, ["Stomper Kreeg"] = true, ["Guard Fengus"] = true, ["Guard Slip'kik"] = true,
         ["Captain Kromcrush"] = true, ["Cho'Rush the Observer"] = true },
     SHAPERS = { Cinder = true, Bolt = true, Snowtalon = true, Vitrix = true },
-    ST = { Gasher = true, Hukku = true, Loro = true, Mijan = true, Zolo = true, ["Zul'Lor"] = true },
+    STRAT_LIVE = { ["Crimson Hammersmith"] = true },
+    STRAT_UD = { ["Black Guard Swordsmith"] = true },
+    ST = { Gasher = true, Hukku = true, Loro = true, Mijan = true, Zolo = true, ["Zul'Lor"] = true,
+        ["Ogom the Wretched"] = true }, -- se pelea con Jammal'an: una sola moneda (ns.REAL_WITH)
     BRD = { ["High Interrogator Gerstahn"] = true, ["Lord Roccor"] = true, ["Houndmaster Grebmar"] = true,
         ["Gorosh the Dervish"] = true, ["Grizzle"] = true, ["Eviscerator"] = true, ["Ok'thor the Breaker"] = true,
         ["Anub'shiah"] = true, ["Hedrum the Creeper"] = true, ["Pyromancer Loregrain"] = true, ["Warder Stilgiss"] = true,
         ["Ribbly Screwspigot"] = true, ["Plugger Spazzring"] = true, ["Princess Moira Bronzebeard"] = true },
 }
+
+-- Si el cadaver que la lleva es el del companero, se apunta al jefe que cuenta
+ns.REAL_WITH = { ["Ogom the Wretched"] = "Jammal'an the Prophet" }
 
 function ns.RealDayStart()
     local now, left = Now(), nil
@@ -105,7 +111,7 @@ function ns.RealRecord(d, boss)
     if not (ns.char and d and boss) then return end
     ns.char.reals = ns.char.reals or {}
     ns.char.reals[d.key] = ns.char.reals[d.key] or {}
-    ns.char.reals[d.key][boss.name] = Now()
+    ns.char.reals[d.key][ns.REAL_WITH[boss.name] or boss.name] = Now()
     if ns.RefreshUI then ns.RefreshUI() end
     if ns.RefreshRunTracker then ns.RefreshRunTracker() end
 end

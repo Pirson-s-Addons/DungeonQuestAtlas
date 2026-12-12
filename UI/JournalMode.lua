@@ -23,6 +23,7 @@ local FINAL = {
     RFD = "Amnennar the Coldbringer",
     LORDAERON = "Rath'mael",
     STOCKS = "Bazil Thredd",
+    HYJAL = "The Wild King",
 }
 
 function ns.FinalBoss(d)

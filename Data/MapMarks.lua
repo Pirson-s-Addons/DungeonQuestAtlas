@@ -143,5 +143,13 @@ ns.MapMarks = {
         [1] = { { "down", 0.39, 0.083, 2 } },
         [2] = { { "up", 0.505, 0.352, 1 } },
     },
+    -- Cima Hyjal: entrada y remolinos del dibujo; el agujero de la cascada cae a La Sotoarboleda y, con las
+    -- tres alas hechas, se abre el suelo bajo Bandalar (guias). Como se llega al Pinaculo no esta publicado.
+    HYJAL = {
+        { { "entrance", 0.250, 0.501 }, { "down", 0.563, 0.303, 2 }, { "down", 0.402, 0.575, 3 } },
+        {},
+        { { "up", 0.864, 0.657, 1 } },
+        { { "floor", 0.515, 0.861, 3 } },
+    },
     ONYXIA = { { { "entrance", 0.336, 0.200 } } }, -- el remolino del propio mapa
 }

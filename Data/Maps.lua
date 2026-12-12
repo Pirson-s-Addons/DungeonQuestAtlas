@@ -155,6 +155,19 @@ ns.Maps = {
         { id = "DALARAN1", pins = { { 1, 0.535, 0.502 }, { 7, 0.679, 0.178 } } },
         { id = "DALARAN2", pins = { { 2, 0.528, 0.842 }, { 3, 0.669, 0.503 }, { 4, 0.614, 0.414 }, { 5, 0.417, 0.730 }, { 6, 0.514, 0.549 }, { 8, 0.521, 0.241 } } },
     },
+    -- Cima Hyjal (banda, Data/Raids.lua), de Santiago Reyes: general, La Sotoarboleda, Antecamara
+    -- Esmeralda y Pinaculo de los Suenos. Nadie publica coordenadas: cada jefe va en la sala del dibujo que
+    -- encaja con lo que dicen las guias de conquestcapped.com, warcrafttavern.com y bytetavern.com (12-12-2026).
+    -- Claros: Bandalar (plataforma redonda), Anara, Minderel (arena con agua y hielo), Sylvestris (explanada
+    -- junto al nido), Gharalis (Monolito Hundido), Kathris (Camara Funeraria), Consejo (circulo de runas) y
+    -- Rey Salvaje. Aproximados: Stillwind, Gloomlurker y Nythus. Sin sitio: Time-Lost Battalion (2) y
+    -- Ancient of Decay (8), solo se sabe que estan en el Laberinto Verde.
+    HYJAL = {
+        { id = "HYJAL", pins = { { 1, 0.402, 0.504 }, { 5, 0.283, 0.835 }, { 9, 0.889, 0.497 }, { 11, 0.334, 0.702 }, { 12, 0.205, 0.925 } } },
+        { id = "HYJAL2", pins = { { 3, 0.290, 0.428 }, { 4, 0.790, 0.759 }, { 10, 0.411, 0.395 } } },
+        { id = "HYJAL3", pins = { { 6, 0.593, 0.635 }, { 13, 0.490, 0.630 } } },
+        { id = "HYJAL4", pins = { { 7, 0.513, 0.536 } } },
+    },
     -- Guarida de Onyxia (banda, Data/Raids.lua): el mapa de Blizzard de WoW Classic (uiMap 248,
     -- piezas 448070-448081 de wago.tools) y Onyxia en su aparicion de AzerothCore. A mano: gen.py no lo hace.
     ONYXIA = { { id = 248, pins = { { 1, 0.685, 0.338 } } } },
