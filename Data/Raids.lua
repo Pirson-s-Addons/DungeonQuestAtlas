@@ -51,6 +51,12 @@ ns.Raids = {
         entrance = { mapID = 2482, x = 70.0, y = 62.0 }, -- Monte Hyjal
         extraEntrances = { { mapID = 1452, x = 52.8, y = 40.4 } }, -- Cuna del Invierno
         zone = "hyjal", bossSource = "beta",
+        -- Los tres ultimos jefes, tras la puerta de la Prision de Vord'anaar: se abre con el Broche
+        -- de los Guardianes (los cinco fragmentos de los primeros jefes + Intricate Filigree de la
+        -- intendente de The Watchers, en Honorable). Guias de skycoach, gamingcy y method.gg (11-12) y
+        -- ForeverDungeonJournal 3.0.7; los pasos pueden cambiar. Fragmentos comprobados en Wowhead Forever.
+        gate = { faction = 2819, standing = 6, friendly = 5, bosses = { 4, 7, 8 },
+            shards = { 277172, 277174, 277179, 277175, 277178 }, statuette = 275985, quest = 97267 },
         bosses = {
             { name = "Chillhowl", npcID = 259867, display = 141938, loot = {
                 { 278657, 33.33 }, { 278666, 25 }, { 278611, 16.67 }, { 278616, 16.67 }, { 18204 },
@@ -120,7 +126,7 @@ ns.Raids = {
                 { 278542 }, { 278320 },
             } },
             { name = "Council of Thorns", loot = {
-                { 278443 }, { 278456 }, { 278455 },
+                { 278443 }, { 278456 }, { 278455 }, { 278407, probable = true }, -- 278407: solo ForeverDungeonJournal 3.0.7
             } },
             { name = "The Wild King", npcID = 256409, display = 139553, loot = {
                 { 279026 }, { 279025 }, { 279024 }, { 280213 }, { 278477 },
@@ -179,6 +185,23 @@ ns.Raids = {
             Horde = { 98325, 4903, 4941, 4974, 6566, 6567, 6568, 6569, 6570, 6584, 6582, 6583, 6585, 6601, 6602 } } },
 }
 
+-- Objetos legendarios de Forever (pagina "Objetos legendarios" de Bandas, UI/RaidExtras.lua).
+-- Taldramir: anunciado por Blizzard el 04-11-2026 (bastón de sanador; el tooltip de Wowhead Forever da
+-- sacerdote, chaman y druida). Como se consigue no esta publicado: las pistas son de los ficheros del
+-- juego (icy-veins, warcrafttavern, ForeverDungeonJournal 3.0.7), sin confirmar.
+-- clues: { clave de L, accion } (raid: abre la banda; boss: el jefe de esa banda; zone: su uiMap).
+ns.Legendaries = {
+    { id = 266153, name = "Taldramir, the Whispering Wood", raid = "HYJAL", text = "LEGEND_TALDRAMIR",
+        classes = { "PRIEST", "SHAMAN", "DRUID" },
+        clues = {
+            { "LEGEND_CLUE_RAID", raid = "HYJAL" },
+            { "LEGEND_CLUE_BRANCH", raid = "HYJAL", boss = "Sylvestris Dusksong" },
+            { "LEGEND_CLUE_CENARION", zone = 1450 }, -- Claro de la Luna
+            { "LEGEND_CLUE_UNGORO", zone = 1449 }, -- Crater de Un'Goro
+            { "LEGEND_CLUE_CRAFT" },
+        } },
+}
+
 ns.Upcoming = {
     { season = "spring2027", raids = { 10, 20 }, dungeons = 2 },
     { season = "summer2027", raids = { "revamp", "new" }, dungeons = 2 },
@@ -227,6 +250,10 @@ local attuneQuests = {
     [6585] = { name = "The Test of Skulls, Axtroz", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
     [6601] = { name = "Ascension...", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
     [6602] = { name = "Blood of the Black Dragon Champion", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10182" } },
+    -- Barrow Deeps: la estatuilla que sueltan sus bichos (Wowhead Forever: empieza la mision; entrega,
+    -- ForeverDungeonJournal 3.0.7). +1500 con The Watchers, una vez.
+    [97267] = { name = "Unsullied Owl Statuette", level = 60, minLevel = 60, faction = "Both", starts = { "item:275985" },
+        ends = { "name:Thera Duskwhisper" }, repGain = { 2819, 1500 } },
     -- Llave de Scholomance (Data/Dungeons.lua): niveles, PNJ y orden de AzerothCore
     -- (quest_template, creature_queststarter/ender, PrevQuestID); nombres de Wowhead Forever
     [5092] = { name = "Clear the Way", level = 52, minLevel = 50, faction = "Alliance", starts = { "npc:10838" }, ends = { "npc:10838" } },
@@ -247,6 +274,8 @@ local attuneQuests = {
     [5511] = { name = "The Key to Scholomance", level = 60, minLevel = 55, faction = "Horde", rewards = { 13704 }, starts = { "npc:11057" }, ends = { "npc:11057" } },
 }
 local attunePlaces = {
+    ["item:275985"] = { itemID = 275985 },
+    ["name:Thera Duskwhisper"] = { name = "Thera Duskwhisper", mapID = 1452, x = 52.9, y = 40.4 },
     -- Scholomance: aparicion de AzerothCore (creature.sql) pasada a la zona con UiMapAssignment
     ["npc:10837"] = { npcID = 10837, name = "High Executor Derrington", mapID = 1422, x = 26.5, y = 56.0 },
     ["npc:11056"] = { npcID = 11056, name = "Alchemist Arbington", mapID = 1422, x = 42.7, y = 83.8 },

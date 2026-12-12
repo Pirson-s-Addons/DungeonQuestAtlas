@@ -340,6 +340,7 @@ ns.On("ENCOUNTER_END", function(encounterID, name, _, _, success)
         tostring(ns.PlainText(success)))
     if ns.PlainText(success) == 1 then
         ns.MarkBossKilled(nil, ns.PlainText(name), ns.PlainText(encounterID), "encuentro")
+        if ns.OnRaidEncounter then ns.OnRaidEncounter(ns.PlainText(name)) end -- bandas (UI/RaidExtras.lua)
     end
 end)
 

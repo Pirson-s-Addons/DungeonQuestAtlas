@@ -281,11 +281,12 @@ function ns.LootCategory(itemID)
     local _, _, _, equipLoc, _, classID = instant(itemID)
     if classID == 2 then return "weapons" end
     if classID == 9 then return "recipes" end
+    if equipLoc == "INVTYPE_RELIC" then return "relics" end -- idolos, libros y totems
     if classID == 4 then return ACCESSORY[equipLoc] and "accessories" or "armor" end
     if classID then return "other" end
 end
 ns.LOOT_FILTERS = { { "all", "LOOT_ALL" }, { "weapons", "LOOT_WEAPONS" }, { "armor", "LOOT_ARMOR" },
-    { "accessories", "LOOT_ACCESSORIES" }, { "sets", "LOOT_SETS" }, { "recipes", "RECIPES" }, { "other", "LOOT_OTHER" } }
+    { "accessories", "LOOT_ACCESSORIES" }, { "relics", "LOOT_RELICS" }, { "sets", "LOOT_SETS" }, { "recipes", "RECIPES" }, { "other", "LOOT_OTHER" } }
 
 -- Lo que se ve a la derecha de un objeto: su %, o "Probable" si nadie lo ha visto caer aun
 function ns.LootExtra(item)

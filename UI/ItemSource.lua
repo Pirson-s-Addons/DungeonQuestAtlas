@@ -83,6 +83,10 @@ end
 
 -- Abre el atlas en la fuente de un objeto: el botin de su jefe o la hoja de su mision
 function ns.OpenItemSource(itemID)
+    -- Una pieza de Tier 1 no cae: se abre el jefe que suelta su ficha
+    if not ns.ItemSources(itemID) and ns.RaidTierToken and ns.RaidTierToken(itemID) then
+        itemID = ns.RaidTierToken(itemID)
+    end
     local e = (ns.ItemSources(itemID) or {})[1]
     if not e then return false end
     if e.quest then
@@ -112,5 +116,8 @@ if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataTy
         if line then tooltip:AddLine(line, 1, 1, 1) end
         local tier, set = ns.ItemTier(itemID)
         if tier then tooltip:AddLine(tier .. ": " .. set, 0.4, 0.8, 1) end
+        for _, extra in ipairs(ns.RaidItemLines and ns.RaidItemLines(itemID) or {}) do
+            tooltip:AddLine(extra[1], extra[2], extra[3], extra[4], true)
+        end
     end)
 end

@@ -48,8 +48,8 @@ local ART = {
         bg = { { ns.ART .. "card_BARROW", CROP.own } },
     },
 }
-local PANELS = { "overview", "loot", "model", "map", "sets", "attune" }
-local TABS = { "overview", "loot", "sets", "model", "attune" } -- Conjuntos, junto al Botin -- el mapa se abre con "Ver mapa" del Resumen
+local PANELS = { "overview", "loot", "model", "map", "sets", "attune", "unlock" }
+local TABS = { "overview", "loot", "sets", "model", "attune", "unlock" } -- Conjuntos, junto al Botin -- el mapa se abre con "Ver mapa" del Resumen
 local SIDE_ICON = { overview = "TabOverview", loot = "TabLoot", model = "TabModel" }
 local KEY_ICON = "Interface\\Icons\\INV_Misc_Key_14"
 local RAID_ICON = "Interface\\LFGFrame\\LFGIcon-Raid"
@@ -279,8 +279,17 @@ local function CreateCard(row, onSelect)
     card.lock:SetSize(16, 16)
     card.lock:SetPoint("TOPRIGHT", -9, -9)
     card.lock:SetTexture(LOCK)
-    card:SetScript("OnClick", function(self)
+    card:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    card:SetScript("OnClick", function(self, mouse)
         if not self.raid then return end
+        if ns.IsDungeonLocked(self.raid) then -- modo aventura (UI/JournalMode.lua)
+            if mouse == "RightButton" and IsShiftKeyDown() then return ns.MarkDungeonDone(self.raid) end
+            ns.Print(ns.LockedHint(self.raid))
+            -- El requisito de acceso si se ve: hay que hacerlo antes de entrar
+            if self.raid.attunement then ns.ShowRaid(self.raid, nil, "attune") end
+            return
+        end
+        if mouse == "RightButton" then return end
         if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN) end
         onSelect(self.raid)
     end)
@@ -292,6 +301,11 @@ local function CreateCard(row, onSelect)
             GameTooltip:AddLine(L.RAID_PLAYERS:format(raid.size), 1, 1, 1)
             GameTooltip:AddLine(L.RAID_OPENS:format(ns.FormatRaidDate(raid.unlock)), 1, 1, 1)
             if raid.bossCount then GameTooltip:AddLine((raid.bossCount == 1 and L.BOSS_COUNT_ONE or L.BOSS_COUNT):format(raid.bossCount), 1, 1, 1) end
+            if ns.IsDungeonLocked(raid) then
+                GameTooltip:AddLine(" ")
+                GameTooltip:AddLine(ns.LockedHint(raid), 1, 0.3, 0.3, true)
+                GameTooltip:AddLine(L.RPG_MARK_DONE_HINT, 0.5, 0.5, 0.5, true)
+            end
         else
             GameTooltip:SetText(self.title, 1, 0.82, 0)
             GameTooltip:AddLine(L.RAID_TBA .. SEP .. L["RAID_SEASON_" .. self.season], 1, 1, 1)
@@ -310,14 +324,15 @@ end
 local function UpdateCard(card, item)
     local raid = item.raid
     card.raid, card.title, card.season = raid, item.title, item.season
-    card.lock:SetShown(raid == nil)
-    card.art:SetDesaturated(false)
+    local locked = raid and ns.IsDungeonLocked(raid)
+    card.lock:SetShown(raid == nil or locked)
+    card.art:SetDesaturated(locked or false)
     if raid then
         SetRaidArt(card.art, raid, "card")
         card.name:SetText(ns.DungeonName(raid))
         card.info:SetText(L.RAID_PLAYERS:format(raid.size)
             .. (raid.isForever and ("  |cffd597ff" .. L.NEW_TAG .. "|r") or ""))
-        card.when:SetText(WhenText(raid))
+        card.when:SetText(locked and ("|cffff6060" .. L.RPG_LOCKED .. "|r") or WhenText(raid))
     else
         -- Las anunciadas sin nombre: la puerta sellada (arte propio; si no, el fondo del Diario en gris)
         if SetIfExists(card.art, ns.ART .. "card_UPCOMING") then
@@ -411,6 +426,11 @@ local function CreateBossList(parent, onSelect)
         row.info:SetPoint("TOPLEFT", row.label, "BOTTOMLEFT", 0, -4)
         ns.RowText(row.info)
         row.info:SetTextColor(unpack(ns.PARCHMENT_SUB))
+        -- Candado de los jefes tras la puerta (raid.gate): se abre con la reputacion
+        row.gate = row:CreateTexture(nil, "OVERLAY", nil, 3)
+        row.gate:SetSize(14, 14)
+        row.gate:SetPoint("LEFT", row.info, "LEFT", 0, 0)
+        row.gate:SetTexture(LOCK)
         row:SetScript("OnClick", function(self)
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN) end
             onSelect(self.index)
@@ -419,7 +439,9 @@ local function CreateBossList(parent, onSelect)
         row.index = item.index
         ns.SetBossPortrait(row.portrait, item.boss)
         row.label:SetText(BossName(item.boss))
-        row.info:SetText(item.boss.kind and "" or L.RAID_BOSS_N:format(item.index, item.total))
+        row.gate:SetShown(item.gated or false)
+        row.info:SetText(item.boss.kind and "" or item.gated and ("    " .. L.GATE_LOCKED_SHORT)
+            or L.RAID_BOSS_N:format(item.index, item.total))
         ns.SetJournalButtonSelected(row, item.selected)
     end)
     return list
@@ -1017,12 +1039,13 @@ local function CreatePage(parent, section)
     right:SetPoint("TOPLEFT", spine + 20, -24)
     right:SetPoint("BOTTOMRIGHT", -26, 18)
     page.panels = { overview = CreateOverview(right), loot = CreateLoot(right, section), model = CreateModel(right),
-        map = CreateMapPanel(page), attune = ns.CreateAttunePanel(left, right), sets = ns.CreateSetsPanel(right) }
+        map = CreateMapPanel(page), attune = ns.CreateAttunePanel(left, right), sets = ns.CreateSetsPanel(right),
+        unlock = ns.CreateRaidGatePanel(right) } -- los jefes tras la puerta (UI/RaidExtras.lua)
 
     -- Pestanas del borde derecho, las del Diario (como las del libro de mazmorras)
     page.tabs = {}
     local labels = { overview = L.TAB_OVERVIEW, loot = L.LOOT, model = L.TAB_MODEL, attune = L.RAID_TAB_ATTUNE,
-        sets = L.LOOT_SETS }
+        sets = L.LOOT_SETS, unlock = L.GATE_TAB }
     local previous
     for _, key in ipairs(TABS) do
         local tab = CreateFrame("Button", nil, page)
@@ -1080,7 +1103,11 @@ local function CreatePage(parent, section)
         local items, bosses = {}, raid.bosses or {}
         local total = 0 -- sin la fila de bichos
         for _, boss in ipairs(bosses) do if not boss.kind then total = total + 1 end end
-        for i, boss in ipairs(bosses) do items[i] = { index = i, boss = boss, total = total, selected = i == index } end
+        local gated = {}
+        for _, i in ipairs(raid.gate and raid.gate.bosses or {}) do gated[i] = true end
+        for i, boss in ipairs(bosses) do
+            items[i] = { index = i, boss = boss, total = total, selected = i == index, gated = gated[i] and not ns.GateOpen(raid) }
+        end
         self.bosses:SetItems(items)
         self.none:SetShown(#items == 0)
         -- La pestana de acceso solo si la banda lo pide
@@ -1094,7 +1121,15 @@ local function CreatePage(parent, section)
         local hasSets = #ns.ItemSetsIn(raid) > 0
         self.tabs.sets:SetShown(hasSets)
         if hasSets then self.tabs.sets.icon:SetTexture(ns.ItemSetsIcon(raid)) end
+        -- Los jefes tras una puerta (Barrow Deeps): su pestana con el icono del primer fragmento
+        local gate = raid.gate ~= nil
+        self.tabs.unlock:SetShown(gate)
+        if gate then
+            self.tabs.unlock.icon:SetTexture(C_Item and C_Item.GetItemIconByID
+                and C_Item.GetItemIconByID(raid.gate.shards[1]) or KEY_ICON)
+        end
         ns.StackSideTabs(self.tabs, TABS, self)
+        if tab == "unlock" and not gate then tab = "overview" end
         if tab == "sets" and not hasSets then tab = "overview" end
         if tab == "attune" and not attune then tab = "overview" end
         if tab == "map" and not ns.DungeonMaps(raid) then tab = "overview" end
@@ -1133,6 +1168,11 @@ function ns.CreateRaidsSection(parent)
         local search = ns.GetSearch and ns.GetSearch() or ""
         if search ~= "" and search ~= self.lastSearch then self.raid = nil end
         self.lastSearch = search
+        -- Modo aventura: una banda bloqueada no abre su pagina por ningun camino
+        if self.raid and ns.IsDungeonLocked(self.raid) and not (self.tab == "attune" and self.raid.attunement) then
+            ns.Print(ns.LockedHint(self.raid))
+            self.raid, self.boss = nil, nil
+        end
         home:SetShown(self.raid == nil)
         page:SetShown(self.raid ~= nil)
         if self.raid then

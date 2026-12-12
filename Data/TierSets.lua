@@ -45,6 +45,91 @@ ns.TierSets = {
     },
 }
 
+-- Tier 1 de Forever (bandas): varios conjuntos por clase (uno por rol), seis piezas en este orden:
+-- cabeza, hombros, pecho, manos, piernas, pies. Cada pieza se cambia por la ficha "Corrupted ...
+-- of the Warden / Sentinel / Harbinger" de su ranura (botin de Data/Raids.lua). Los 108 IDs de las
+-- piezas y las 18 fichas, comprobados en la API de tooltips de Wowhead Forever (11-12-2026): clase,
+-- ranura y orden; las fichas dicen sus clases. Conjuntos y roles: ForeverDungeonJournal 3.0.7.
+-- role: TANK, HEALER, MELEE o CASTER (sin role: la clase solo tiene uno).
+ns.RaidTier = {
+    key = "T1", tier = "1",
+    -- [ranura] = { Warden, Sentinel, Harbinger }
+    tokens = {
+        { 279031, 279032, 279033 }, -- casco
+        { 279028, 279029, 279030 }, -- hombros
+        { 279024, 279025, 279026 }, -- pecho
+        { 279034, 279035, 279036 }, -- guantes
+        { 279037, 279038, 279039 }, -- piernas
+        { 279040, 279041, 279042 }, -- botas
+    },
+    group = { HUNTER = 1, MAGE = 1, DRUID = 1, PALADIN = 2, ROGUE = 2, PRIEST = 2, WARRIOR = 3, SHAMAN = 3, WARLOCK = 3 },
+    WARRIOR = {
+        { name = "Battlegear of Glory", role = "MELEE", 280904, 280903, 280902, 280899, 280901, 280900 },
+        { name = "Battleplate of Glory", role = "TANK", 280910, 280909, 280908, 280905, 280907, 280906 },
+    },
+    PALADIN = {
+        { name = "Justice Battlegear", role = "MELEE", 280930, 280929, 280928, 280925, 280927, 280926 },
+        { name = "Justice Armor", role = "HEALER", 280936, 280935, 280934, 280931, 280933, 280932 },
+        { name = "Justice Battleplate", role = "TANK", 280937, 280942, 280941, 280938, 280940, 280939 },
+    },
+    HUNTER = { { name = "Wildstalker Armor", 280898, 280897, 280896, 280893, 280895, 280894 } },
+    ROGUE = { { name = "Grimstitch Armor", 280877, 280876, 280879, 280875, 280872, 280878 } },
+    PRIEST = {
+        { name = "Vestments of Conviction", role = "HEALER", 280918, 280917, 280912, 280913, 280915, 280914 },
+        { name = "Raiments of Conviction", role = "CASTER", 280924, 280923, 280919, 280920, 280922, 280921 },
+    },
+    SHAMAN = {
+        { name = "The Spiritcaller", role = "HEALER", 280951, 280944, 280950, 280949, 280947, 280945 },
+        { name = "The Spiritcaller's Rage", role = "MELEE", 280957, 280956, 280955, 280952, 280954, 280953 },
+        { name = "The Spiritcaller's Storm", role = "CASTER", 280963, 280962, 280961, 280958, 280960, 280959 },
+    },
+    MAGE = { { name = "Manaflare Regalia", 280455, 280454, 280450, 280451, 280453, 280452 } },
+    WARLOCK = { { name = "Demonheart Raiment", 280887, 280882, 280883, 280888, 280886, 280889 } },
+    DRUID = {
+        { name = "Grovekeeper Raiment", role = "HEALER", 280977, 280976, 280974, 280965, 280971, 280967 },
+        { name = "Grovekeeper Rage", role = "TANK", 280986, 280987, 280988, 280991, 280989, 280990 },
+        { name = "Grovekeeper Eclipse", role = "CASTER", 280998, 280999, 281000, 281003, 281001, 281002 },
+        { name = "Grovekeeper Ferocity", role = "MELEE", 280992, 280993, 280994, 280997, 280995, 280996 },
+    },
+}
+
+local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+
+-- Pieza de Tier 1 -> { set, clase, ranura }; ficha -> { ranura, grupo }
+local raidPiece, raidToken
+local function BuildRaid()
+    raidPiece, raidToken = {}, {}
+    local t = ns.RaidTier
+    for _, c in ipairs(CLASSES) do
+        for _, set in ipairs(t[c] or {}) do
+            for slot, id in ipairs(set) do raidPiece[id] = { set = set, class = c, slot = slot } end
+        end
+    end
+    for slot, ids in ipairs(t.tokens) do
+        for group, id in ipairs(ids) do raidToken[id] = { slot = slot, group = group } end
+    end
+end
+
+-- La ficha que da una pieza de Tier 1 (itemID), o nil
+function ns.RaidTierToken(id)
+    if not raidPiece then BuildRaid() end
+    local e = raidPiece[id]
+    return e and ns.RaidTier.tokens[e.slot][ns.RaidTier.group[e.class]]
+end
+
+-- Clases de una ficha de Tier 1 ({ "HUNTER", "MAGE", "DRUID" }) y su ranura, o nil
+function ns.RaidTierTokenClasses(id)
+    if not raidToken then BuildRaid() end
+    local e = raidToken[id]
+    if not e then return end
+    local list = {}
+    for _, c in ipairs(CLASSES) do if ns.RaidTier.group[c] == e.group then list[#list + 1] = c end end
+    return list, e.slot
+end
+
+-- Los conjuntos de Tier 1 de una clase, en orden
+function ns.RaidTierSets(class) return ns.RaidTier[class] or {} end
+
 -- "Tier 2", el nombre del conjunto y su clase ("WARRIOR") de un objeto, o nil (UI/ItemSource.lua, UI/Items.lua)
 local byItem
 function ns.ItemTier(id)
@@ -57,7 +142,12 @@ function ns.ItemTier(id)
         end
     end
     local e = byItem[id]
-    if not e then return end
+    if not e then
+        if not raidPiece then BuildRaid() end
+        local r = raidPiece[id]
+        if not r then return end
+        e = { ns.RaidTier.tier, r.set.name, r.class }
+    end
     -- El nombre del conjunto en el idioma del juego si lo da (setID del objeto)
     local get = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
     local setID = get and select(16, get(id))

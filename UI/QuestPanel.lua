@@ -559,7 +559,7 @@ local function CreateDetail(parent)
         for _, itemID in ipairs(choice) do Put(itemID, q.counts and q.counts[itemID]) end
         local xp, money = ns.QuestXP(q, id), ns.QuestMoney(q, id)
         local given = q.rewards or {}
-        local extras = #given + ((xp and xp > 0) and 1 or 0) + ((money and money > 0 and GetCoinTextureString) and 1 or 0)
+        local extras = #given + (q.repGain and 1 or 0) + ((xp and xp > 0) and 1 or 0) + ((money and money > 0 and GetCoinTextureString) and 1 or 0)
         if extras > 0 and #choice > 0 then Line(L.ALSO_RECEIVE) end
         for _, itemID in ipairs(given) do Put(itemID, q.counts and q.counts[itemID]) end
         if xp and xp > 0 then
@@ -567,6 +567,14 @@ local function CreateDetail(parent)
         end
         if money and money > 0 and GetCoinTextureString then
             Put(nil, nil, "Interface\\Icons\\INV_Misc_Coin_01", GetCoinTextureString(money))
+        end
+        -- q.repGain = { factionID, puntos }: reputacion (nombre de la faccion, el del juego)
+        local gain = q.repGain
+        if gain then
+            local data = C_Reputation and C_Reputation.GetFactionDataByID and C_Reputation.GetFactionDataByID(gain[1])
+            local name = data and data.name or ns.FactionName and ns.FactionName(gain[1]) or "?"
+            Put(nil, nil, "Interface\\Icons\\Achievement_Reputation_01", L.REP_GAIN:format(
+                BreakUpLargeNumbers and BreakUpLargeNumbers(gain[2]) or gain[2], name))
         end
         EndRow()
         for i = nLabel + 1, #labels do labels[i]:Hide() end

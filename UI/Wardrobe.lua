@@ -138,6 +138,14 @@ local function Catalog()
         catalogSets[#catalogSets + 1] = { name = function() return select(2, ns.ItemTier(ids[1])) or ids.name end,
             ids = ids, class = c, label = L.TIER_N:format(t05.tier) }
     end
+    -- Tier 1 de las bandas: un conjunto por rol (Data/TierSets.lua)
+    for _, c in ipairs(ns.LOOT_CLASSES) do
+        for _, set in ipairs(ns.RaidTierSets(c)) do
+            local ids = { unpack(set) }
+            catalogSets[#catalogSets + 1] = { name = function() return select(2, ns.ItemTier(ids[1])) or set.name end,
+                ids = ids, class = c, label = L.TIER_N:format(ns.RaidTier.tier) }
+        end
+    end
     for _, side in ipairs({ "Alliance", "Horde" }) do
         for _, c in ipairs(ns.LOOT_CLASSES) do
             for _, set in ipairs(ns.PvP.honor.sets[side][c] or {}) do

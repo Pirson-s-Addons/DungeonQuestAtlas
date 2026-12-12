@@ -16,7 +16,7 @@ local L = ns.L
 
 local QUEST_POINTS, PAGE_POINTS = 5, 10
 
--- Jefe final de cada mazmorra: el ultimo jefe de verdad de Data/Bosses.lua,
+-- Jefe final de cada mazmorra (y banda): el ultimo jefe de verdad de Data/Bosses.lua,
 -- salvo donde la lista pone otro detras (nombre ingles)
 local FINAL = {
     DM = "Edwin VanCleef",
@@ -27,7 +27,8 @@ local FINAL = {
 
 function ns.FinalBoss(d)
     local want, last = FINAL[d.key], nil
-    for _, boss in ipairs(ns.Bosses[d.key] or {}) do
+    -- Bandas (d.size): sus jefes van en Data/Raids.lua; el ultimo de verdad (sin la fila de bichos)
+    for _, boss in ipairs((d.size and d.bosses) or ns.Bosses[d.key] or {}) do
         if boss.kind == nil then
             if boss.name == want then return boss end
             last = boss
@@ -186,7 +187,7 @@ local function CreateToast()
     t:SetScript("OnClick", function(self)
         GameTooltip:Hide()
         self:Hide()
-        if self.dungeon then ns.OpenDungeon(self.dungeon) end
+        if self.dungeon then (self.dungeon.size and ns.OpenRaid or ns.OpenDungeon)(self.dungeon) end -- banda o mazmorra
     end)
     return t
 end

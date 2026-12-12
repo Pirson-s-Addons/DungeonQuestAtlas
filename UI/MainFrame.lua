@@ -80,6 +80,7 @@ local SECTIONS = {
     { key = "events", label = "TAB_EVENTS", create = "CreateEventsSection" },
     { key = "dungeons", label = "TAB_DUNGEONS" },
     { key = "raids", label = "TAB_RAIDS", create = "CreateRaidsSection" },
+    { key = "raidgear", label = "TAB_RAIDGEAR", create = "CreateRaidGearSection" }, -- Tier 1 y legendarios (UI/RaidExtras.lua)
     { key = "pvp", label = "TAB_PVP", create = "CreatePvPSection" },
     { key = "wardrobe", label = "TAB_WARDROBE", create = "CreateWardrobeSection" },
     { key = "collect", label = "TAB_COLLECT", create = "CreateCollectSection" },
@@ -91,7 +92,7 @@ local SECTIONS = {
 local GROUPS = {
     { key = "start", label = "TAB_START", sections = { "journeys", "events" } },
     { key = "dungeons", label = "TAB_DUNGEONS", sections = { "dungeons" } },
-    { key = "raids", label = "TAB_RAIDS", sections = { "raids" } },
+    { key = "raids", label = "TAB_RAIDS", sections = { "raids", "raidgear" } },
     { key = "character", label = "TAB_CHARACTER", sections = { "reputations", "pvp" } },
     { key = "collection", label = "TAB_COLLECT", sections = { "collect", "wardrobe" } },
 }
@@ -1067,6 +1068,17 @@ function ns.CloseOnEscape()
 end
 function ns.HookEscape(f)
     if not (f.EnableKeyboard and f.SetPropagateKeyboardInput) then return end
+    -- Abierta por primera vez en combate: SetPropagateKeyboardInput esta restringida
+    -- (ADDON_ACTION_BLOCKED). Hasta salir de combate solo vale UISpecialFrames
+    if InCombatLockdown() then
+        local wait = CreateFrame("Frame")
+        wait:RegisterEvent("PLAYER_REGEN_ENABLED")
+        wait:SetScript("OnEvent", function(self)
+            self:UnregisterAllEvents()
+            ns.HookEscape(f)
+        end)
+        return
+    end
     f:EnableKeyboard(true)
     f:SetPropagateKeyboardInput(true)
     f:SetScript("OnKeyDown", function(self, key)
