@@ -251,7 +251,7 @@ local function CreateMark(canvas, plan)
     end)
     mark.focus:SetScript("OnHide", function() markPulse:Stop() end)
     mark:SetScript("OnClick", function(self)
-        if self.kind == "entrance" then return ns.ShowEntranceOnWorldMap(plan.dungeon) end
+        if self.kind == "entrance" then return ns.ShowEntranceOnWorldMap(plan.dungeon, self.point) end
         if self.kind == "item" or self.kind == "note" or self.kind == "statue" or self.kind == "spawn" then return end
         if self.entries then
             ns.char.dungeon = plan.dungeon.key
@@ -270,7 +270,7 @@ local function CreateMark(canvas, plan)
             return table.concat(lines, "\n") .. "\n|cff59ff59" .. L.MAP_QUEST_CLICK .. "|r"
         end
         if mark.kind == "entrance" then
-            local point = plan.dungeon and ns.Entrance(plan.dungeon)
+            local point = mark.point or plan.dungeon and ns.Entrance(plan.dungeon)
             return L.MAP_ENTRANCE .. (point and ("\n|cffffffff" .. ns.ZoneName(point.mapID) .. " "
                 .. ns.FormatCoords(point) .. "|r\n"
                 .. (ns.db.mapEntrances and L.MAP_ENTRANCE_SHOW or L.MARK_ENTRANCE_TOOLTIP)) or "")
@@ -510,15 +510,9 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         if index ~= self.index then zoom, ox, oy = 1, 0, 0 end
         self.index = index
         local floor = floors[index]
-        -- Primero la pieza del cliente (floor.tex); si no la tiene, la del addon
-        local fallback = 0
-        for n, tile in ipairs(tiles) do
-            if not (floor.tex and tile:SetTexture(floor.tex:format(n)) ~= false) then
-                tile:SetTexture(ART .. floor.id .. "_" .. n)
-                fallback = fallback + 1
-            end
-        end
-        if fallback > 0 then ns.Debug("mapa %s: %d piezas del addon (el cliente no las tiene)", floor.id, fallback) end
+        -- Siempre las piezas del addon: las del cliente (Interface\WorldMap) pueden no pintarse
+        -- aunque SetTexture devuelva true, y el plano queda negro
+        for n, tile in ipairs(tiles) do tile:SetTexture(ART .. floor.id .. "_" .. n) end
         -- Los planos con clave de texto son los de Santiago Reyes; los de numero, de Blizzard
         local own = type(floor.id) == "string"
         if own then
@@ -549,7 +543,8 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             local item, statue = m[1] == "item", m[1] == "statue"
             local note = m[1] == "note" or m[1] == "spawn"
             mark.kind, mark.x, mark.y, mark.entries = m[1], m[2], m[3], nil
-            mark.to = not (item or note or statue) and m[4] or nil
+            mark.point = m[1] == "entrance" and m[4] or nil -- banda con varias puertas: la de esta marca
+            mark.to = not (item or note or statue or mark.point) and m[4] or nil
             mark.order = statue and m[4] or nil
             mark.boss = note and m[4] or nil
             mark.itemID, mark.hint = item and m[4] or nil, m[5]
@@ -963,11 +958,12 @@ end
 -- Entrada del plano: abre el mapa del mundo en su zona (fuera de la mazmorra:
 -- desde la Sima Ignea, Orgrimmar) con su portal (UI/MapPins.lua) latiendo unos
 -- segundos. Con los portales apagados en opciones, un marcador. En M, quita el plano.
-function ns.ShowEntranceOnWorldMap(d)
-    local point = d and ns.Entrance(d)
+-- at: otra puerta que la principal ({ mapID, x, y, key = mazmorra por la que se entra })
+function ns.ShowEntranceOnWorldMap(d, at)
+    local point = at or d and ns.Entrance(d)
     if not point then return end
     if ns.db.mapEntrances then
-        ns.entranceHighlight = { key = d.key, untilTime = GetTime() + ns.HIGHLIGHT_TIME }
+        ns.entranceHighlight = { key = point.key or d.key, untilTime = GetTime() + ns.HIGHLIGHT_TIME }
     else
         ns.SetWaypoint(point, ns.DungeonName(d), "entrance")
     end

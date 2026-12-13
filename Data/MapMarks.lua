@@ -151,5 +151,11 @@ ns.MapMarks = {
         { { "up", 0.864, 0.657, 1 } },
         { { "floor", 0.515, 0.861, 3 } },
     },
+    -- Barrow Deeps: los tres remolinos del dibujo (entrance con su puerta: Cuna del Invierno y, por dentro de
+    -- Bastion Fauce Negra, la de esa mazmorra) y la puerta de la Prision de Vord'anaar
+    BARROW = {
+        { { "entrance", 0.326, 0.126 }, { "entrance", 0.428, 0.632, { mapID = 1452, x = 49.8, y = 47.2 } },
+            { "entrance", 0.678, 0.923, { mapID = 1447, x = 38.6, y = 33.2, key = "BLACKMAW" } }, { "floor", 0.674, 0.482, 2 } },
+    },
     ONYXIA = { { { "entrance", 0.336, 0.200 } } }, -- el remolino del propio mapa
 }
