@@ -184,7 +184,10 @@ function ns.GuideNextStep(questID)
             local place = ns.QuestPlaces(nextID, "starts")[1]
             local who = place and ns.PlaceName(place) or L.UNKNOWN
             ns.Print(L.NEXT_STEP:format(ns.QuestTitle(nextID), who))
-            local sameNpc = place and place.npcID and tContains(q.ends or {}, "npc:" .. place.npcID)
+            local sameNpc = false
+            for _, e in ipairs(place and place.npcID and ns.QuestPlaces(questID, "ends") or {}) do
+                sameNpc = sameNpc or e.npcID == place.npcID
+            end
             if place and not sameNpc then ns.MarkPlace(place, who, ns.DungeonOfQuest(nextID), "start", nextID) end
             return
         end

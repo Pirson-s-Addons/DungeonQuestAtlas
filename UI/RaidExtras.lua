@@ -79,6 +79,12 @@ local function SourceOf(id)
     return ns.ItemSourceLine and ns.ItemSourceLine(id)
 end
 
+-- Ficha de Tier 1 con mision conocida: la funcion que abre su hoja (clic en el botin), o nil
+function ns.OpenTokenQuest(itemID)
+    local quest = ns.RaidTierQuest(itemID)
+    return quest and function() ns.ShowQuest(quest) end or nil
+end
+
 -- { { texto, r, g, b }, ... } que se anaden al tooltip de cualquier objeto
 function ns.RaidItemLines(id)
     local lines = {}
@@ -93,6 +99,8 @@ function ns.RaidItemLines(id)
         local names = {}
         for i, c in ipairs(classes) do names[i] = ClassHex(c) .. ClassName(c) .. "|r" end
         lines[#lines + 1] = { L.RAIDTIER_TOKEN_FOR:format(table.concat(names, ", ")), 0.4, 0.8, 1 }
+        local quest = ns.RaidTierQuest(id)
+        if quest then lines[#lines + 1] = { L.RAIDTIER_QUEST:format(ns.QuestTitle(quest)), 1, 0.82, 0 } end
     end
     for _, raid in ipairs(ns.Raids or {}) do
         local gate = raid.gate
@@ -197,10 +205,13 @@ local function CreateTokenIcon(parent)
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if GameTooltip.SetItemByID then GameTooltip:SetItemByID(self.itemID) end
+        if ns.RaidTierQuest(self.itemID) then GameTooltip:AddLine(L.RAIDTIER_QUEST_CLICK, 0.6, 0.6, 0.6, true) end
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", GameTooltip_Hide)
     b:SetScript("OnClick", function(self)
+        local open = ns.OpenTokenQuest(self.itemID)
+        if open then return open() end
         if not ns.OpenItemSource(self.itemID) then ns.Print(L.RAIDTIER_TOKEN_UNSEEN) end
     end)
     return b
@@ -352,35 +363,34 @@ end
 -- Objetos legendarios
 -- ------------------------------------------
 
-local CLUE_ICON = {
-    LEGEND_CLUE_RAID = "Interface\\Icons\\Spell_Arcane_TeleportIronForge",
-    LEGEND_CLUE_CENARION = "Interface\\Icons\\Spell_Nature_Regeneration",
-    LEGEND_CLUE_UNGORO = "Interface\\Icons\\INV_Misc_Gem_01",
-    LEGEND_CLUE_CRAFT = "Interface\\Icons\\Trade_BlackSmithing",
-}
-
-local function ClueText(clue)
-    local key = clue[1]
-    if clue.boss then
-        local raid = RaidByKey(clue.raid)
-        local i = BossIndex(raid, clue.boss)
-        return L[key]:format(i and ns.BossName(raid.bosses[i]) or clue.boss)
+-- Pasos de ns.Legendaries: el texto lleva, en este orden, el objeto, el jefe o la banda, o la zona
+local function StepText(step)
+    local args = {}
+    if step.item then args[#args + 1] = ItemName(step.item) end
+    if step.boss then
+        local raid = RaidByKey(step.raid)
+        local i = BossIndex(raid, step.boss)
+        args[#args + 1] = i and ns.BossName(raid.bosses[i]) or step.boss
+    elseif step.raid then
+        args[#args + 1] = ns.DungeonName(RaidByKey(step.raid))
     end
-    if clue.raid then return L[key]:format(ns.DungeonName(RaidByKey(clue.raid))) end
-    if clue.zone then return L[key]:format(ns.ZoneName(clue.zone)) end
-    return L[key]
+    if step.zoneName then args[#args + 1] = ns.ZoneName(step.zone) end
+    return L[step[1]]:format(unpack(args))
 end
 
-local function ClueAction(clue)
-    if clue.raid then
-        local raid = RaidByKey(clue.raid)
-        if raid then ns.OpenRaid(raid, clue.boss and BossIndex(raid, clue.boss), "overview") end
-    elseif clue.zone then
-        ns.OpenMapAt(clue.zone)
+local function StepAction(step)
+    if step.raid then
+        local raid = RaidByKey(step.raid)
+        if raid then ns.OpenRaid(raid, step.boss and BossIndex(raid, step.boss), "overview") end
+    elseif step.place then
+        local mode, point = ns.MarkPlace(step.place, ItemName(step.item), nil, "item")
+        if mode and point then ns.OpenMapAt(point.mapID) end
+    elseif step.zone then
+        ns.OpenMapAt(step.zone)
     end
 end
 
-local function CreateClueRow(parent)
+local function CreateStepRow(parent)
     local b = CreateFrame("Button", nil, parent)
     b:SetHeight(34)
     b.icon = b:CreateTexture(nil, "ARTWORK")
@@ -388,8 +398,7 @@ local function CreateClueRow(parent)
     b.icon:SetPoint("LEFT", 6, 0)
     b.icon:SetMask(MASK)
     b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    b.text:SetPoint("LEFT", b.icon, "RIGHT", 10, 0)
-    b.text:SetPoint("RIGHT", -28, 0)
+    b.text:SetPoint("LEFT", b.icon, "RIGHT", 10, 0) -- el ancho lo pone page:Refresh
     b.text:SetJustifyH("LEFT")
     b.arrow = b:CreateTexture(nil, "OVERLAY")
     b.arrow:SetSize(14, 14)
@@ -398,7 +407,7 @@ local function CreateClueRow(parent)
     local hl = b:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints()
     hl:SetColorTexture(1, 0.82, 0, 0.08)
-    b:SetScript("OnClick", function(self) if self.clue then ClueAction(self.clue) end end)
+    b:SetScript("OnClick", function(self) if self.step then StepAction(self.step) end end)
     return b
 end
 
@@ -471,11 +480,10 @@ local function CreateLegendaryPage(parent)
         card.status:SetPoint("TOPLEFT", card.howLine, "BOTTOMLEFT", 0, -8)
         card.status:SetPoint("RIGHT", -18, 0)
         card.status:SetJustifyH("LEFT")
-        card.status:SetText("|cffb0b0b0" .. L.LEGEND_UNKNOWN .. "|r")
-        card.cluesTitle = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        card.cluesTitle:SetPoint("TOPLEFT", card.status, "BOTTOMLEFT", 0, -14)
-        card.cluesTitle:SetText(L.LEGEND_CLUES)
-        card.clueRows = {}
+        card.status:SetText("|cffb0b0b0" .. L.LEGEND_KNOWN .. "|r")
+        card.more = card:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+        card.more:SetText(L.LEGEND_MORE)
+        card.stepRows = {}
         return card
     end
 
@@ -502,26 +510,31 @@ local function CreateLegendaryPage(parent)
             card.try.ids, card.try.title = { leg.id }, card.name:GetText()
             card.text:SetText(L[leg.text] or "")
             local inner = width - 36
-            for j, clue in ipairs(leg.clues or {}) do
-                local row = card.clueRows[j] or CreateClueRow(card)
-                card.clueRows[j] = row
+            local top = 8 -- bajo card.status
+            for j, step in ipairs(leg.steps or {}) do
+                local row = card.stepRows[j] or CreateStepRow(card)
+                card.stepRows[j] = row
                 row:ClearAllPoints()
-                row:SetPoint("TOPLEFT", card.cluesTitle, "BOTTOMLEFT", 0, -6 - (j - 1) * 36)
+                row:SetPoint("TOPLEFT", card.status, "BOTTOMLEFT", 0, -top)
                 row:SetWidth(inner)
-                row.clue = clue
-                row.text:SetText(ClueText(clue))
-                local raidOf = clue.raid and RaidByKey(clue.raid)
-                local bi = clue.boss and BossIndex(raidOf, clue.boss)
-                if bi then ns.SetBossPortrait(row.icon, raidOf.bosses[bi]) else row.icon:SetTexture(CLUE_ICON[clue[1]] or CLUE_ICON.LEGEND_CLUE_RAID) end
-                local clickable = clue.raid ~= nil or clue.zone ~= nil
+                row.text:SetWidth(inner - 70) -- icono y flecha
+                row.step = step
+                row.text:SetText("|cffffd100" .. j .. ".|r " .. StepText(step))
+                row.icon:SetTexture(step.item and ItemIcon(step.item) or step.icon)
+                local clickable = step.raid ~= nil or step.zone ~= nil or step.place ~= nil
                 row.arrow:SetShown(clickable)
                 row:EnableMouse(clickable)
+                local rowH = math.max(34, row.text:GetStringHeight() + 10)
+                row:SetHeight(rowH)
+                top = top + rowH + 2
                 row:Show()
             end
-            for j = #(leg.clues or {}) + 1, #card.clueRows do card.clueRows[j]:Hide() end
+            for j = #(leg.steps or {}) + 1, #card.stepRows do card.stepRows[j]:Hide() end
+            card.more:ClearAllPoints()
+            card.more:SetPoint("TOPLEFT", card.status, "BOTTOMLEFT", 0, -top - 6)
             -- Alto: lo que miden los textos (se mide tras ponerles ancho)
             local h = 18 + 68 + 16 + card.text:GetStringHeight() + 16 + 24 + 8 + card.status:GetStringHeight()
-                + 14 + 16 + #(leg.clues or {}) * 36 + 20
+                + top + 6 + 16 + 20
             card:SetHeight(h)
             card:Show()
             y = y + h + 14

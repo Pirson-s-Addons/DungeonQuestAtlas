@@ -613,6 +613,7 @@ function ns.CreateLootPanel(page, bar)
         local from = BossLabel(item.from)
         if from then extra = from .. (extra and ("  " .. extra) or "") end
         ns.SetItemButton(row, item[1], nil, extra)
+        row.onPlainClick = ns.OpenTokenQuest(item[1])
         row.tipLine = MobsLine(item)
         row.source.from, row.source.itemID = item.from, item[1]
         row.source:SetShown(from ~= nil)
@@ -637,6 +638,7 @@ function ns.CreateLootPanel(page, bar)
         row.source = SourceButton(row, row.boss)
     end, function(row, item)
         ns.SetItemButton(row.item, item[1], nil, ns.LootExtra(item))
+        row.item.onPlainClick = ns.OpenTokenQuest(item[1])
         row.item.tipLine = MobsLine(item)
         row.boss:SetText(L.LOOT_BOSS:format(BossLabel(item.from) or "?"))
         row.source.from, row.source.itemID = item.from, item[1]

@@ -55,7 +55,7 @@ ns.Maps = {
     LBRS = {
         { id = 250, pins = { { 7, 0.53, 0.544 }, { 8, 0.495, 0.56 } } },
         { id = 251, pins = { { 6, 0.556, 0.72 }, { 9, 0.65, 0.744 } } },
-        { id = 252, pins = { { 2, 0.51, 0.577 }, { 3, 0.351, 0.553 }, { 4, 0.482, 0.574 }, { 5, 0.418, 0.567 }, { 10, 0.465, 0.694 } } },
+        { id = 252, pins = { { 2, 0.51, 0.577 }, { 3, 0.351, 0.553 }, { 4, 0.330, 0.610 }, { 5, 0.418, 0.567 }, { 10, 0.465, 0.694 } } },
         { id = 253, pins = { { 11, 0.458, 0.539 } } },
         { id = 254, pins = { { 1, 0.378, 0.705 }, { 12, 0.548, 0.837 }, { 13, 0.393, 0.798 }, { 14, 0.393, 0.888 }, { 15, 0.34, 0.667 } } },
         { id = 255, pins = { { 16, 0.56, 0.553 } } },
@@ -67,7 +67,7 @@ ns.Maps = {
         { id = 279, pins = { { 1, 0.156, 0.585 }, { 2, 0.19, 0.397 }, { 3, 0.258, 0.446 }, { 4, 0.552, 0.469 }, { 6, 0.625, 0.536 }, { 7, 0.619, 0.741 }, { 8, 0.342, 0.158 } } },
     },
     MARA = {
-        { id = 280, pins = { { 1, 0.586, 0.223 }, { 2, 0.348, 0.107 }, { 3, 0.162, 0.34 }, { 4, 0.52, 0.845 }, { 5, 0.377, 0.694 }, { 6, 0.227, 0.662 } } },
+        { id = 280, pins = { { 1, 0.586, 0.223 }, { 2, 0.348, 0.107 }, { 3, 0.162, 0.34 }, { 4, 0.52, 0.845 }, { 5, 0.377, 0.694 }, { 6, 0.246, 0.874 } } },
         { id = 281, pins = { { 7, 0.245, 0.144 }, { 8, 0.406, 0.482 }, { 9, 0.484, 0.686 }, { 10, 0.333, 0.771 }, { 11, 0.242, 0.784 } } },
     },
     DM = {
@@ -114,7 +114,7 @@ ns.Maps = {
         { id = 317, pins = { { 1, 0.575, 0.697 }, { 2, 0.54, 0.71 }, { 3, 0.847, 0.454 }, { 4, 0.71, 0.218 }, { 6, 0.394, 0.335 }, { 7, 0.304, 0.4 }, { 8, 0.125, 0.476 }, { 9, 0.036, 0.501 }, { 10, 0.271, 0.751 }, { 11, 0.188, 0.837 } } },
     },
     STRAT_UD = {
-        { id = 318, pins = { { 1, 0.653, 0.755 }, { 2, 0.62, 0.251 }, { 3, 0.749, 0.469 }, { 4, 0.727, 0.524 }, { 5, 0.564, 0.469 }, { 6, 0.682, 0.199 }, { 7, 0.451, 0.197 }, { 8, 0.372, 0.199 } } },
+        { id = 318, pins = { { 1, 0.566, 0.162 }, { 2, 0.649, 0.489 }, { 3, 0.749, 0.469 }, { 4, 0.727, 0.524 }, { 5, 0.564, 0.469 }, { 6, 0.682, 0.199 }, { 7, 0.451, 0.197 }, { 8, 0.372, 0.199 } } },
     },
     -- Mazmorras nuevas de Forever: los mapas de Santiago Reyes ("Atlas de Azeroth: Forever",
     -- https://sreyesmaps.com/), usados con su permiso: con sus marcas de agua, su credito y sin
@@ -129,7 +129,7 @@ ns.Maps = {
         { id = "DROWNED", pins = { { 1, 0.695, 0.572 }, { 2, 0.514, 0.689 }, { 3, 0.546, 0.344 }, { 4, 0.351, 0.536 }, { 9, 0.200, 0.539 }, { 7, 0.545, 0.829 }, { 8, 0.496, 0.368 } } },
         { id = "DROWNED2", pins = { { 5, 0.666, 0.551 } } }, -- Atal'Byzal
     },
-    KROLDOK = { { id = "KROLDOK", pins = { { 1, 0.334, 0.703 }, { 2, 0.395, 0.734 }, { 3, 0.621, 0.528 }, { 4, 0.384, 0.527 }, { 5, 0.617, 0.433 }, { 6, 0.688, 0.244 } } } },
+    KROLDOK = { { id = "KROLDOK", pins = { { 7, 0.507, 0.387 }, { 1, 0.26, 0.769 }, { 2, 0.395, 0.734 }, { 3, 0.621, 0.528 }, { 4, 0.384, 0.527 }, { 5, 0.617, 0.433 }, { 6, 0.688, 0.244 } } } },
     SHAPERS = {
         { id = "SHAPERS", pins = { { 1, 0.087, 0.413 }, { 2, 0.373, 0.626 }, { 3, 0.625, 0.734 }, { 4, 0.840, 0.605 }, { 5, 0.141, 0.631 }, { 6, 0.425, 0.701 }, { 7, 0.111, 0.159 }, { 8, 0.508, 0.314 }, { 9, 0.641, 0.397 }, { 10, 0.728, 0.593 } } },
         { id = "SHAPERS2", pins = {} }, -- Talus prismatico: aun no se sabe que jefe esta ni por donde se entra
@@ -140,8 +140,8 @@ ns.Maps = {
     -- (su original rotula "Bonesnout's Thicket") e Impaan (la otra cabeza, junto a la entrada); en la VI, Varrox en el altar final.
     -- Jefes y pasos de FDJ 2.1.7 (marcados por un jugador). Orden real: I, II, vuelta a I, III, IV, V, VI.
     BLACKMAW = {
-        { id = "BLACKMAW1", pins = { { 1, 0.417, 0.711 }, { 3, 0.581, 0.855 }, { 2, 0.700, 0.785 } } }, { id = "BLACKMAW2", pins = { { 6, 0.709, 0.271 } } }, { id = "BLACKMAW3", pins = { { 9, 0.585, 0.353 } } },
-        { id = "BLACKMAW4", pins = { { 7, 0.448, 0.366 } } }, { id = "BLACKMAW5", pins = { { 8, 0.542, 0.323 } } }, { id = "BLACKMAW6", pins = { { 10, 0.638, 0.587 } } },
+        { id = "BLACKMAW1", pins = { { 13, 0.38, 0.689 }, { 1, 0.417, 0.711 }, { 3, 0.743, 0.906 }, { 2, 0.700, 0.785 } } }, { id = "BLACKMAW2", pins = { { 5, 0.662, 0.263 }, { 6, 0.709, 0.271 } } }, { id = "BLACKMAW3", pins = { { 9, 0.585, 0.353 } } },
+        { id = "BLACKMAW4", pins = { { 7, 0.448, 0.366 } } }, { id = "BLACKMAW5", pins = { { 4, 0.545, 0.547 }, { 8, 0.542, 0.323 } } }, { id = "BLACKMAW6", pins = { { 10, 0.638, 0.587 } } },
     },
     EXCAVATION = { { id = "EXCAVATION", pins = { { 1, 0.550, 0.358 }, { 2, 0.305, 0.481 }, { 3, 0.324, 0.685 } } } },
     LORDAERON = { { id = "LORDAERON", pins = { { 1, 0.590, 0.712 }, { 2, 0.692, 0.468 }, { 3, 0.398, 0.515 }, { 4, 0.414, 0.287 }, { 5, 0.450, 0.603 }, { 6, 0.366, 0.626 }, { 7, 0.338, 0.387 } } } },
@@ -153,17 +153,14 @@ ns.Maps = {
         { id = "DALARAN2", pins = { { 2, 0.528, 0.842 }, { 3, 0.669, 0.503 }, { 4, 0.614, 0.414 }, { 5, 0.417, 0.730 }, { 6, 0.514, 0.549 }, { 8, 0.521, 0.241 } } },
     },
     -- Cima Hyjal (banda, Data/Raids.lua), de Santiago Reyes: general, La Sotoarboleda, Antecamara
-    -- Esmeralda y Pinaculo de los Suenos. Nadie publica coordenadas: cada jefe va en la sala del dibujo que
-    -- encaja con lo que dicen las guias de conquestcapped.com, warcrafttavern.com y bytetavern.com (12-12-2026).
-    -- Claros: Bandalar (plataforma redonda), Anara, Minderel (arena con agua y hielo), Sylvestris (explanada
-    -- junto al nido), Gharalis (Monolito Hundido), Kathris (Camara Funeraria), Consejo (circulo de runas) y
-    -- Rey Salvaje. Aproximados: Stillwind, Gloomlurker y Nythus. Sin sitio: Time-Lost Battalion (2) y
-    -- Ancient of Decay (8), solo se sabe que estan en el Laberinto Verde.
+    -- Esmeralda y Pinaculo de los Suenos. Los 13 jefes en el sitio donde los han visto los jugadores
+    -- (14-12-2026); Gloomlurker esta en la planta 1, junto a la cascada.
     HYJAL = {
-        { id = "HYJAL", pins = { { 1, 0.402, 0.504 }, { 5, 0.283, 0.835 }, { 9, 0.889, 0.497 }, { 11, 0.334, 0.702 }, { 12, 0.205, 0.925 } } },
-        { id = "HYJAL2", pins = { { 3, 0.290, 0.428 }, { 4, 0.790, 0.759 }, { 10, 0.411, 0.395 } } },
-        { id = "HYJAL3", pins = { { 6, 0.593, 0.635 }, { 13, 0.490, 0.630 } } },
-        { id = "HYJAL4", pins = { { 7, 0.513, 0.536 } } },
+        { id = "HYJAL", pins = { { 1, 0.411, 0.504 }, { 2, 0.758, 0.502 }, { 3, 0.507, 0.254 }, { 5, 0.262, 0.950 }, { 8, 0.605, 0.502 },
+            { 9, 0.896, 0.498 }, { 11, 0.333, 0.701 }, { 12, 0.173, 0.889 } } },
+        { id = "HYJAL2", pins = { { 4, 0.788, 0.758 }, { 10, 0.412, 0.394 } } },
+        { id = "HYJAL3", pins = { { 6, 0.615, 0.638 }, { 13, 0.546, 0.636 } } },
+        { id = "HYJAL4", pins = { { 7, 0.515, 0.495 } } },
     },
     -- Barrow Deeps (banda), de Santiago Reyes: general, Prision de Vord'anaar y Expansion de las Sombras.
     -- Sin coordenadas publicadas: cada jefe en la sala del dibujo que dicen las guias (13-12-2026).

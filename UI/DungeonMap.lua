@@ -177,6 +177,11 @@ local function QuestSpots(d, floor)
             if not (ns.Quests[e[1]] and ns.Quests[e[1]].repeatable) then allRepeatable = false end
         end
         if allRepeatable and place.kind ~= "quest_do" then place.kind = "quest_repeat" end
+        -- Solo hay que coger un objeto: su icono en vez de la gema (si hay varios distintos, la gema)
+        for i, e in ipairs(place.kind == "quest_do" and place.entries or {}) do
+            local item = HasAct(e, "loot") and e.item
+            if i == 1 then place.itemID = item or nil elseif place.itemID ~= item then place.itemID = nil break end
+        end
     end
     return spots
 end
@@ -580,8 +585,8 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             marks[n] = mark
             mark.kind, mark.x, mark.y, mark.entries = spot.kind, spot.x, spot.y, spot.entries
             mark.to, mark.boss, mark.itemID, mark.hint, mark.order = nil, nil, nil, nil, nil
-            SetMarkIcon(mark.icon, spot.kind)
-            SetMarkIcon(mark.glow, spot.kind)
+            SetMarkIcon(mark.icon, spot.itemID and "item" or spot.kind, spot.itemID)
+            SetMarkIcon(mark.glow, spot.itemID and "item" or spot.kind, spot.itemID)
             ns.TintPortal(mark.icon, false)
             ns.TintPortal(mark.glow, false)
             mark:SetSize(MARK_ICON[spot.kind].size, MARK_ICON[spot.kind].size)
@@ -746,7 +751,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             end
             HideDots(n + 1)
         end
-        local x, y = ns.Locator.Get()
+        local x, y, z = ns.Locator.Get()
         player:Hide()
         if not x then
             locateText:SetText(L.MAP_LOCATING)
@@ -764,7 +769,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         local at, matches, byGame, byLink = {}, {}, nil, nil
         for i, floor in ipairs(floors) do
             local px, py = ns.Locator.ToPlan(floor.id, x, y)
-            if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 then
+            if px and px >= 0 and px <= 1 and py >= 0 and py <= 1 and ns.Locator.AtHeight(floor.id, z) ~= false then
                 at[i], matches[#matches + 1] = { px, py }, i
                 if floor.id == followed then byLink = i end
             end

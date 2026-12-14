@@ -234,10 +234,10 @@ function ns.CreatePlaceCard(parent)
     return card
 end
 
--- El jefe (no los bichos) que suelta un objeto, si esta en el atlas
+-- El jefe (no los bichos) que suelta un objeto, si esta en el atlas (mazmorras y bandas)
 function ns.BossDrop(itemID)
     for _, e in ipairs(ns.ItemSources(itemID) or {}) do
-        if e.boss and not e.d.size and ns.Bosses[e.d.key][e.boss].kind ~= "trash" then return e end
+        if e.boss and ns.BossesOf(e.d)[e.boss].kind ~= "trash" then return e end
     end
 end
 
@@ -261,7 +261,7 @@ function ns.SetPlaceCard(card, itemID, count)
     local drop = not known and ns.BossDrop(itemID)
     card.pin:SetShown(known)
     card.tipLine = known and L.ITEM_PLACE_HINT
-        or drop and (L.LOOTED_FROM:format(ns.BossName(ns.Bosses[drop.d.key][drop.boss], drop.d), ns.DungeonName(drop.d)) .. "\n" .. L.ITEM_CLICK_BOSS)
+        or drop and (L.LOOTED_FROM:format(ns.BossName(ns.BossesOf(drop.d)[drop.boss], drop.d), ns.DungeonName(drop.d)) .. "\n" .. L.ITEM_CLICK_BOSS)
         or nil
     card.onPlainClick = known and MarkItem or drop and OpenBossDrop or nil
 end

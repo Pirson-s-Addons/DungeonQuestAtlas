@@ -48,9 +48,10 @@ local ART = {
         bg = { { ns.ART .. "card_BARROW", CROP.own } },
     },
 }
-local PANELS = { "overview", "loot", "model", "map", "sets", "attune", "unlock" }
-local TABS = { "overview", "loot", "sets", "model", "attune", "unlock" } -- Conjuntos, junto al Botin -- el mapa se abre con "Ver mapa" del Resumen
+local PANELS = { "overview", "loot", "model", "map", "sets", "quests", "attune", "unlock" }
+local TABS = { "overview", "loot", "sets", "model", "quests", "attune", "unlock" } -- Conjuntos, junto al Botin -- el mapa se abre con "Ver mapa" del Resumen
 local SIDE_ICON = { overview = "TabOverview", loot = "TabLoot", model = "TabModel" }
+local QUEST_ICON = "Interface\\GossipFrame\\AvailableQuestIcon"
 local KEY_ICON = "Interface\\Icons\\INV_Misc_Key_14"
 local RAID_ICON = "Interface\\LFGFrame\\LFGIcon-Raid"
 local SEP = "  ·  "
@@ -599,6 +600,50 @@ local function CreateMapPanel(page)
     return panel
 end
 
+-- Misiones de la banda: lista en la pagina izquierda (en lugar de los jefes) y hoja en la derecha.
+-- De las de Tier 1, solo las de tu clase (las otras no puedes cogerlas)
+function ns.RaidQuests(raid)
+    local ids = {}
+    for _, id in ipairs(raid.quests and ns.DungeonQuests(raid, ns.FactionFilter(), ns.db.hideCompleted) or {}) do
+        if ns.IsForMe(ns.Quests[id]) then ids[#ids + 1] = id end
+    end
+    return ids
+end
+
+local function CreateQuests(left, right)
+    local panel = {}
+    local area, sheet = CreateFrame("Frame", nil, left), CreateFrame("Frame", nil, right)
+    area:SetAllPoints()
+    sheet:SetAllPoints()
+    local detail = ns.CreateQuestDetail(sheet)
+    local list = ns.CreateQuestList(area, function(id)
+        panel.questID = id
+        panel:Set(panel.raid)
+    end)
+    local empty = ns.PaperText(area, "QuestFont")
+    empty:SetPoint("TOP", 0, -30)
+    empty:SetText(L.NO_QUESTS)
+    function panel:SetShown(shown) area:SetShown(shown); sheet:SetShown(shown) end
+    function panel:IsShown() return area:IsShown() end
+    function panel:Set(raid)
+        self.raid = raid
+        local ids = ns.CollapseChains(ns.RaidQuests(raid))
+        -- La elegida se respeta aunque un filtro la oculte; la de otra banda, no
+        if not tContains(raid.quests, self.questID) then
+            self.questID = ids[1]
+            for _, id in ipairs(ids) do
+                if ns.QuestStatus(id) ~= ns.STATUS_COMPLETED then self.questID = id break end
+            end
+        end
+        empty:SetShown(#ids == 0)
+        list:Refresh(ids, self.questID, raid)
+        sheet:SetShown(self.questID ~= nil)
+        detail.dungeon = raid
+        if self.questID then detail:Show(self.questID) end
+    end
+    return panel
+end
+
 -- Visor del modelo. ModelScene (el del Diario de Retail): la camara se coloca a mano.
 -- Con PlayerModel la pone el propio modelo y en los enormes (Onyxia) mira desde abajo;
 -- ni SetPitch ni SetPosition lo arreglan. Aqui mira al centro del modelo desde un poco
@@ -1026,7 +1071,7 @@ local function CreatePage(parent, section)
     page.bossArea:SetAllPoints()
     page.bosses = CreateBossList(page.bossArea, function(index)
         section.boss = index
-        if section.tab == "attune" then section.tab = "overview" end
+        if section.tab == "attune" or section.tab == "quests" then section.tab = "overview" end
         ns.RefreshUI()
     end)
     page.none = ns.PaperText(page.bossArea, "QuestFont")
@@ -1039,12 +1084,12 @@ local function CreatePage(parent, section)
     right:SetPoint("TOPLEFT", spine + 20, -24)
     right:SetPoint("BOTTOMRIGHT", -26, 18)
     page.panels = { overview = CreateOverview(right), loot = CreateLoot(right, section), model = CreateModel(right),
-        map = CreateMapPanel(page), attune = ns.CreateAttunePanel(left, right), sets = ns.CreateSetsPanel(right),
+        map = CreateMapPanel(page), attune = ns.CreateAttunePanel(left, right), quests = CreateQuests(left, right), sets = ns.CreateSetsPanel(right),
         unlock = ns.CreateRaidGatePanel(right) } -- los jefes tras la puerta (UI/RaidExtras.lua)
 
     -- Pestanas del borde derecho, las del Diario (como las del libro de mazmorras)
     page.tabs = {}
-    local labels = { overview = L.TAB_OVERVIEW, loot = L.LOOT, model = L.TAB_MODEL, attune = L.RAID_TAB_ATTUNE,
+    local labels = { overview = L.TAB_OVERVIEW, loot = L.LOOT, model = L.TAB_MODEL, quests = L.TAB_QUESTS, attune = L.RAID_TAB_ATTUNE,
         sets = L.LOOT_SETS, unlock = L.GATE_TAB }
     local previous
     for _, key in ipairs(TABS) do
@@ -1128,12 +1173,16 @@ local function CreatePage(parent, section)
             self.tabs.unlock.icon:SetTexture(C_Item and C_Item.GetItemIconByID
                 and C_Item.GetItemIconByID(raid.gate.shards[1]) or KEY_ICON)
         end
+        local quests = raid.quests ~= nil
+        self.tabs.quests:SetShown(quests)
+        self.tabs.quests.icon:SetTexture(QUEST_ICON)
+        if tab == "quests" and not quests then tab = "overview" end
         ns.StackSideTabs(self.tabs, TABS, self)
         if tab == "unlock" and not gate then tab = "overview" end
         if tab == "sets" and not hasSets then tab = "overview" end
         if tab == "attune" and not attune then tab = "overview" end
         if tab == "map" and not ns.DungeonMaps(raid) then tab = "overview" end
-        self.bossArea:SetShown(tab ~= "attune" and tab ~= "map")
+        self.bossArea:SetShown(tab ~= "attune" and tab ~= "quests" and tab ~= "map")
         for _, key in ipairs(PANELS) do self.panels[key]:SetShown(key == tab) end
         for _, key in ipairs(TABS) do self.tabs[key]:Select(key == tab) end
         self.panels[tab]:Set(raid, index)
@@ -1158,7 +1207,8 @@ function ns.CreateRaidsSection(parent)
     section.home, section.page = home, page
 
     -- Abre la pagina de una banda desde otra seccion (noticias de Viajes)
-    function ns.ShowRaid(raid, boss, tab)
+    function ns.ShowRaid(raid, boss, tab, questID)
+        if questID then page.panels.quests.questID = questID end
         section.raid, section.boss, section.tab = raid, boss, tab or "overview"
         ns.ShowSection("raids")
     end
@@ -1235,7 +1285,6 @@ function ns.CreateRaidsSection(parent)
     -- Otra banda en la misma pestana (si la tiene; si no, SetRaid vuelve al Resumen)
     function section:Open(raid)
         self.raid, self.boss = raid, nil
-        if self.tab == "map" then self.tab = "overview" end
         ns.RefreshUI()
     end
 

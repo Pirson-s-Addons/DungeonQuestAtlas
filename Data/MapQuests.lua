@@ -24,7 +24,8 @@ ns.MapQuests = {
     -- Totems de The Twin Bears (FDJ 2.1.7, marcados por un jugador).
     BLACKMAW = {
         [4] = { { 0.431, 0.448, "Totem of Ursol", { 92066, "loot", item = 249693 } } },
-        [5] = { { 0.461, 0.507, "Totem of Ursoc", { 92066, "loot", item = 249694 } } },
+        [5] = { { 0.461, 0.507, "Totem of Ursoc", { 92066, "loot", item = 249694 } },
+            { 0.568, 0.728, "Flesh-Eating Lasher", { 92067, "start", "end" } } },
     },
     DM_N = {
         [1] = {
@@ -46,7 +47,28 @@ ns.MapQuests = {
             { 0.514, 0.591, "Private Rocknot", { 4295, "start", "end" } },
             { 0.632, 0.732, "Heart of the Mountain", { 4123, "loot", item = 11309 } },
             { 0.632, 0.732, "Dark Coffer", { 4083, "loot", item = 7910 } },
+            { 0.558, 0.781, "Rugged Traveler", { 82062, "start", "end" } },
             { 0.615, 0.95, "Monument of Franclorn Forgewright", { 3802, "end" } },
+        },
+    },
+    DALARAN = {
+        [2] = {
+            { 0.362, 0.286, "Bookcase", { 96987, "loot", item = 275996 } },
+            { 0.521, 0.546, "Fel Infused Blossom", { 92456, "loot", item = 251983 } },
+        },
+    },
+    THANES = {
+        [1] = { { 0.428, 0.648, "Ghostly Attendant", { 96395, "start", "end" } } },
+    },
+    MARA = {
+        [2] = { { 0.506, 0.812, "Earth Song Splash", { 93404, "loot", item = 258296 } } },
+    },
+    DROWNED = {
+        [1] = {
+            { 0.635, 0.624, "The First Tablet of I'lalai", { 95775, "loot", item = 270308 }, { 95787, "loot", item = 270308 } },
+            { 0.503, 0.672, "The Second Tablet of I'lalai", { 95775, "loot", item = 270309 }, { 95787, "loot", item = 270309 } },
+            { 0.559, 0.392, "The Third Tablet of I'lalai", { 95775, "loot", item = 270310 }, { 95787, "loot", item = 270310 } },
+            { 0.177, 0.540, "The Fourth Tablet of I'lalai", { 95775, "loot", item = 270311 }, { 95787, "loot", item = 270311 } },
         },
     },
     SM_GY = {
@@ -67,6 +89,7 @@ ns.MapQuests = {
         [1] = {
             { 0.427, 0.66, "The Sparklematic 5200", { 2951, "start", "end" }, { 2945, "end" }, { 2947, "start" }, { 2949, "start" } },
         },
+        [2] = { { 0.777, 0.798, "Kernobee", { 2904, "start" } } },
         [4] = {
             { 0.354, 0.177, "Thermaplugg's Safe", { 2841, "loot", item = 9153 } },
         },
@@ -80,6 +103,7 @@ ns.MapQuests = {
     STRAT_LIVE = {
         [1] = {
             { 0.31, 0.408, "Malor's Strongbox", { 5122, "loot", item = 12845 } },
+            { 0.539, 0.701, "Grimm's Premium Tobacco", { 5214, "loot", item = 13172 } },
             { 0.307, 0.818, "Scarlet Archive", { 5251, "use" } },
             { 0.307, 0.818, "Unfinished Painting", { 5848, "loot", item = 14679 } },
         },
@@ -93,7 +117,7 @@ ns.MapQuests = {
             { 0.022, 0.405, "Western Gates", { 95925, "use" } },
             { 0.164, 0.465, "Unearthed Stone Watcher", { 95925, "use" } },
             { 0.494, 0.287, "Regrowth Vestibule", { 95925, "use" } },
-            { 0.455, 0.510, "Achromatic Crystal", { 95925, "use" } },
+            { 0.455, 0.510, "Achromatic Crystal", { 95925, "use" }, { 95926, "loot", item = 271771 } },
             { 0.731, 0.600, "Pillar of Assimilation", { 95925, "use" } },
         },
     },
@@ -148,6 +172,8 @@ ns.MapQuests = {
             { 0.593, 0.122, "Mythology of the Titans", { 1050, "loot", item = 5536 } },
             { 0.822, 0.14, "Compendium of the Fallen", { 1049, "loot", item = 5535 } },
             { 0.454, 0.322, "Beginnings of the Undead Threat", { 1160, "loot", item = 5861 } },
+            { 0.838, 0.147, "Bookcase", { 1951, "loot", item = 7274 } },
+            { 0.809, 0.787, "The Lost Magic of the Runemasters", { 96800, "loot", item = 273169 } },
         },
     },
     ST = {
@@ -165,6 +191,7 @@ ns.MapQuests = {
             { 0.747, 0.113, "Lorekeeper Javon", { 7506, "end" }, { 7504, "end" }, { 7505, "end" } },
             { 0.802, 0.114, "Lorekeeper Mykos", { 7503, "end" }, { 7501, "end" }, { 7502, "end" } },
             { 0.737, 0.171, "Lorekeeper Lydros", { 7463, "start", "end" }, { 7507, "end" }, { 7483, "start", "end" }, { 7484, "start", "end" }, { 7485, "start", "end" } },
+            { 0.782, 0.158, "Falrin Treeshaper", { 8948, "end" } },
             { 0.845, 0.23, "Lorekeeper Kildrath", { 7500, "end" }, { 7498, "end" }, { 7499, "end" } },
             { 0.573, 0.276, "The Prince's Chest", { 7703, "loot", item = 18336 } },
         },

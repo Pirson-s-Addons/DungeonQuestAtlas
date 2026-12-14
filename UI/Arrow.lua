@@ -32,35 +32,28 @@ local RAID_MARK = 1
 
 local arrow, minimapPin, elapsedSum = nil, nil, 0
 local nameAt = 0 -- ultima vez que se pidio el nombre del PNJ al cliente
-local FACE_YARDS = 40 -- a esta distancia, fuera de combate, sale la cara del PNJ (un clic lo selecciona)
+local shown = {} -- el retrato: { npcID, ready, triedAt }
+-- Tarjeta: retrato (solo si es un PNJ), textos y flecha, en una fila
+local HEIGHT, PAD, ART_W, ART_H = 64, 7, 64, 48
+local MIN_TEXT, MAX_TEXT = 90, 260
+local CARD = { 13 / 255, 10 / 255, 8 / 255 } -- el mismo color que las esquinas de img/portrait_ring
+local FACE, RETRY = 50, 2 -- lado del retrato; cada cuanto se vuelve a pedir un modelo que no llega
 
--- Apariencia del PNJ para su cara: un modelo oculto con su npcID dice su displayID
--- (se guarda en ns.db.npcDisplays). Si el cliente aun no lo tiene, se vuelve a pedir.
-local probe, probing, probeAt
-local function NpcDisplay(npcID)
-    local saved = ns.db.npcDisplays[npcID]
-    if saved then return saved end
-    if not probe then
-        local ok, model = pcall(CreateFrame, "PlayerModel", nil, UIParent)
-        if not ok or not model or not model.SetCreature then return end
-        probe = model
-        probe:SetSize(1, 1)
-        probe:SetPoint("CENTER")
-        probe:SetAlpha(0)
+-- Retrato 3D del PNJ, siempre que el marcador lo sea: los de Classic por su displayID
+-- (ns.NpcDisplays), los nuevos de Forever por su npcID. Mientras el juego no lo tiene, un "?".
+local function UpdateFace(face, npcID)
+    face:SetShown(npcID ~= nil)
+    if not npcID then return end
+    local model = face.model
+    if shown.npcID ~= npcID then
+        shown = { npcID = npcID }
+        model:ClearModel()
+        face.unknown:Show()
     end
-    if probing ~= npcID or GetTime() - (probeAt or 0) > 5 then
-        probing, probeAt = npcID, GetTime()
-        probe:Show()
-        pcall(probe.SetCreature, probe, npcID)
-        return
-    end
-    local ok, display = pcall(probe.GetDisplayInfo, probe)
-    if ok and type(display) == "number" and display > 0 then
-        ns.db.npcDisplays[npcID] = display
-        probing = nil
-        probe:Hide()
-        return display
-    end
+    if shown.ready or (shown.triedAt and GetTime() - shown.triedAt < RETRY) then return end
+    shown.triedAt = GetTime()
+    local display = ns.NpcDisplays[npcID]
+    if display then pcall(model.SetDisplayInfo, model, display) else pcall(model.SetCreature, model, npcID) end
 end
 
 -- "Ve a <zona>" si no estas en el mapa del marcador (ni dentro de el)
@@ -99,6 +92,32 @@ local function UpdateMinimapPin(dx, dy)
     minimapPin:Show()
 end
 
+-- Textos alineados y centrados en alto, y el ancho justo para el mas largo (de 10 en 10, para
+-- que no baile al cambiar la distancia)
+local function Layout(self)
+    local lines, width, height = { self.title, self.distance, self.dest }, MIN_TEXT, 0
+    for i, line in ipairs(lines) do
+        local has = (line:GetText() or "") ~= ""
+        line:SetShown(has)
+        if has then
+            width = math.max(width, line:GetUnboundedStringWidth())
+            height = height + line:GetStringHeight() + (i > 1 and 3 or 0)
+        end
+    end
+    width = math.min(MAX_TEXT, math.ceil(width / 10) * 10)
+    local left = PAD + (self.face:IsShown() and FACE + 9 or 4)
+    local y = (HEIGHT - height) / 2
+    for _, line in ipairs(lines) do
+        if line:IsShown() then
+            line:ClearAllPoints()
+            line:SetPoint("TOPLEFT", left, -y)
+            line:SetWidth(width)
+            y = y + line:GetStringHeight() + 3
+        end
+    end
+    self:SetWidth(left + width + 6 + ART_W + PAD)
+end
+
 local function Update(self, elapsed)
     elapsedSum = elapsedSum + elapsed
     if elapsedSum < INTERVAL then return end
@@ -118,18 +137,23 @@ local function Update(self, elapsed)
         nameAt = GetTime()
         target.title = ns.PlaceName({ npcID = target.npcID, name = target.title })
     end
-    -- El macro del clic izquierdo: solo cambia al cambiar de objetivo o de nombre
+    -- El macro del clic izquierdo (flecha y retrato): solo cambia al cambiar de objetivo o de nombre
     local npc = target.npcID and target.title
     if self.npc ~= npc and not InCombatLockdown() then
         self.npc = npc
-        self:SetAttribute("type1", npc and "macro" or nil)
-        self:SetAttribute("macrotext1", npc and ("/targetexact %s\n/tm !%d"):format(npc, RAID_MARK) or nil)
+        for _, b in ipairs({ self, self.face }) do
+            b:SetAttribute("type1", npc and "macro" or nil)
+            b:SetAttribute("macrotext1", npc and ("/targetexact %s\n/tm !%d"):format(npc, RAID_MARK) or nil)
+        end
     end
+    UpdateFace(self.face, target.npcID)
 
     self.title:SetText(target.title or "")
     if not distance then
         -- Dentro de una instancia o en otro continente
         self.distance:SetText(L.NO_GUIDANCE)
+        self.dest:SetText("")
+        Layout(self)
         self.image:SetAlpha(0.3)
         minimapPin:Hide()
         return
@@ -137,15 +161,7 @@ local function Update(self, elapsed)
     local yards = L.YARDS:format(math.floor(distance + 0.5))
     self.distance:SetText(target.under and (yards .. " · " .. L.UNDERGROUND) or yards)
     self.dest:SetText(Destination(target) or "")
-    -- Cerca del PNJ y fuera de combate: su cara (el clic lo selecciona y lo marca)
-    local display = target.npcID and NpcDisplay(target.npcID)
-    local near = display and distance <= FACE_YARDS and not InCombatLockdown()
-    if near and self.faceID ~= display and SetPortraitTextureFromCreatureDisplayID then
-        self.faceID = display
-        SetPortraitTextureFromCreatureDisplayID(self.face, display)
-    end
-    self.face:SetShown(near and self.faceID == display or false)
-    self.faceRing:SetShown(self.face:IsShown())
+    Layout(self)
     local angle = ns.ArrowAngle(dx, dy)
     self.image:SetAlpha(angle and 1 or 0.3)
     if angle then SetDirection(self.image, angle) end
@@ -158,56 +174,100 @@ local function SavePosition()
     pos.point, pos.relPoint, pos.x, pos.y = point, relPoint, x, y
 end
 
-local function CreateArrow()
-    arrow = CreateFrame("Button", "DungeonQuestAtlasArrow", UIParent, "InsecureActionButtonTemplate")
-    arrow:SetSize(72, 54)
-    local pos = ns.db.arrow
-    arrow:SetPoint(pos.point or "TOP", UIParent, pos.relPoint or "TOP", pos.x or 0, pos.y or -140)
-    arrow:SetClampedToScreen(true)
-    arrow:SetMovable(true)
-    arrow:EnableMouse(true)
-    arrow:RegisterForDrag("LeftButton")
-    arrow:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    arrow:SetAttribute("useOnKeyDown", false)
-    arrow:SetScript("OnDragStart", arrow.StartMoving)
-    arrow:SetScript("OnDragStop", function()
+-- Lo que comparten la flecha y el retrato: arrastrar, clic izquierdo (macro) y derecho (quitar)
+local function SetupClicks(button)
+    button:EnableMouse(true)
+    button:RegisterForDrag("LeftButton")
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button:SetAttribute("useOnKeyDown", false)
+    button:SetScript("OnDragStart", function() arrow:StartMoving() end)
+    button:SetScript("OnDragStop", function()
         arrow:StopMovingOrSizing()
         SavePosition()
     end)
     -- PostClick: el OnClick es el de la plantilla, que lanza el macro
-    arrow:SetScript("PostClick", function(_, button)
-        local target = button == "RightButton" and ns.Target()
+    button:SetScript("PostClick", function(_, click)
+        local target = click == "RightButton" and ns.Target()
         if target then ns.RemoveMarker(target) end
     end)
-    ns.AddTooltip(arrow, L.ARROW_TOOLTIP)
+    ns.AddTooltip(button, L.ARROW_TOOLTIP)
+end
+
+-- Retrato redondo: la cabeza del PNJ en 3D bajo el aro dorado, y la estrella que le pone el clic
+local function CreateFace()
+    local face = CreateFrame("Button", nil, arrow, "InsecureActionButtonTemplate")
+    face:SetSize(FACE, FACE)
+    face:SetPoint("LEFT", PAD, 0)
+    SetupClicks(face)
+    local back = face:CreateTexture(nil, "BACKGROUND")
+    back:SetPoint("TOPLEFT", 2, -2)
+    back:SetPoint("BOTTOMRIGHT", -2, 2)
+    back:SetColorTexture(0.16, 0.13, 0.10, 1)
+    face.unknown = face:CreateTexture(nil, "ARTWORK")
+    face.unknown:SetPoint("TOPLEFT", 2, -2)
+    face.unknown:SetPoint("BOTTOMRIGHT", -2, 2)
+    face.unknown:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+    local model = CreateFrame("PlayerModel", nil, face)
+    model:SetPoint("TOPLEFT", 2, -2)
+    model:SetPoint("BOTTOMRIGHT", -2, 2)
+    model:EnableMouse(false) -- el clic es del boton
+    model:SetScript("OnModelLoaded", function(self)
+        shown.ready = true
+        face.unknown:Hide()
+        self:SetPortraitZoom(1)
+    end)
+    model:SetScript("OnHide", function() shown = {} end) -- al volver a salir, se carga otra vez
+    face.model = model
+    local top = CreateFrame("Frame", nil, face) -- por encima del modelo
+    top:SetAllPoints()
+    top:SetFrameLevel(model:GetFrameLevel() + 2)
+    local ring = top:CreateTexture(nil, "ARTWORK")
+    ring:SetAllPoints()
+    ring:SetTexture(ns.IMG .. "portrait_ring")
+    local star = top:CreateTexture(nil, "OVERLAY")
+    star:SetSize(16, 16)
+    star:SetPoint("BOTTOMRIGHT", 1, -1)
+    star:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. RAID_MARK)
+    -- Con el raton encima, el retrato se aclara
+    local light = top:CreateTexture(nil, "BACKGROUND")
+    light:SetPoint("TOPLEFT", 2, -2)
+    light:SetPoint("BOTTOMRIGHT", -2, 2)
+    light:SetColorTexture(1, 0.85, 0.5, 0.16)
+    light:Hide()
+    face:HookScript("OnEnter", function() light:Show() end)
+    face:HookScript("OnLeave", function() light:Hide() end)
+    face:Hide()
+    return face
+end
+
+local function CreateArrow()
+    arrow = CreateFrame("Button", "DungeonQuestAtlasArrow", UIParent, "InsecureActionButtonTemplate,BackdropTemplate")
+    arrow:SetSize(220, HEIGHT)
+    local pos = ns.db.arrow
+    arrow:SetPoint(pos.point or "TOP", UIParent, pos.relPoint or "TOP", pos.x or 0, pos.y or -140)
+    arrow:SetClampedToScreen(true)
+    arrow:SetMovable(true)
+    SetupClicks(arrow)
 
     arrow.image = arrow:CreateTexture(nil, "ARTWORK")
-    arrow.image:SetAllPoints()
+    arrow.image:SetSize(ART_W, ART_H)
+    arrow.image:SetPoint("RIGHT", -PAD, 0)
     arrow.image:SetTexture(ns.IMG .. "arrow_dqa")
     SetDirection(arrow.image, 0)
 
-    arrow.title = arrow:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    arrow.title:SetPoint("TOP", arrow, "BOTTOM", 0, -2)
-    arrow.distance = arrow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    arrow.distance:SetPoint("TOP", arrow.title, "BOTTOM", 0, -2)
-    arrow.dest = arrow:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    arrow.dest:SetPoint("TOP", arrow.distance, "BOTTOM", 0, -2)
+    arrow:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+    arrow:SetBackdropColor(CARD[1], CARD[2], CARD[3], 1)
+    arrow:SetBackdropBorderColor(0.72, 0.57, 0.28, 1)
+    local function Line(font)
+        local line = arrow:CreateFontString(nil, "OVERLAY", font)
+        line:SetJustifyH("LEFT")
+        line:SetWordWrap(false)
+        return line
+    end
+    arrow.title, arrow.distance, arrow.dest = Line("GameFontNormal"), Line("GameFontHighlight"), Line("GameFontHighlightSmall")
     arrow.dest:SetTextColor(0.6, 0.85, 1)
-    -- Cara del PNJ a la izquierda de la flecha, con el aro del minimapa
-    arrow.face = arrow:CreateTexture(nil, "ARTWORK")
-    arrow.face:SetSize(34, 34)
-    arrow.face:SetPoint("RIGHT", arrow, "LEFT", -4, 0)
-    arrow.face:Hide()
-    local mask = arrow:CreateMaskTexture()
-    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    mask:SetAllPoints(arrow.face)
-    arrow.face:AddMaskTexture(mask)
-    -- El aro del minimapa con las medidas de las caras del plano (53 por cada 20 de cara)
-    arrow.faceRing = arrow:CreateTexture(nil, "OVERLAY")
-    arrow.faceRing:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-    arrow.faceRing:SetSize(53 * 34 / 20, 53 * 34 / 20)
-    arrow.faceRing:SetPoint("TOPLEFT", arrow.face, "TOPLEFT", -7 * 34 / 20, 5 * 34 / 20)
-    arrow.faceRing:Hide()
+    arrow.face = CreateFace()
     arrow:SetScript("OnUpdate", Update)
 
     minimapPin = CreateFrame("Frame", nil, Minimap)

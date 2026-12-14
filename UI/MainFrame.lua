@@ -263,22 +263,60 @@ end
 -- Las flechas van en la cabecera de la pagina izquierda, a la derecha del nombre (el libro de
 -- Mazmorras o la pagina de la banda): asi se ve que pasan a la mazmorra o banda de al lado
 ns.TITLE_RIGHT = 316 -- el nombre acaba antes de las flechas
-local function PlaceArrows(host)
+-- En el mapa no hay cabecera: van en una placa arriba a la derecha, a los lados del nombre
+local STEP_BAR_W = 270
+local function PlaceArrows(host, onMap)
     if ui.prevDungeon.host == host then return end
     ui.prevDungeon.host = host
     ui.nextDungeon:ClearAllPoints()
-    ui.nextDungeon:SetPoint("TOPLEFT", host, "TOPLEFT", 352, -18)
     ui.prevDungeon:ClearAllPoints()
-    ui.prevDungeon:SetPoint("RIGHT", ui.nextDungeon, "LEFT", 2, 0)
+    if onMap then
+        ui.nextDungeon:SetPoint("RIGHT", host, "RIGHT", -4, 0)
+        ui.prevDungeon:SetPoint("LEFT", host, "LEFT", 4, 0)
+    else
+        ui.nextDungeon:SetPoint("TOPLEFT", host, "TOPLEFT", 352, -18)
+        ui.prevDungeon:SetPoint("RIGHT", ui.nextDungeon, "LEFT", 2, 0)
+    end
     for _, b in ipairs({ ui.prevDungeon, ui.nextDungeon }) do
         b:SetParent(host)
-        b:SetFrameLevel(host:GetFrameLevel() + 20)
+        b:SetFrameLevel(host:GetFrameLevel() + (onMap and 2 or 20))
     end
 end
 
+-- La placa de un mapa (view: el marco con view.plan); una por vista, se crea la primera vez
+local stepBars = {}
+local function MapStepBar(view)
+    local bar = stepBars[view]
+    if not bar then
+        bar = ns.CreateDarkBox(view, 10)
+        bar:SetSize(STEP_BAR_W, 34)
+        bar:SetPoint("TOPRIGHT", -10, -10)
+        bar:SetFrameLevel(view.plan.viewport:GetFrameLevel() + 10)
+        bar.name = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        bar.name:SetPoint("LEFT", 34, 0)
+        bar.name:SetPoint("RIGHT", -34, 0)
+        bar.name:SetWordWrap(false)
+        stepBars[view] = bar
+    end
+    return bar
+end
+
+-- Tras decidir la vista: en que pagina o mapa estan depende de ella
 local function UpdateDungeonArrows()
     local sec = StepSection()
-    PlaceArrows(sec and sec.page or ui.book)
+    local view -- el mapa a la vista
+    if sec then
+        view = sec.raid and sec.tab == "map" and sec.page.panels.map or nil
+    elseif ns.char.view == "map" then
+        view = ui.map
+    end
+    if view then
+        local bar = MapStepBar(view)
+        bar.name:SetText(ns.DungeonName(sec and sec.raid or SelectedDungeon()))
+        PlaceArrows(bar, true)
+    else
+        PlaceArrows(sec and sec.page or ui.book)
+    end
     local shown
     if sec then
         shown = sec:CanStep()
@@ -298,10 +336,10 @@ function ns.RefreshUI()
     if not (frame and frame:IsShown()) then return end
     local section = ns.char.section or "dungeons"
     SelectTab(section)
-    UpdateDungeonArrows()
     if section ~= "dungeons" then
         ui.home:Hide(); ui.book:Hide(); ui.map:Hide()
-        return RefreshSection(section)
+        RefreshSection(section)
+        return UpdateDungeonArrows()
     end
     RefreshSection(nil)
     -- Modo aventura: una mazmorra bloqueada no abre su pagina por ningun camino
@@ -315,6 +353,8 @@ function ns.RefreshUI()
     ui.home:SetShown(home)
     ui.book:SetShown(not home and not map)
     ui.map:SetShown(map and true or false)
+    if ns.char.view == "map" and not map then ns.char.view = "home" end -- sin plano: es la portada la que se ve
+    UpdateDungeonArrows()
     local list = ns.FilterDungeons(filters)
     ui.pending:SetText("|cffffffff" .. L.GREETING:format(UnitName("player") or "") .. "|r   " .. L.DUNGEON_COUNT:format(#list)
         .. "   |cffffd100" .. L.MM_PENDING:format(ns.PendingInRange()) .. "|r")
@@ -1112,6 +1152,9 @@ function ns.ShowQuest(id)
         return ns.ShowCollectQuest(id)
     end
     if not frame then CreateMainFrame() end
+    for _, raid in ipairs(ns.Raids) do -- las de las bandas, en su pestana Misiones
+        if tContains(raid.quests or {}, id) then return ns.OpenRaid(raid, nil, "quests", id) end
+    end
     for _, d in ipairs(ns.Dungeons) do
         if tContains(d.quests, id) then
             ns.char.dungeon = d.key
@@ -1156,9 +1199,9 @@ function ns.OpenDungeon(d)
 end
 
 -- Pagina de una banda (su entrada en el mapa del mundo)
-function ns.OpenRaid(raid, boss, tab)
+function ns.OpenRaid(raid, boss, tab, questID)
     if not frame then CreateMainFrame() end
-    ns.ShowRaid(raid, boss, tab)
+    ns.ShowRaid(raid, boss, tab, questID)
     if not frame:IsShown() then frame:Show() end
 end
 

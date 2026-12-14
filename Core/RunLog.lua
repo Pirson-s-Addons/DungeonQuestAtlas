@@ -14,7 +14,7 @@ local _, ns = ...
 -- La ventana en pantalla es UI/RunTracker.lua y el historial UI/RunHistory.lua.
 
 local MAX_RUNS = 100
-local RESUME_OPEN, RESUME_DONE = 90 * 60, 20 * 60 -- plazo para volver a la misma partida
+local RESUME_OPEN, RESUME_DONE = 90 * 60, 2 * 60 -- plazo para volver a la misma partida
 local XP_WINDOW = 2       -- segundos: la XP que llega con un muerto es suya
 local FIRST_CHIME = 4     -- segundos hasta repetir el aviso de un raro; luego el doble cada vez
 local NEED_ROLL = 1       -- RollOnLoot(id, 1): Necesidad
@@ -259,7 +259,7 @@ local function Close(run)
     lastKill = nil
 end
 
-local function ResumeLimit(run) return run.finished and RESUME_DONE or RESUME_OPEN end
+local function ResumeLimit(run) return run.closeOnLeave and 0 or run.finished and RESUME_DONE or RESUME_OPEN end
 
 local function StartRun(zone)
     zone = zone or lastZone -- empezada por el combate: la copia del ultimo PNJ visto
@@ -679,6 +679,13 @@ local function UpdateZone()
     inside = now
     SyncCounters()
     Changed()
+end
+
+-- La X de la ventana con todos los jefes muertos: la partida se cierra nada mas salir, sin
+-- esperar RESUME_DONE (dentro no: el siguiente bicho empezaria otra)
+function ns.RunCloseFinished()
+    local run = Active()
+    if run and run.finished then run.closeOnLeave = true end
 end
 
 local function ExpireRuns()

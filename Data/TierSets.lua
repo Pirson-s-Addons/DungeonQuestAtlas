@@ -62,6 +62,15 @@ ns.RaidTier = {
         { 279037, 279038, 279039 }, -- piernas
         { 279040, 279041, 279042 }, -- botas
     },
+    -- Mision que cambia la ficha por tu pieza (Data/Raids.lua); false: aun no se conoce
+    quests = {
+        { 98970, 98974, 98969 },
+        { 99004, 98979, 98981 },
+        { 99020, 99025, false },
+        { false, false, false },
+        { false, false, false },
+        { 99042, 99039, 99036 },
+    },
     group = { HUNTER = 1, MAGE = 1, DRUID = 1, PALADIN = 2, ROGUE = 2, PRIEST = 2, WARRIOR = 3, SHAMAN = 3, WARLOCK = 3 },
     WARRIOR = {
         { name = "Battlegear of Glory", role = "MELEE", 280904, 280903, 280902, 280899, 280901, 280900 },
@@ -127,6 +136,13 @@ function ns.RaidTierTokenClasses(id)
     return list, e.slot
 end
 
+-- La mision que cambia una ficha de Tier 1 por la pieza, o nil
+function ns.RaidTierQuest(id)
+    if not raidToken then BuildRaid() end
+    local e = raidToken[id]
+    return e and ns.RaidTier.quests[e.slot][e.group] or nil
+end
+
 -- Los conjuntos de Tier 1 de una clase, en orden
 function ns.RaidTierSets(class) return ns.RaidTier[class] or {} end
 
@@ -157,3 +173,23 @@ end
 
 -- Nivel al que sale solo el icono de la portada (los conjuntos son de nivel 50 y pico)
 ns.TIER_ICON_LEVEL = 50
+
+-- Recompensa de las misiones de Tier 1: las piezas de tu clase (una por conjunto, a elegir)
+do
+    local mine = UnitClass and select(2, UnitClass("player"))
+    for slot, ids in ipairs(ns.RaidTier.tokens) do
+        for group, token in ipairs(ids) do
+            local id = ns.RaidTierQuest(token)
+            local q = id and ns.Quests[id]
+            if q then
+                local pieces = {}
+                for _, c in ipairs(q.classes) do
+                    if c == mine or ns.RaidTier.group[mine] ~= group then
+                        for _, set in ipairs(ns.RaidTierSets(c)) do pieces[#pieces + 1] = set[slot] end
+                    end
+                end
+                q[#pieces > 1 and "choice" or "rewards"] = pieces
+            end
+        end
+    end
+end

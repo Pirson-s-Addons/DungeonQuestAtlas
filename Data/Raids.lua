@@ -30,11 +30,9 @@ local _, ns = ...
 --   WoW Classic, provisional (sale un aviso encima del botin); ya ninguna lo usa.
 --   attunement: requisito de acceso. item = la llave; Alliance / Horde = misiones
 --   en orden (las que no estan en Data/Quests.lua se anaden abajo, sin pisar).
---   names: nombre por idioma mientras el cliente de Forever no traiga la banda
---   (la build 1.60.1.70338 solo tiene Onyxia: Map y AreaTable de wago.tools).
---   Cumbre de Hyjal: el oficial de TBC (AreaTable 3606 de Retail). Barrow Deeps
---   no tiene nombre oficial en ningun idioma: traduccion nuestra, provisional.
---   Los 10 idiomas sin cliente oficial, en ingles (como los muestra el juego).
+--   names: el nombre oficial en cada idioma (tabla Map del cliente, wago.tools, build
+--   1.60.1.71346), de respaldo del que da el juego con instanceID. En italiano lo deja en ingles.
+--   quests: misiones de la banda (pestana Misiones); las de Tier 1 piden una ficha de sus jefes.
 -- ns.Upcoming: anuncios sin nombre todavia (bandas y mazmorras por temporada).
 --
 -- Fuentes: blizzardwatch.com (2026-09-13 y 2026-09-14), icy-veins.com (hoja de
@@ -43,9 +41,10 @@ local _, ns = ...
 
 ns.Raids = {
     { key = "BARROW", name = "The Barrow Deeps", size = 10, unlock = "2026-12-09", unlockAt = 1796857200, isForever = true, bossCount = 8,
-        names = { esES = "Las Cavernas del Túmulo", deDE = "Die Grabhügeltiefen",
-            frFR = "Les Profondeurs des Tumulus", itIT = "Profondità dei Tumuli", ptBR = "Profundezas dos Túmulos",
-            ruRU = "Глубины Курганов", koKR = "무덤 심연", zhCN = "古冢深渊", zhTW = "古塚深淵" },
+        instanceID = 3052,
+        names = { esES = "Cavernas del Túmulo", deDE = "Die Tiefengrabhügel", frFR = "Les profondeurs des Saisons",
+            ptBR = "Profundezas Tumulares", ruRU = "Обитель", koKR = "지하굴", zhCN = "深穴", zhTW = "地深獸穴" },
+        quests = { 97235, 97267 },
         -- Jefes del cliente (su logro), en ese orden: Chillhowl sustituye a "Deepscar Matriarch" de
         -- la demo de septiembre. El orden de muerte aun no se sabe.
         -- Tres entradas (guia de Wowhead, 11-12): Monte Hyjal (la misma que da ForeverDungeonJournal 3.0.6),
@@ -94,11 +93,18 @@ ns.Raids = {
                 { 12717 }, { 279308 }, { 279322 }, { 279298 }, { 279310 },
                 { 279301 }, { 17414 }, { 22393 }, { 17683 }, { 279304 },
                 { 275985 }, { 18291 }, { 279302, probable = true }, { 279321, probable = true }, { 279314, probable = true },
+                { 278991, 13.16, mobs = "Enslaved Felhunter" },
+                { 279295, probable = true }, { 279307, probable = true }, { 279309, probable = true },
+                { 279300, probable = true }, { 279297, probable = true }, { 279317, probable = true },
+                { 279305, probable = true }, { 279303, probable = true }, { 279316, probable = true },
+                { 279318, probable = true },
             } },
         } },
     { key = "HYJAL", name = "Hyjal Summit", size = 20, unlock = "2026-12-09", unlockAt = 1796857200, isForever = true, bossCount = 13,
-        names = { esES = "La Cima Hyjal", deDE = "Hyjalgipfel", frFR = "Sommet d’Hyjal", itIT = "Sommità di Hyjal",
+        instanceID = 2981,
+        names = { esES = "Cima Hyjal", deDE = "Hyjalgipfel", frFR = "Sommet d’Hyjal",
             ptBR = "Pico Hyjal", ruRU = "Вершина Хиджала", koKR = "하이잘 정상", zhCN = "海加尔峰", zhTW = "海加爾山之巔" },
+        quests = { 93314, 99600, 99602, 98979, 98981, 99004, 99020, 99025, 99036, 99039, 99042 },
         -- Portal: guia de Wowhead (11-12), cerca de Nordrassil; ForeverDungeonJournal 3.0.6 lo ponia en 85, 33
         entrance = { mapID = 2482, x = 89.0, y = 32.0 }, -- Monte Hyjal
         zone = "hyjal", bossSource = "beta",
@@ -130,15 +136,15 @@ ns.Raids = {
                 { 278542, 27.78 }, { 278317, 22.22 }, { 278318, 16.67 }, { 278320, 16.67 }, { 278321, 16.67 },
                 { 278322, 11.11 }, { 278541, 11.11 }, { 278312, 11.11 }, { 278319, 11.11 }, { 278480, 11.11 },
                 { 278222, 5.56 }, { 278501, 5.56 }, { 278313, 5.56 }, { 278314, 5.56 }, { 278315, 5.56 },
-                { 278544, 5.56 }, { 278316 },
+                { 278544, 5.56 }, { 278316 }, { 278323, probable = true },
             } },
             { name = "Council of Thorns", loot = {
                 { 278407, 50 }, { 279488, 40 }, { 278454, 20 }, { 278457, 20 }, { 278409, 16.67 },
-                { 278447, 16.67 }, { 278443 }, { 278456 }, { 278455 },
+                { 278447, 16.67 }, { 278443 }, { 278456 }, { 278455 }, { 278408, probable = true },
             } },
             { name = "The Wild King", npcID = 256409, display = 139553, loot = {
                 { 291869, 100 }, { 278427, 50 }, { 278481, 50 }, { 279482, 50 }, { 280207, 50 },
-                { 279026 }, { 279025 }, { 279024 }, { 280213 }, { 278477 },
+                { 279026 }, { 279025 }, { 279024 }, { 280213 }, { 278477 }, { 278487, probable = true },
             } },
             { name = "Ancient of Decay", npcID = 250076, display = 137771, loot = {
                 { 279486, 15.08 }, { 278216, 13.89 }, { 278240, 13.89 }, { 278511, 12.7 }, { 278253, 11.51 },
@@ -170,14 +176,20 @@ ns.Raids = {
             } },
             { name = "Nythus the Dreambound", npcID = 250078, display = 137726, loot = {
                 { 278405 }, { 278429 }, { 278475 }, { 278473 }, { 278394 },
-                { 278464 }, { 278395 }, { 278461 },
+                { 278464 }, { 278395 }, { 278461 }, { 266151, probable = true }, -- la rama de Taldramir
             } },
             { name = "Trash", kind = "trash", loot = {
-                { 279516, probable = true }, { 279514, probable = true },
+                { 279516, probable = true }, { 279514, probable = true }, { 266436, probable = true },
+                { 279513, probable = true }, { 279515, probable = true }, { 279517, probable = true },
+                { 279518, probable = true }, { 279315, probable = true }, { 279306, probable = true },
+                { 279300, probable = true }, { 279297, probable = true }, { 279317, probable = true },
+                { 279305, probable = true }, { 279316, probable = true }, { 279318, probable = true },
+                { 279302, probable = true },
             } },
         } },
     { key = "ONYXIA", name = "Onyxia's Lair", size = 40, unlock = "2026-12-09", unlockAt = 1796857200, instanceID = 249, bossCount = 1,
         zoneMapID = 1445, -- Marjal Revolcafango
+        quests = { 98969, 98970, 98974 },
         -- Portal: AreaTrigger 2848 (wago.tools, wow_classic_era) pasado a la zona con UiMapAssignment
         entrance = { mapID = 1445, x = 52.9, y = 78.2 },
         bosses = { { name = "Onyxia", npcID = 10184, display = 8570, level = 63, loot = {
@@ -198,18 +210,20 @@ ns.Raids = {
 
 -- Objetos legendarios de Forever (pagina "Objetos legendarios" de Bandas, UI/RaidExtras.lua).
 -- Taldramir: anunciado por Blizzard el 04-11-2026 (bastón de sanador; el tooltip de Wowhead Forever da
--- sacerdote, chaman y druida). Como se consigue no esta publicado: las pistas son de los ficheros del
--- juego (icy-veins, warcrafttavern, ForeverDungeonJournal 3.0.7), sin confirmar.
--- clues: { clave de L, accion } (raid: abre la banda; boss: el jefe de esa banda; zone: su uiMap).
+-- sacerdote, chaman y druida). steps: lo que han descubierto los jugadores hasta el 13-12-2026, en orden;
+-- los objetos, comprobados en Wowhead Forever. { clave de L, ... }: item (su icono y su nombre, primer %s),
+-- raid + boss (abre a ese jefe; su nombre, en el texto), place (sitio del mapa), zone (su uiMap), icon.
 ns.Legendaries = {
     { id = 266153, name = "Taldramir, the Whispering Wood", raid = "HYJAL", text = "LEGEND_TALDRAMIR",
         classes = { "PRIEST", "SHAMAN", "DRUID" },
-        clues = {
-            { "LEGEND_CLUE_RAID", raid = "HYJAL" },
-            { "LEGEND_CLUE_BRANCH", raid = "HYJAL", boss = "Sylvestris Dusksong" },
-            { "LEGEND_CLUE_CENARION", zone = 1450 }, -- Claro de la Luna
-            { "LEGEND_CLUE_UNGORO", zone = 1449 }, -- Crater de Un'Goro
-            { "LEGEND_CLUE_CRAFT" },
+        steps = {
+            { "LEGEND_STEP_STAFF", item = 266151, raid = "HYJAL", boss = "Nythus the Dreambound" },
+            { "LEGEND_STEP_NORUU", zone = 2482, icon = "Interface\\GossipFrame\\AvailableQuestIcon" },
+            { "LEGEND_STEP_SEED", item = 266217, place = { mapID = 2482, x = 74.4, y = 36.4 } },
+            { "LEGEND_STEP_DRUIDS", zone = 1450, zoneName = true, icon = "Interface\\Icons\\Spell_Nature_Sleep" }, -- Claro de la Luna
+            { "LEGEND_STEP_BOOK", icon = "Interface\\Icons\\INV_Misc_Book_09" },
+            { "LEGEND_STEP_VESSELS", icon = "Interface\\Icons\\Trade_Alchemy" },
+            { "LEGEND_STEP_LEAVES", item = 266436, raid = "HYJAL" },
         } },
 }
 
@@ -255,9 +269,9 @@ local attuneQuests = {
     [6568] = { name = "The Testament of Rexxar", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10182" } },
     [6569] = { name = "Oculus Illusions", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:11872" } },
     [6570] = { name = "Emberstrife", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:11872" } },
-    [6584] = { name = "The Test of Skulls, Chronalis", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
-    [6582] = { name = "The Test of Skulls, Scryer", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
-    [6583] = { name = "The Test of Skulls, Somnus", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
+    [6584] = { name = "The Test of Skulls, Chronalis", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" }, ends = { "npc:10321" } },
+    [6582] = { name = "The Test of Skulls, Scryer", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" }, ends = { "npc:10321" } },
+    [6583] = { name = "The Test of Skulls, Somnus", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" }, ends = { "npc:10321" } },
     [6585] = { name = "The Test of Skulls, Axtroz", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
     [6601] = { name = "Ascension...", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
     [6602] = { name = "Blood of the Black Dragon Champion", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10182" } },
@@ -265,6 +279,40 @@ local attuneQuests = {
     -- ForeverDungeonJournal 3.0.7). +1500 con The Watchers, una vez.
     [97267] = { name = "Unsullied Owl Statuette", level = 60, minLevel = 60, faction = "Both", starts = { "item:275985" },
         ends = { "name:Thera Duskwhisper" }, repGain = { 2819, 1500 } },
+    [97235] = { name = "A Ring of Gems", level = 60, minLevel = 60, faction = "Both", rep = { 2819, 5 }, need = { { 12655, 8 } },
+        choice = { 275968, 275969, 275970, 275971 }, starts = { "name:Nelanna Keeneye" }, ends = { "name:Nelanna Keeneye" } },
+    -- Cima Hyjal: Jereman, dentro (tras Bandalar; la ultima, junto a Nythus)
+    [93314] = { name = "The Gods of the Summit", level = 60, minLevel = 60, faction = "Both", chain = { 93314, 99600, 99602 },
+        starts = { "name:Jereman" }, repGain = { 2765, 200 } },
+    [99600] = { name = "The Darkness Below", level = 60, minLevel = 60, faction = "Both", chain = { 93314, 99600, 99602 },
+        starts = { "name:Jereman" } },
+    [99602] = { name = "The Wild King Must Die", level = 60, minLevel = 60, faction = "Both", chain = { 93314, 99600, 99602 },
+        starts = { "name:Jereman" }, repGain = { 2765, 200 } },
+    -- Fichas de Tier 1: cada mision cambia una ficha corrupta por la pieza de tu clase. La ficha y los
+    -- objetos que pide cada una, de la API de tooltips de Wowhead Forever (14-12). Aun no hay mision
+    -- conocida para el pecho de Harbinger, los guantes ni las piernas. La recompensa, en Data/TierSets.lua.
+    [98970] = { name = "The Eyes of the Spire", level = 60, minLevel = 60, faction = "Both", classes = { "HUNTER", "MAGE", "DRUID" },
+        need = { { 279031, 1 }, { 285808, 1 }, { 285868, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [98974] = { name = "The Eyes of the Spire", level = 60, minLevel = 60, faction = "Both", classes = { "PALADIN", "ROGUE", "PRIEST" },
+        need = { { 279032, 1 }, { 285808, 1 }, { 285868, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [98969] = { name = "The Eyes of the Spire", level = 60, minLevel = 60, faction = "Both", classes = { "WARRIOR", "SHAMAN", "WARLOCK" },
+        need = { { 279033, 1 }, { 285808, 1 }, { 285868, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [99004] = { name = "The Weight of the World", level = 60, minLevel = 60, faction = "Both", classes = { "HUNTER", "MAGE", "DRUID" },
+        need = { { 279028, 1 }, { 285872, 1 }, { 285873, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [98979] = { name = "The Weight of the World", level = 60, minLevel = 60, faction = "Both", classes = { "PALADIN", "ROGUE", "PRIEST" },
+        need = { { 279029, 1 }, { 285872, 1 }, { 285873, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [98981] = { name = "The Weight of the World", level = 60, minLevel = 60, faction = "Both", classes = { "WARRIOR", "SHAMAN", "WARLOCK" },
+        need = { { 279030, 1 }, { 285872, 1 }, { 285873, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [99020] = { name = "Heart of Flesh, Heart of Stone", level = 60, minLevel = 60, faction = "Both", classes = { "HUNTER", "MAGE", "DRUID" },
+        need = { { 279024, 1 }, { 285951, 1 }, { 285952, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [99025] = { name = "Heart of Flesh, Heart of Stone", level = 60, minLevel = 60, faction = "Both", classes = { "PALADIN", "ROGUE", "PRIEST" },
+        need = { { 279025, 1 }, { 285951, 1 }, { 285952, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [99042] = { name = "The Path of Frost", level = 60, minLevel = 60, faction = "Both", classes = { "HUNTER", "MAGE", "DRUID" },
+        need = { { 279040, 1 }, { 285960, 1 }, { 285962, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [99039] = { name = "The Path of Frost", level = 60, minLevel = 60, faction = "Both", classes = { "PALADIN", "ROGUE", "PRIEST" },
+        need = { { 279041, 1 }, { 285960, 1 }, { 285962, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
+    [99036] = { name = "The Path of Frost", level = 60, minLevel = 60, faction = "Both", classes = { "WARRIOR", "SHAMAN", "WARLOCK" },
+        need = { { 279042, 1 }, { 285960, 1 }, { 285962, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
     -- Llave de Scholomance (Data/Dungeons.lua): niveles, PNJ y orden de AzerothCore
     -- (quest_template, creature_queststarter/ender, PrevQuestID); nombres de Wowhead Forever
     [5092] = { name = "Clear the Way", level = 52, minLevel = 50, faction = "Alliance", starts = { "npc:10838" }, ends = { "npc:10838" } },
@@ -286,7 +334,10 @@ local attuneQuests = {
 }
 local attunePlaces = {
     ["item:275985"] = { itemID = 275985 },
-    ["name:Thera Duskwhisper"] = { name = "Thera Duskwhisper", mapID = 1452, x = 52.9, y = 40.4 },
+    ["name:Nelanna Keeneye"] = { npcID = 266861, name = "Nelanna Keeneye", mapID = 1452, x = 52.8, y = 40.4 },
+    ["name:Loren Ravenlock"] = { npcID = 268044, name = "Loren Ravenlock", mapID = 2482, x = 68.6, y = 47.6 },
+    ["name:Jereman"] = { name = "Jereman", inside = true },
+    ["name:Thera Duskwhisper"] = { npcID = 268606, name = "Thera Duskwhisper", mapID = 1452, x = 52.9, y = 40.4 },
     -- Scholomance: aparicion de AzerothCore (creature.sql) pasada a la zona con UiMapAssignment
     ["npc:10837"] = { npcID = 10837, name = "High Executor Derrington", mapID = 1422, x = 26.5, y = 56.0 },
     ["npc:11056"] = { npcID = 11056, name = "Alchemist Arbington", mapID = 1422, x = 42.7, y = 83.8 },

@@ -204,6 +204,7 @@ local function CreateTracker()
     close:SetPoint("TOPRIGHT", -1, -1)
     close:SetScript("OnClick", function()
         dismissed, forced = true, false
+        ns.RunCloseFinished()
         if not InCombatLockdown() then f:Hide() end -- en combate, al acabar (PLAYER_REGEN_ENABLED)
     end)
     f.time = Stat(f, 10)

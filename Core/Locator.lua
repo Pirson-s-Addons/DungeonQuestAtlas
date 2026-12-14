@@ -212,6 +212,8 @@ end
 
 -- Centro de la instancia (plantas con rectangulo, o los puntos calibrados) para empezar a buscar
 local function Center(id)
+    local c = ns.LocatorCenters[id]
+    if c then return c[1], c[2] end
     local sx, sy, n = 0, 0, 0
     for _, r in pairs(ns.LocatorFloors) do
         if r[5] == id then sx, sy, n = sx + (r[1] + r[3]) / 2, sy + (r[2] + r[4]) / 2, n + 1 end
@@ -543,6 +545,11 @@ ns.LocatorLinks = ns.LocatorLinks or {} -- instanceID -> { { {planta, X, Y, Z}, 
 ns.LocatorFit.DALARAN1 = ns.LocatorFit.DALARAN1 or { 1.21816, -0.00178647, -0.00077751, 0.0013104, -0.00119748, 0.00258625 }
 ns.LocatorFit.DALARAN2 = ns.LocatorFit.DALARAN2 or { 0.737595, 0.000287879, -0.000991543, 1.06739, -0.00129004, -0.000619269 }
 -- Cavernas de Brazanegra: paso de la planta 1 a la 2; Ciudad de Dalaran: rampa de las cloacas
+-- Cima Hyjal (2981): sus dos primeras plantas estan una encima de otra; se distinguen por la altura
+ns.LocatorFit.HYJAL = ns.LocatorFit.HYJAL or { 2.838086, 0, -0.000502072, -3.294092, -0.000752741, 0 }
+ns.LocatorFit.HYJAL2 = ns.LocatorFit.HYJAL2 or { 2.802073, 0, -0.000541269, -3.779399, -0.000849107, 0 }
+ns.LocatorHeights = ns.LocatorHeights or { HYJAL = { 900, 1500 }, HYJAL2 = { -1000, 750 } } -- planta -> { Z minima, Z maxima }
+ns.LocatorCenters = ns.LocatorCenters or { [2981] = { -5030, 4550 } } -- instancias sin rectangulo y lejos de 0, 0
 ns.LocatorLinks[48] = ns.LocatorLinks[48] or { { { 222, -544.08, -47.84, -39.29 }, { 221, -553.63, 11.00, -45.61 } } }
 ns.LocatorLinks[2959] = ns.LocatorLinks[2959] or { { { "DALARAN1", 179.37, 282.53, 77.72 }, { "DALARAN2", 177.80, 272.13, 98.79 } } }
 
@@ -612,6 +619,12 @@ end
 function Locator.CalibCount(floorID)
     local pts = ns.db and ns.db.locCalib and ns.db.locCalib.points and ns.db.locCalib.points[floorID]
     return pts and #pts or 0
+end
+
+-- true / false: esa planta esta (o no) a esa altura; nil si no se sabe
+function Locator.AtHeight(floorID, z)
+    local h = ns.LocatorHeights[floorID]
+    if h and z then return z >= h[1] and z <= h[2] end
 end
 
 function Locator.HasPlan(floorID)

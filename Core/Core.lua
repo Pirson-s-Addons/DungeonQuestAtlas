@@ -69,7 +69,6 @@ local DEFAULTS = {
     legacyShield = true,  -- escudo de Legado de la cuenta en las tarjetas de mazmorra (UI/DungeonList.lua)
     tierIcon = "auto",    -- icono de conjuntos de tier en la portada: "auto" (nivel 50), "show" o "hide"
     mapQuests = true,     -- ! ? y gemas de mision en los planos (UI/DungeonMap.lua)
-    npcDisplays = {},     -- [npcID] = displayID de los PNJ de la flecha (su cara; UI/Arrow.lua)
     favorites = {},       -- objetos favoritos [itemID] = true (clic derecho; UI/LootSearch.lua)
     -- Portada: ocultar solas las mazmorras de nivel superado o con todas las misiones hechas
     hideOutleveled = false,
@@ -342,6 +341,18 @@ function ns.QuestShareable(id)
     if ns.QuestShare then return ns.QuestShare[id] end
 end
 
+-- De varios PNJ que dan lo mismo (instructores de cada ciudad), primero el de tu mapa y luego los de tu continente
+local function NearestFirst(list)
+    local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if not mapID then return list end
+    local continent, rank = ns.ContinentOf(mapID), {}
+    for i, p in ipairs(list) do
+        rank[p] = (p.mapID == mapID and 0 or p.mapID and continent and ns.ContinentOf(p.mapID) == continent and 100 or 200) + i
+    end
+    table.sort(list, function(a, b) return rank[a] < rank[b] end)
+    return list
+end
+
 -- PNJ u objeto con el que empieza ("starts") o termina ("ends") una mision.
 -- Lista de { name, mapID, x, y } (sin mapID: empieza con un objeto del inventario).
 -- Orden: lo recogido en el juego, Data/Places.lua (Wowhead Forever), Questie.
@@ -354,7 +365,7 @@ function ns.QuestPlaces(id, which)
         local place = ns.Places[key] -- faction: el PNJ de la otra facción no cuenta (A Lesson in Literacy)
         if place and (not place.faction or place.faction == UnitFactionGroup("player")) then list[#list + 1] = place end
     end
-    if #list > 0 then return list, false end
+    if #list > 0 then return #list > 1 and NearestFirst(list) or list, false end
     local questie = ns.QuestiePlace and ns.QuestiePlace(id, which)
     return { questie }, false
 end
