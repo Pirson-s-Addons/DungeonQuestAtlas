@@ -116,6 +116,7 @@ ns.Raids = {
                 { 278211, 6.01 }, { 278205, 5.7 }, { 278496, 2.62 }, { 18202 },
             } },
             { name = "Time-Lost Battalion", display = 136165, loot = {
+                { 278498, probable = true },
                 { 278264, 18.18 }, { 278267, 12.5 }, { 278269, 12.5 }, { 278260, 12.5 }, { 278258, 12.5 },
                 { 278526, 11.36 }, { 279489, 10.23 }, { 278218, 10.23 }, { 278256, 9.09 }, { 278257, 9.09 },
                 { 278255, 9.09 }, { 278539, 7.95 }, { 278263, 6.82 }, { 278259, 5.68 }, { 278268, 2.27 },
@@ -139,10 +140,12 @@ ns.Raids = {
                 { 278544, 5.56 }, { 278316 }, { 278323, probable = true },
             } },
             { name = "Council of Thorns", loot = {
+                { 278506, probable = true }, { 279490, probable = true },
                 { 278407, 50 }, { 279488, 40 }, { 278454, 20 }, { 278457, 20 }, { 278409, 16.67 },
                 { 278447, 16.67 }, { 278443 }, { 278456 }, { 278455 }, { 278408, probable = true },
             } },
             { name = "The Wild King", npcID = 256409, display = 139553, loot = {
+                { 278488, probable = true },
                 { 291869, 100 }, { 278427, 50 }, { 278481, 50 }, { 279482, 50 }, { 280207, 50 },
                 { 279026 }, { 279025 }, { 279024 }, { 280213 }, { 278477 }, { 278487, probable = true },
             } },
@@ -153,6 +156,7 @@ ns.Raids = {
                 { 278239, 7.54 }, { 278248, 6.75 }, { 278251, 6.75 }, { 278497, 5.16 }, { 272403 },
             } },
             { name = "Sylvestris Dusksong", npcID = 257638, display = 140306, loot = {
+                { 278499, probable = true },
                 { 278546, 18 }, { 278274, 14 }, { 278547, 14 }, { 278278, 14 }, { 278296, 14 },
                 { 278275, 12 }, { 278280, 12 }, { 278298, 12 }, { 278272, 10 }, { 278277, 8 },
                 { 278294, 8 }, { 278537, 8 }, { 278295, 8 }, { 278220, 8 }, { 278297, 8 },
@@ -171,10 +175,12 @@ ns.Raids = {
                 { 278301, 3.12 }, { 278500 }, { 278308 },
             } },
             { name = "Tracker Stillwind", npcID = 250074, display = 136167, loot = {
+                { 278502, probable = true }, { 278411, probable = true },
                 { 279042, 62.5 }, { 278412, 50 }, { 279041, 37.5 }, { 279040, 37.5 }, { 278390, 25 },
                 { 278389, 12.5 }, { 278410, 12.5 }, { 278224 }, { 278451 }, { 16665, probable = true },
             } },
             { name = "Nythus the Dreambound", npcID = 250078, display = 137726, loot = {
+                { 278507, probable = true },
                 { 278405 }, { 278429 }, { 278475 }, { 278473 }, { 278394 },
                 { 278464 }, { 278395 }, { 278461 }, { 266151, probable = true }, -- la rama de Taldramir
             } },
@@ -189,7 +195,7 @@ ns.Raids = {
         } },
     { key = "ONYXIA", name = "Onyxia's Lair", size = 40, unlock = "2026-12-09", unlockAt = 1796857200, instanceID = 249, bossCount = 1,
         zoneMapID = 1445, -- Marjal Revolcafango
-        quests = { 98969, 98970, 98974 },
+        quests = { 98969, 98970, 98974, 7495, 7490 },
         -- Portal: AreaTrigger 2848 (wago.tools, wow_classic_era) pasado a la zona con UiMapAssignment
         entrance = { mapID = 1445, x = 52.9, y = 78.2 },
         bosses = { { name = "Onyxia", npcID = 10184, display = 8570, level = 63, loot = {
@@ -288,6 +294,11 @@ local attuneQuests = {
         starts = { "name:Jereman" } },
     [99602] = { name = "The Wild King Must Die", level = 60, minLevel = 60, faction = "Both", chain = { 93314, 99600, 99602 },
         starts = { "name:Jereman" }, repGain = { 2765, 200 } },
+    -- Cabeza de Onyxia (Wowhead Forever; recompensas de ForeverDungeonJournal 3.0.10)
+    [7495] = { name = "Victory for the Alliance", level = 60, minLevel = 60, faction = "Alliance", starts = { "item:18423" },
+        ends = { "npc:1748" }, choice = { 18406, 18403, 18404 }, repGain = { 72, 200 } },
+    [7490] = { name = "Victory for the Horde", level = 60, minLevel = 60, faction = "Horde", starts = { "item:18422" },
+        ends = { "npc:4949" }, choice = { 18406, 18403, 18404 }, repGain = { 76, 200 } },
     -- Fichas de Tier 1: cada mision cambia una ficha corrupta por la pieza de tu clase. La ficha y los
     -- objetos que pide cada una, de la API de tooltips de Wowhead Forever (14-12). Aun no hay mision
     -- conocida para el pecho de Harbinger, los guantes ni las piernas. La recompensa, en Data/TierSets.lua.
@@ -334,6 +345,8 @@ local attuneQuests = {
 }
 local attunePlaces = {
     ["item:275985"] = { itemID = 275985 },
+    ["item:18423"] = { itemID = 18423 },
+    ["item:18422"] = { itemID = 18422 },
     ["name:Nelanna Keeneye"] = { npcID = 266861, name = "Nelanna Keeneye", mapID = 1452, x = 52.8, y = 40.4 },
     ["name:Loren Ravenlock"] = { npcID = 268044, name = "Loren Ravenlock", mapID = 2482, x = 68.6, y = 47.6 },
     ["name:Jereman"] = { name = "Jereman", inside = true },
