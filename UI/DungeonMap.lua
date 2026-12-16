@@ -754,15 +754,17 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         local x, y, z = ns.Locator.Get()
         player:Hide()
         if not x then
-            locateText:SetText(L.MAP_LOCATING)
+            local rival = ns.Locator.Rival()
+            locateText:SetText(rival and L.MAP_LOCATE_RIVAL:format(rival)
+                or ns.Locator.Behind() and L.MAP_LOCATE_TURN or L.MAP_LOCATING)
             return
         end
         -- Calibrando una planta sin plano: ya se puede marcar (texto de depuracion, en ingles)
         local calib = ns.Locator.calibrating and not ns.Locator.HasPlan(floors[plan.index].id)
         locateText:SetText(calib and ("Calibration: stand still, Ctrl+click where you are (%d/3)"):format(
             ns.Locator.CalibCount(floors[plan.index].id)) or "")
-        -- Planta: la que da el juego, la seguida por los pasos entre plantas (Core/Locator.lua)
-        -- o la unica que te contiene. Si caes en varias y nada lo decide, se pinta en la que
+        -- Planta: la que da el juego, la seguida por los pasos entre plantas (Core/Locator.lua),
+        -- la unica que te contiene o la de la subzona. Si caes en varias y nada lo decide, se pinta en la que
         -- se ve si es una de ellas.
         local best = C_Map.GetBestMapForUnit and ns.PlainText(C_Map.GetBestMapForUnit("player"))
         local followed = ns.Locator.Floor()
@@ -775,8 +777,13 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             end
             if best and floor.id == best then byGame = i end
         end
-        local mine = byGame or byLink or (#matches == 1 and matches[1]) or nil
+        -- Subzona: solo si es una de las que te contienen (o ninguna lo hace)
+        local bySub = ns.Locator.SubzoneFloor(floors)
+        if bySub and #matches > 0 and not at[bySub] then bySub = nil end
+        local sure = byGame or byLink or (#matches == 1 and matches[1])
+        local mine = sure or bySub or nil
         if mine then ns.Locator.SetFloor(floors[mine].id) end
+        if sure then ns.Locator.LearnSubzone(floors[sure].id) end
         -- Cambia sola una vez por planta nueva; si luego miras otra a mano, se respeta
         if autoFor ~= plan.dungeon then autoFor, autoFloor = plan.dungeon, nil end
         if mine and mine ~= autoFloor then
