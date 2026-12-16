@@ -17,6 +17,7 @@ local _, ns = ...
 
 ns.Places = {
     ["name:Sutara Plainstalker"] = { npcID = 264078, name = "Sutara Plainstalker", mapID = 1412, x = 34.4, y = 22.8 },
+    ["npc:260271"] = { name = "Sully McCleary", npcID = 260271, inside = true }, -- el de dentro de Alcaz (el de Theramore es 260146)
     ["name:A Crumpled Up Note"] = { name = "A Crumpled Up Note", inside = true },
     ["name:A Dull and Flat Elven Blade"] = { name = "A Dull and Flat Elven Blade", inside = true },
     ["name:Abominable Head"] = { name = "Abominable Head", inside = true },
@@ -419,7 +420,7 @@ ns.Places = {
     ["name:Sergeant Ulka"] = { npcID = 260383, name = "Sergeant Ulka", mapID = 1445, x = 70.2, y = 18.8 },
     ["name:Commander Folkar"] = { npcID = 260386, name = "Commander Folkar", inside = true },
     ["name:Perfumed Note"] = { name = "Perfumed Note", inside = true },
-    ["name:Mason Connery"] = { name = "Mason Connery", inside = true },
+    ["name:Mason Connery"] = { name = "Mason Connery", npcID = 264770, npcIDs = { 264770, 264845 }, inside = true }, -- dos en Wowhead Forever
     ["name:Loose Floorboard"] = { name = "Loose Floorboard", mapID = 1436, x = 43.4, y = 67.8 },
     ["name:Sully McCleary"] = { npcID = 260146, name = "Sully McCleary", mapID = 1445, x = 66.2, y = 45.2 },
     ["name:Sully McCleary (bridge)"] = { name = "Sully McCleary", mapID = 1445, x = 63.4, y = 42.4 },
@@ -437,7 +438,7 @@ ns.Places = {
     ["name:Rau Cliffrunner"] = { npcID = 4722, name = "Rau Cliffrunner", mapID = 1441, x = 46.0, y = 51.6 },
     ["name:Prate Cloudseer"] = { npcID = 5905, name = "Prate Cloudseer", mapID = 1441, x = 53.0, y = 42.0 },
     ["name:Tran'gul"] = { npcID = 256710, name = "Tran'gul", mapID = 2548, x = 59.4, y = 44.0 },
-    ["name:Rugged Traveler"] = { name = "Rugged Traveler", inside = true },
+    ["name:Rugged Traveler"] = { name = "Rugged Traveler", npcID = 222530, inside = true },
     -- FDJ 2.1.0 (sitios de FDJ)
     ["npc:6707"] = { npcID = 6707, name = "Fahrad", mapID = 1416, x = 84.5, y = 80.3 }, -- Mansion Ravenholdt
     ["item:17126"] = { itemID = 17126 }, -- Elegant Letter: Horda, un instructor de picaros; Alianza, Mathias Shaw
@@ -459,7 +460,7 @@ ns.Places = {
     ["name:Clugfist"] = { npcID = 255829, name = "Clugfist", mapID = 2548, x = 64.4, y = 14.8 },
     ["name:Crag'rog"] = { npcID = 260993, name = "Crag'rog", mapID = 2548, x = 27.4, y = 37.0 },
     ["name:Katherine the Pure"] = { npcID = 5492, name = "Katherine the Pure", mapID = 1453, x = 48.5, y = 49.1 }, -- Catedral de la Luz
-    ["name:Aeonas"] = { name = "Aeonas", inside = true }, -- sala del fondo de la Catedral
+    ["name:Aeonas"] = { name = "Aeonas", npcID = 217996, inside = true }, -- sala del fondo de la Catedral
     ["name:Aeonas the Vindicated"] = { npcID = 218160, name = "Aeonas", mapID = 1453, x = 48.5, y = 49.1 }, -- Catedral de la Luz (aprox.)
     -- Terraza del Modelador y cadena de Blackmaw (FDJ 2.0.5 y 2.0.6: Icy Veins y Wowhead Forever; Rageroar, de jugadores)
     ["npc:10136"] = { npcID = 10136, name = "Chemist Fuely", mapID = 1458, x = 47.5, y = 73.3 },

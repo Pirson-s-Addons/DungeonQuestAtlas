@@ -59,6 +59,7 @@ local DEFAULTS = {
     trackerPos = {},
     pickupGlow = true,    -- brillo dorado en las misiones listas para coger (UI/QuestPanel.lua)
     autoCompare = false,  -- comparar con lo equipado sin pulsar Mayus (UI/Items.lua)
+    dungeonQuestMarks = true, -- misiones de mazmorra en morado en los dialogos y el tooltip del PNJ (UI/DungeonQuestMarks.lua)
     itemSourceTip = true, -- "Jefe - Mazmorra" en el tooltip de cualquier objeto (UI/ItemSource.lua)
     -- Modo aventura (UI/JournalMode.lua): desbloqueos de todos los personajes de la cuenta
     -- (siempre se apuntan; solo cuentan con rpgAccount) y ver las misiones de las bloqueadas
@@ -624,6 +625,8 @@ function ns.HandleCommand(msg)
         ns.ShowRunTracker()
     elseif cmd == "rare" then
         ns.TestRareAlert()
+    elseif cmd == "marks" then -- diagnostico de las misiones en morado (sin traducir: es para depurar)
+        ns.DebugDungeonQuestMarks()
     elseif cmd == "bug" then
         ns.ShowBugReport()
     elseif ns.DungeonsByAlias(cmd) then -- /dqa rfk, /dqa stocks...

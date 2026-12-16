@@ -370,7 +370,7 @@ local function Center(id)
         if r[5] == id then sx, sy, n = sx + (r[1] + r[3]) / 2, sy + (r[2] + r[4]) / 2, n + 1 end
     end
     if n > 0 then return sx / n, sy / n end
-    return 0, 0
+    return 0, 0, true -- sin centro conocido (mazmorras de Forever sin datos)
 end
 
 -- Rectangulo de la instancia (sus plantas; sin rectangulo, 300 yardas alrededor del centro)
@@ -671,8 +671,8 @@ end
 local function Accept(p, rms, list, now, moving, steady)
     stats.solves = stats.solves + 1
     stats.lastRms = rms
-    local cx, cy = Center(instanceID)
-    if rms > RMS_MAX or math.abs(p[1] - cx) > FAR or math.abs(p[2] - cy) > FAR then
+    local cx, cy, unknown = Center(instanceID)
+    if rms > RMS_MAX or (not unknown and (math.abs(p[1] - cx) > FAR or math.abs(p[2] - cy) > FAR)) then
         stats.rejected = stats.rejected + 1
         return
     end
@@ -696,7 +696,8 @@ local function Accept(p, rms, list, now, moving, steady)
     local spread = Spread(function(q) return Residuals(q, list, aspect) end, { p[1], p[2], p[3], p[4], p[5], k },
         { STEP[1], STEP[2], STEP[3], STEP[4], STEP[5] }, rms)
     stats.spread = spread
-    if spread > SPREAD_MAX then
+    -- Sin datos de la mazmorra (para calibrarla) vale una posicion menos fina
+    if spread > (unknown and SPREAD_MAX * 3 or SPREAD_MAX) then
         stats.loose = stats.loose + 1
         return
     end
@@ -1170,10 +1171,12 @@ ns.LocatorFit.DALARAN1 = ns.LocatorFit.DALARAN1 or { 1.21816, -0.00178647, -0.00
 ns.LocatorFit.DALARAN2 = ns.LocatorFit.DALARAN2 or { 0.737595, 0.000287879, -0.000991543, 1.06739, -0.00129004, -0.000619269 }
 -- Cavernas de Brazanegra: paso de la planta 1 a la 2; Ciudad de Dalaran: rampa de las cloacas
 -- Cima Hyjal (2981): sus dos primeras plantas estan una encima de otra; se distinguen por la altura
+-- Ruinas de Lordaeron: 3 puntos medidos en el juego (16-12), sin comprobar con mas
+ns.LocatorFit.LORDAERON = ns.LocatorFit.LORDAERON or { 0.760059, 1.22673e-05, -0.00104998, 1.85546, -0.000955847, 0.000561116 }
 ns.LocatorFit.HYJAL = ns.LocatorFit.HYJAL or { 2.838086, 0, -0.000502072, -3.294092, -0.000752741, 0 }
 ns.LocatorFit.HYJAL2 = ns.LocatorFit.HYJAL2 or { 2.802073, 0, -0.000541269, -3.779399, -0.000849107, 0 }
 ns.LocatorHeights = ns.LocatorHeights or { HYJAL = { 900, 1500 }, HYJAL2 = { -1000, 750 } } -- planta -> { Z minima, Z maxima }
-ns.LocatorCenters = ns.LocatorCenters or { [2981] = { -5030, 4550 } } -- instancias sin rectangulo y lejos de 0, 0
+ns.LocatorCenters = ns.LocatorCenters or { [2981] = { -5030, 4550 }, [2999] = { 1574, 266 } } -- instancias sin rectangulo y lejos de 0, 0
 ns.LocatorLinks[48] = ns.LocatorLinks[48] or { { { 222, -544.08, -47.84, -39.29 }, { 221, -553.63, 11.00, -45.61 } } }
 ns.LocatorLinks[2959] = ns.LocatorLinks[2959] or { { { "DALARAN1", 179.37, 282.53, 77.72 }, { "DALARAN2", 177.80, 272.13, 98.79 } } }
 
@@ -1654,7 +1657,7 @@ function Locator.Command(arg)
     if Locator.Behind() then Show("camera:", "facing away from every node, turn it around") end
     if stats.lastRms then Show("last screen error:", ("%.4f (limit %.4f)"):format(stats.lastRms, RMS_MAX)) end
     if stats.spread then
-        Show("last spread:", ("%.1f yd (limit %.1f), %d too loose"):format(stats.spread, SPREAD_MAX, stats.loose))
+        Show("last spread:", ("%.1f yd (limit %.1f), %d too loose"):format(stats.spread, select(3, Center(instanceID)) and SPREAD_MAX * 3 or SPREAD_MAX, stats.loose))
     end
     if stats.outranked then Show("outranked by type:", stats.outranked) end
     if stats.lastError then Show("error:", stats.lastError) end

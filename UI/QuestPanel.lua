@@ -200,8 +200,10 @@ local function CreateQuestList(parent, onSelect)
         if item.step then
             row.stepBg:SetColorTexture(0.06, 0.04, 0.02, isSelected and 0.95 or 0.82)
             local color = isSelected and "|cffffffff" or (status == ns.STATUS_COMPLETED and "|cff8cd98c" or "|cffd9c9a8")
-            row.step:SetText(("|cff9a8a70%d.|r %s %s%s%s|r"):format(item.step, ns.StatusMarkup(status, 12), where,
-                color, ns.QuestTitle(id)))
+            local mark = item.crumb and (CRUMB .. " ") or ("|cff9a8a70%d.|r "):format(item.step)
+            local opt = item.crumb and (" |cff9a8a70(" .. L.BREADCRUMB_TAG .. ")|r") or ""
+            row.step:SetText(("%s%s %s%s%s|r%s"):format(mark, ns.StatusMarkup(status, 12), where,
+                color, ns.QuestTitle(id), opt))
             return
         end
         row.bg:SetColorTexture(0.1, 0.07, 0.04, isSelected and 0.95 or 0.78)
@@ -284,8 +286,12 @@ local function CreateQuestList(parent, onSelect)
                     end
                 end
                 if missing then
-                    for n, stepID in ipairs(ChainOf(id)) do
-                        items[#items + 1] = { id = stepID, step = n, height = STEP_H }
+                    -- Las previas opcionales, sin numero (se pueden saltar)
+                    local n = 0
+                    for _, stepID in ipairs(ChainOf(id)) do
+                        local crumb = ns.IsBreadcrumb(stepID)
+                        if not crumb then n = n + 1 end
+                        items[#items + 1] = { id = stepID, step = n, crumb = crumb, height = STEP_H }
                     end
                 end
             end

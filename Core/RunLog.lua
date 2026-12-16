@@ -70,7 +70,6 @@ ns.REAL_NONE = {
     UBRS = { ["Solakar Flamewreath"] = true, ["Goraluk Anvilcrack"] = true, ["Gyth"] = true },
     DM_N = { ["Guard Mol'dar"] = true, ["Stomper Kreeg"] = true, ["Guard Fengus"] = true, ["Guard Slip'kik"] = true,
         ["Captain Kromcrush"] = true, ["Cho'Rush the Observer"] = true },
-    SHAPERS = { Cinder = true, Bolt = true, Snowtalon = true, Vitrix = true },
     STRAT_LIVE = { ["Crimson Hammersmith"] = true },
     STRAT_UD = { ["Black Guard Swordsmith"] = true },
     ST = { Gasher = true, Hukku = true, Loro = true, Mijan = true, Zolo = true, ["Zul'Lor"] = true,
@@ -78,7 +77,8 @@ ns.REAL_NONE = {
     BRD = { ["High Interrogator Gerstahn"] = true, ["Lord Roccor"] = true, ["Houndmaster Grebmar"] = true,
         ["Gorosh the Dervish"] = true, ["Grizzle"] = true, ["Eviscerator"] = true, ["Ok'thor the Breaker"] = true,
         ["Anub'shiah"] = true, ["Hedrum the Creeper"] = true, ["Pyromancer Loregrain"] = true, ["Warder Stilgiss"] = true,
-        ["Ribbly Screwspigot"] = true, ["Plugger Spazzring"] = true, ["Princess Moira Bronzebeard"] = true },
+        ["Ribbly Screwspigot"] = true, ["Plugger Spazzring"] = true, ["Princess Moira Bronzebeard"] = true,
+        ["Chest of The Seven"] = true },
 }
 
 -- Si el cadaver que la lleva es el del companero, se apunta al jefe que cuenta

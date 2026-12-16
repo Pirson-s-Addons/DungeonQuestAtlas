@@ -122,6 +122,8 @@ local function CreateGeneral()
     Checkbox("worldMapPlan", L.WORLD_MAP_PLAN, L.WORLD_MAP_PLAN_TOOLTIP, -303, ns.ApplyWorldMapPlan)
     -- A su derecha, bajo las entradas: el origen en el tooltip de los objetos (UI/ItemSource.lua)
     Checkbox("itemSourceTip", L.ITEM_SOURCE_TIP, L.ITEM_SOURCE_TIP_TOOLTIP, -303):SetPoint("TOPLEFT", X + 300, -303)
+    -- Debajo del idioma de la ventana: misiones de mazmorra en morado (UI/DungeonQuestMarks.lua)
+    Checkbox("dungeonQuestMarks", L.DUNGEON_QUEST_MARKS, L.DUNGEON_QUEST_MARKS_TOOLTIP, -369):SetPoint("TOPLEFT", X + 300, -369)
     -- Entradas en zonas y en continentes, a la derecha: abajo ya no cabe nada.
     -- Las mismas que el boton del mapa del mundo (clic derecho y clic).
     local entranceSize -- atenuado si no hay entradas en ningun mapa
