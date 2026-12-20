@@ -73,6 +73,8 @@ local function CreateGeneral()
     Checkbox("theme", L.THEME_DARK, L.THEME_TOOLTIP, -78, nil,
         function() return ns.IsDarkTheme() end, function(v) ns.SetTheme(v and "dark" or "light") end)
         :SetPoint("TOPLEFT", X + 300, -78)
+    Checkbox("completedLast", L.COMPLETED_LAST, L.COMPLETED_LAST_TOOLTIP, -104, ns.RefreshUI)
+        :SetPoint("TOPLEFT", X + 300, -104)
     -- Por personaje (UI/JournalMode.lua); a la derecha, bajo el logo
     Checkbox("journalMode", L.RPG_OPTION, L.RPG_OPTION_TOOLTIP, -130, nil,
         function() return ns.IsRPGMode() end, function(v) ns.SetJournalMode(v and "rpg" or "full") end)

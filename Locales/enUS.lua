@@ -896,8 +896,8 @@ L["GATE_STEP1"] = "Kill trash until you are %s with %s."
 L["GATE_STEP2"] = "Collect the shards of the first five bosses (%d/%d)."
 L["GATE_STEP3"] = "Earn more reputation with bosses and owl statuettes (+1,500 once). Click the statuette for its quest."
 L["GATE_STEP4"] = "Reach %s with %s."
-L["GATE_STEP5"] = "Buy the Intricate Filigree from the quartermaster and reforge the Brooch of the Wardens."
-L["GATE_STEP6"] = "Open the door and face the last three bosses."
+L["GATE_STEP5"] = "Buy the Intricate Filigree from the quartermaster and reforge the Brooch of the Wardens with Thera Duskwhisper. Click the brooch for its quest."
+L["GATE_STEP6"] = "Open the door and face the bosses behind it. Umbrinoth is optional: resurrect Sonya after killing her and she opens the way."
 L["GATE_MARK_VENDOR"] = "Quartermaster"
 L["GATE_NOTE"] = "Gathered from player guides; the steps may still change."
 L["OWL_REP_ONCE"] = "Starts a quest: +1,500 reputation with %s, once."
@@ -932,6 +932,25 @@ L["LEGEND_STEP_BOOK"] = "Recover the stolen book and get Elaren's Ritual Notes."
 L["LEGEND_STEP_VESSELS"] = "Get six ritual vessels, crafted by players with 300 skill in Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking and Tailoring."
 L["LEGEND_STEP_LEAVES"] = "Gather 25 %s in %s and return to Zavirax."
 L["LEGEND_TALDRAMIR"] = "WoW Forever's first legendary weapon, revealed by Blizzard in November 2026: a two-handed healing staff of living wood, inspired by the World Tree Nordrassil. Blizzard says it will take a coordinated raid group and the help of your guild."
+
+L["STAT_REFLECT"] = "Reflect damage"
+L["RAID_WEEK"] = "This week: %d/%d"
+L["RAID_UPGRADE_QUEST"] = "Upgraded through a quest: %s (click to see it)"
+L["COMPLETED_LAST"] = "Completed quests at the end of the list"
+L["COMPLETED_LAST_TOOLTIP"] = "In each dungeon's and raid's quest list, the ones you have already turned in go to the bottom."
+L["COL_SRC_RAID"] = "Raid: %s"
+L["COL_ACT_RAID"] = "See raid"
+L["QUEST_WARN_GLAIVE"] = "Kill Sonya Darkhallow, then resurrect her with a normal resurrection spell: she opens the way to Umbrinoth. Keep %s equipped for the whole fight, against his minions too, until the blade tells you it's time."
+L["QUEST_WARN_QUELSERRAR"] = "Plant the blade near the main tank when Onyxia is at about 10-15% health (tell your raid first): from then you have 25 minutes to drive it into her corpse. After that, return to Lydros whenever you like."
+
+L["COL_SRC_CLASS"] = "Class mount: %s"
+L["COL_SRC_UNKNOWN"] = "We don't know yet how to get it."
+
+L["COL_SRC_HEROIC"] = "Skyborne Heroic Pack, Skyborne Epic Pack or Warcraft Forever Collection (Battle.net shop)."
+L["COL_SRC_EPIC"] = "Skyborne Epic Pack or Warcraft Forever Collection (Battle.net shop)."
+
+L["RUN_SUMMONED"] = "Hidden boss: you have to summon it."
+L["RUN_OPTIONAL"] = "Optional: not needed to finish the dungeon."
 
 -- Tiene que ser lo ultimo del fichero (Core.ApplyLanguage copia de aqui)
 local english = {}

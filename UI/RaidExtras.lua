@@ -79,9 +79,12 @@ local function SourceOf(id)
     return ns.ItemSourceLine and ns.ItemSourceLine(id)
 end
 
--- Ficha de Tier 1 con mision conocida: la funcion que abre su hoja (clic en el botin), o nil
+-- Objetos de banda que se mejoran con una mision (la guja de Sonya, FDJ 3.0.13): itemID -> questID
+ns.RaidUpgradeQuests = { [269027] = 97273 }
+
+-- Ficha de Tier 1 u objeto que se mejora, con mision conocida: la funcion que abre su hoja (clic en el botin), o nil
 function ns.OpenTokenQuest(itemID)
-    local quest = ns.RaidTierQuest(itemID)
+    local quest = ns.RaidTierQuest(itemID) or ns.RaidUpgradeQuests[itemID]
     return quest and function() ns.ShowQuest(quest) end or nil
 end
 
@@ -102,6 +105,8 @@ function ns.RaidItemLines(id)
         local quest = ns.RaidTierQuest(id)
         if quest then lines[#lines + 1] = { L.RAIDTIER_QUEST:format(ns.QuestTitle(quest)), 1, 0.82, 0 } end
     end
+    local upgrade = ns.RaidUpgradeQuests[id]
+    if upgrade then lines[#lines + 1] = { L.RAID_UPGRADE_QUEST:format(ns.QuestTitle(upgrade)), 1, 0.82, 0 } end
     for _, raid in ipairs(ns.Raids or {}) do
         local gate = raid.gate
         if gate and id == gate.statuette then
@@ -728,9 +733,9 @@ function ns.CreateRaidGatePanel(parent)
     desc:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -8)
     desc:SetSpacing(2)
 
-    -- Los tres jefes tras la puerta: sus caras (clic: su resumen)
+    -- Los jefes tras la puerta: sus caras (clic: su resumen)
     local faces = {}
-    for i = 1, 3 do
+    for i = 1, 4 do
         local b = CreateFrame("Button", nil, content)
         b:SetSize(40, 40)
         b.portrait = b:CreateTexture(nil, "ARTWORK")
@@ -771,6 +776,8 @@ function ns.CreateRaidGatePanel(parent)
     local shardButtons = {}
     for i = 1, 5 do shardButtons[i] = SmallItem(content, 30) end
     local owl = SmallItem(content, 30, function() ns.ShowQuest(panel.raid.gate.quest) end)
+    -- El Broche de los Guardianes: lo da su mision (gate.broochQuest)
+    local brooch = SmallItem(content, 30, function() ns.ShowQuest(panel.raid.gate.broochQuest) end)
     local vendor = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
     vendor:SetSize(110, 22)
     vendor:SetText(L.GATE_MARK_VENDOR)
@@ -814,8 +821,10 @@ function ns.CreateRaidGatePanel(parent)
                 extra = 36
             elseif i == 5 then
                 vendor:ClearAllPoints()
-                vendor:SetPoint("TOPLEFT", 32, -y)
-                extra = 28
+                vendor:SetPoint("TOPLEFT", 32, -y + 4)
+                brooch:ClearAllPoints()
+                brooch:SetPoint("LEFT", vendor, "RIGHT", 10, 0)
+                extra = 30
             end
             y = y + (extra or 0) + 6
         end
@@ -855,6 +864,9 @@ function ns.CreateRaidGatePanel(parent)
             if Owned(id) then shards = shards + 1 end
         end
         ns.SetTierPiece(owl, {}, 1, gate.statuette)
+        brooch:SetShown(gate.brooch ~= nil)
+        if gate.brooch then ns.SetTierPiece(brooch, {}, 1, gate.brooch) end
+        local hasBrooch = gate.brooch and (Owned(gate.brooch) or (gate.broochQuest and ns.IsQuestDone(gate.broochQuest)))
         local open = reaction >= gate.standing
         local texts = {
             L.GATE_STEP1:format(StandingLabel(gate.friendly), faction),
@@ -864,7 +876,7 @@ function ns.CreateRaidGatePanel(parent)
             L.GATE_STEP5,
             L.GATE_STEP6,
         }
-        local done = { reaction >= gate.friendly, open or shards == #gate.shards, open, open, false, false }
+        local done = { reaction >= gate.friendly, open or shards == #gate.shards, open, open, hasBrooch or false, false }
         for i, s in ipairs(steps) do
             s.badge:Set(i, done[i])
             s.text:SetText(texts[i])

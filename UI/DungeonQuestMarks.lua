@@ -116,8 +116,9 @@ end
 -- ------------------------------------------
 -- Dialogos: lista de misiones del PNJ y hoja de una mision
 -- ------------------------------------------
--- El icono del juego (! o ?) queda tapado por el mismo icono en morado, del mismo tamano: el
--- del juego no se toca (escribir en sus marcos contamina la interfaz)
+-- La ! del juego queda tapada por la misma en morado, del mismo tamano: el icono del juego no se
+-- toca (escribir en sus marcos contamina la interfaz). La ? se deja la del juego: en morado no se
+-- distinguia la gris (sin terminar) de la amarilla (para entregar) y parecia hecha (reporte de xNumb)
 local tags = {}
 local function Tag(button, questID, active)
     local t = tags[button]
@@ -127,11 +128,11 @@ local function Tag(button, questID, active)
         tags[button] = t
     end
     local base = button.Icon
-    if not (On() and base and questID and ns.QuestDungeonForMark(questID)) then t:Hide() return end
+    if active or not (On() and base and questID and ns.QuestDungeonForMark(questID)) then t:Hide() return end
     t:SetFrameLevel(button:GetFrameLevel() + 5)
     t:SetAllPoints(base)
     t.icon:SetAllPoints(base)
-    Paint(t.icon, active and "?" or "!")
+    Paint(t.icon, "!")
     t:Show()
 end
 

@@ -26,6 +26,7 @@ local _, ns = ...
 --     { "note", "COL_NOTE_X" }         texto propio (L); sin nombres de zona: esos los da el juego
 --     { "zone", mapID }                 donde (nombre de la zona del juego)
 --     { "dungeon", "KEY" }              en esa mazmorra (clic: su pagina)
+--     { "raid", "KEY" }                 en esa banda (clic: su pagina)
 --     { "spots", mapID, { x, y }, ... } sitios posibles en el mapa (boton "Marcar")
 
 ns.Collectibles = {
@@ -126,6 +127,8 @@ ns.Collectibles = {
     { id = 211499, cat = "mount", display = 2326, faction = "Horde", level = 25, src = { { "npc", 14754, "Kelm Hargunth", 1413, { 46.6, 8.4 } } } },
     { id = 19872, cat = "mount", display = 15289, level = 60, src = { { "drop", 11382, "Bloodlord Mandokir" } } },
     { id = 216492, cat = "mount", display = 6469, level = 40, src = { { "zone", 1434 } } },
+    -- Cima Hyjal: The Wild King (Wowhead Forever, 0,78 %); display de MountXDisplay del cliente (wago.tools, 1.60.1.71346)
+    { id = 280603, cat = "mount", display = 146836, level = 60, src = { { "drop", 256409, "The Wild King" }, { "raid", "HYJAL" } } },
 
     -- Mascotas (Wowhead Forever, 2026-12-09) -------------------------------------------
     { id = 11903, cat = "pet", display = 9209, src = { { "drop", 260422, "Ashen Acolyte", 2482, { 42.2, 72.4 } } } },
@@ -195,6 +198,13 @@ ns.Collectibles = {
     { id = 21308, cat = "pet", display = 15904, src = { { "drop", 11870, "Archibald", 1458, { 56.4, 33.2 } } } },
     { id = 10392, cat = "pet", display = 6303, src = { { "npc", 8404, "Xan'tish", 1454, { 19, 59.8 } } } },
     { id = 10361, cat = "pet", display = 2957, src = { { "npc", 8404, "Xan'tish", 1454, { 19, 59.8 } } } },
+
+    -- Monturas y mascotas de Wowhead Forever (listas de objetos, origen y quien lo suelta o vende; 20-12-2026).
+    -- auto: como las del diario, solo si el cliente la tiene y no esta oculta (o ya la tienes)
+    { id = 280579, cat = "mount", auto = true, level = 60, src = { { "npc", 266861, "Nelanna Keeneye" } } },
+    { id = 19029, cat = "mount", auto = true, faction = "Horde", level = 60, src = { { "npc", 13219, "Jekyll Flandring" } } },
+    { id = 19030, cat = "mount", auto = true, faction = "Alliance", level = 60, src = { { "npc", 13217, "Thanthaldis Snowgleam" } } },
+    { id = 22781, cat = "pet", auto = true, src = { { "quest", 9273 } } },
 }
 
 -- Las categorias, en el orden del desplegable
@@ -283,3 +293,290 @@ end
 for id, q in pairs(collectQuests) do
     if not ns.Quests[id] then ns.Quests[id] = q end
 end
+
+-- ==========================================
+-- TODAS LAS MONTURAS Y MASCOTAS DEL CLIENTE
+-- ==========================================
+-- Tablas Mount y BattlePetSpecies del cliente de WoW Forever (wago.tools, build 1.60.1.71346, 20-12-2026).
+-- Las que no estan arriba (sin como conseguirlas) salen igual en Coleccion, con nombre, icono y
+-- modelo del juego. Como el diario del juego: las "ocultas hasta aprenderlas" solo si las tienes.
+-- Fuera: las [PH] (sin terminar) y los tanques de Ahn'Qiraj (tipo 241; Forever no tiene AQ).
+--   ClientMounts[mountID] = true si solo sale aprendida (Mount.Flags 0x40)
+--   ClientPets[speciesID] = 2 siempre, 1 solo aprendida (0x4000), 0 nunca (0x20, fuera del diario);
+--                           { n, "Horde" / "Alliance" } si es de una faccion (0x100 / 0x200)
+-- Monturas de clase: PlayerCondition del cliente (ClassMask 2 paladin, 256 brujo)
+ns.ClassMounts = { [17] = "WARLOCK", [83] = "WARLOCK", [41] = "PALADIN", [84] = "PALADIN", [2923] = "PALADIN", [3001] = "PALADIN" }
+ns.ClientMounts = {
+    [6] = false, -- Brown Horse
+    [7] = true, -- Gray Wolf
+    [8] = true, -- White Stallion
+    [9] = false, -- Black Stallion
+    [11] = false, -- Pinto Horse
+    [12] = true, -- Black Wolf
+    [13] = true, -- Red Wolf
+    [14] = false, -- Large Timber Wolf
+    [15] = true, -- Winter Wolf
+    [17] = false, -- Summon Felsteed
+    [18] = false, -- Chestnut Mare
+    [19] = false, -- Dire Wolf
+    [20] = false, -- Brown Wolf
+    [21] = false, -- Gray Ram
+    [22] = true, -- Black Ram
+    [24] = false, -- White Ram
+    [25] = false, -- Brown Ram
+    [26] = false, -- Striped Frostsaber
+    [27] = false, -- Emerald Raptor
+    [28] = true, -- Skeletal Horse
+    [31] = false, -- Spotted Frostsaber
+    [32] = true, -- Tiger
+    [34] = false, -- Striped Nightsaber
+    [35] = true, -- Ivory Raptor
+    [36] = false, -- Turquoise Raptor
+    [38] = false, -- Violet Raptor
+    [39] = false, -- Red Mechanostrider
+    [40] = false, -- Blue Mechanostrider
+    [41] = false, -- Summon Warhorse
+    [42] = true, -- White Mechanostrider
+    [43] = true, -- Green Mechanostrider
+    [45] = true, -- Nightsaber
+    [46] = true, -- Frostsaber
+    [50] = true, -- Red Wolf
+    [51] = true, -- Arctic Wolf
+    [52] = true, -- Palomino Stallion
+    [53] = true, -- White Stallion
+    [54] = true, -- Mottled Red Raptor
+    [55] = false, -- Winterspring Frostsaber
+    [56] = true, -- Ivory Raptor
+    [57] = false, -- Green Mechanostrider
+    [58] = false, -- Unpainted Mechanostrider
+    [62] = true, -- Icy Blue Mechanostrider
+    [63] = true, -- Frost Ram
+    [64] = true, -- Black Ram
+    [65] = false, -- Red Skeletal Horse
+    [66] = false, -- Blue Skeletal Horse
+    [67] = false, -- Brown Skeletal Horse
+    [68] = false, -- Green Skeletal Warhorse
+    [69] = false, -- Rivendare's Deathcharger
+    [70] = true, -- Riding Kodo
+    [71] = false, -- Gray Kodo
+    [72] = false, -- Brown Kodo
+    [73] = true, -- Green Kodo
+    [74] = true, -- Teal Kodo
+    [75] = false, -- Black War Steed
+    [76] = false, -- Black War Kodo
+    [77] = false, -- Black Battlestrider
+    [78] = false, -- Black War Ram
+    [79] = false, -- Black War Raptor
+    [80] = false, -- Red Skeletal Warhorse
+    [81] = false, -- Black War Tiger
+    [82] = false, -- Black War Wolf
+    [83] = false, -- Summon Dreadsteed
+    [84] = false, -- Summon Charger
+    [85] = false, -- Swift Mistsaber
+    [87] = false, -- Swift Frostsaber
+    [88] = false, -- Swift Yellow Mechanostrider
+    [89] = false, -- Swift White Mechanostrider
+    [90] = false, -- Swift Green Mechanostrider
+    [91] = false, -- Swift Palomino
+    [92] = false, -- Swift White Steed
+    [93] = false, -- Swift Brown Steed
+    [94] = false, -- Swift Brown Ram
+    [95] = false, -- Swift Gray Ram
+    [96] = false, -- Swift White Ram
+    [97] = false, -- Swift Blue Raptor
+    [98] = false, -- Swift Olive Raptor
+    [99] = false, -- Swift Orange Raptor
+    [100] = false, -- Purple Skeletal Warhorse
+    [101] = false, -- Great White Kodo
+    [102] = false, -- Great Gray Kodo
+    [103] = false, -- Great Brown Kodo
+    [104] = false, -- Swift Brown Wolf
+    [105] = false, -- Swift Timber Wolf
+    [106] = false, -- Swift Gray Wolf
+    [107] = false, -- Swift Stormsaber
+    [108] = false, -- Frostwolf Howler
+    [109] = false, -- Stormpike Battle Charger
+    [110] = true, -- Swift Razzashi Raptor
+    [111] = true, -- Swift Zulian Tiger
+    [116] = true, -- Summon Black Qiraji Battle Tank
+    [121] = true, -- Summon Black Qiraji Battle Tank
+    [125] = true, -- Riding Turtle
+    [311] = false, -- Venomhide Ravasaur
+    [2864] = false, -- Golden Sabercat
+    [2918] = false, -- Green Skeletal Horse
+    [2919] = false, -- Dark Skeletal Horse
+    [2920] = false, -- Purple Skeletal Horse
+    [2923] = false, -- Summon Warhorse
+    [2952] = false, -- Swift Empyrean Galestrider
+    [2953] = false, -- Swift Regal Galestrider
+    [2954] = false, -- Swift Stormy Galestrider
+    [2955] = false, -- Empyrean Galestrider
+    [2957] = false, -- Regal Galestrider
+    [2958] = false, -- Stormy Galestrider
+    [2971] = false, -- Translocation
+    [2978] = false, -- Swift Hyjal Stag
+    [2995] = false, -- Striped Dawnsaber
+    [2996] = false, -- Ochre Skeletal Warhorse
+    [2997] = false, -- Umber Galestrider
+    [2998] = false, -- Swift Umber Galestrider
+    [3001] = false, -- Summon Forsaken Charger
+    [3037] = false, -- White Kodo
+    [3038] = false, -- Black Skeletal Horse
+    [3067] = false, -- Pack Kodo
+    [3085] = false, -- Spectral Bear
+    [3089] = false, -- Lavender Kodo
+    [3090] = false, -- Caravan Kodo
+    [3111] = true, -- Cerulean Prideclaw
+    [3115] = true, -- Black Warden Saber Mount
+    [3116] = true, -- Brown Warden Saber Mount
+    [3117] = true, -- Gray Warden Saber Mount
+    [3118] = true, -- White Warden Saber Mount
+    [3120] = true, -- Black Devilsaur Mount
+    [3121] = true, -- Blue Devilsaur Mount
+    [3122] = true, -- Green Devilsaur Mount
+    [3123] = true, -- Purple Devilsaur Mount
+    [3124] = true, -- White Devilsaur Mount
+    [3126] = true, -- Black Druid Moose Mount
+    [3127] = true, -- White Druid Moose Mount
+    [3128] = true, -- Green Druid Moose Mount
+    [3129] = true, -- Gray Druid Moose Mount
+    [3130] = true, -- Veteran Adventurer's Loyal Companion
+    [3169] = true, -- Spectral Wolf Pack
+    [3167] = true, -- Verdant Sea Turtle
+    [3168] = true, -- Crimson Rooster
+}
+ns.ClientPets = {
+    [39] = 2,
+    [40] = 2,
+    [41] = 2,
+    [42] = 2,
+    [43] = 2,
+    [44] = 2,
+    [45] = 2,
+    [46] = 2,
+    [47] = 2,
+    [49] = 2,
+    [50] = 2,
+    [51] = 2,
+    [52] = 2,
+    [55] = 2,
+    [56] = 2,
+    [57] = 2,
+    [58] = 2,
+    [59] = 2,
+    [64] = 2,
+    [65] = 2,
+    [67] = 2,
+    [68] = 2,
+    [69] = 0,
+    [70] = 2,
+    [72] = 2,
+    [74] = 2,
+    [75] = 2,
+    [77] = 2,
+    [78] = 2,
+    [83] = 2,
+    [85] = 2,
+    [86] = 1,
+    [87] = 2,
+    [89] = 2,
+    [90] = 2,
+    [92] = 1,
+    [93] = 1,
+    [94] = 1,
+    [95] = 2,
+    [106] = 2,
+    [107] = 1,
+    [111] = 1,
+    [114] = 2,
+    [116] = 2,
+    [117] = 2,
+    [118] = 2,
+    [119] = 2,
+    [120] = 2,
+    [121] = 1,
+    [122] = 2,
+    [124] = 1,
+    [125] = 2,
+    [126] = 2,
+    [127] = 2,
+    [128] = 2,
+    [130] = 1,
+    [162] = 2,
+    [341] = { 2, "Alliance" },
+    [342] = { 2, "Horde" },
+    [757] = 1,
+    [758] = 1,
+    [1073] = 0,
+    [1168] = 1,
+    [1563] = 2,
+    [1927] = 1,
+    [4172] = 0,
+    [4180] = 2,
+    [4182] = 0,
+    [4183] = 0,
+    [4184] = 0,
+    [4185] = 0,
+    [5004] = 2,
+    [5005] = 2,
+    [5006] = 2,
+    [5008] = 1,
+    [5018] = 2,
+    [5047] = 1,
+    [5069] = 2,
+    [5075] = 2,
+    [5094] = 2,
+    [5121] = 2,
+    [5122] = 1,
+    [5135] = 2,
+    [5136] = 2,
+    [5138] = 1,
+    [5139] = 2,
+    [5140] = 1,
+    [5141] = 1,
+    [5142] = 1,
+    [5143] = 1,
+    [5144] = 1,
+    [5145] = 1,
+    [5146] = 1,
+    [5147] = 1,
+    [5148] = 1,
+    [5149] = 1,
+    [5150] = 1,
+    [5151] = 2,
+    [5152] = 2,
+    [5153] = 2,
+    [5154] = 2,
+    [5155] = 2,
+    [5157] = 2,
+    [5158] = 2,
+    [5159] = 1,
+    [5160] = 1,
+    [5161] = 1,
+    [5162] = 2,
+    [5167] = 2,
+    [5172] = 2,
+    [5174] = 2,
+    [5176] = 2,
+    [5183] = 2,
+    [5200] = 2,
+    [5201] = 2,
+    [5202] = 2,
+    [5203] = 2,
+    [5163] = 2,
+    [5080] = 1,
+    [1248] = 2,
+    [4630] = 1,
+    [5179] = 1,
+}
+
+-- Como se consiguen las del diario sin objeto en la lista (clave: "m" mountID / "p" speciesID).
+-- Ediciones: guia de Wowhead (forever/guide/pre-order-packs-rewards) y tienda de Battle.net, 20-12-2026
+ns.JournalSources = {
+    m3111 = { { "edition", "COL_SRC_HEROIC" } }, -- Cerulean Prideclaw
+    m3130 = { { "edition", "COL_SRC_EPIC" } },   -- Veteran Adventurer's Loyal Companion
+    p5160 = { { "edition", "COL_SRC_EPIC" } },   -- Zergling
+    p5159 = { { "edition", "COL_SRC_EPIC" } },   -- Panda Cub
+    p5161 = { { "edition", "COL_SRC_EPIC" } },   -- Mini Diablo
+    p5138 = { { "edition", "COL_SRC_EPIC" } },   -- Pachimari
+}

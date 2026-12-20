@@ -235,6 +235,83 @@ end
 -- el candado) y abajo dos lineas a la izquierda: tamano y "Nueva" / fecha o
 -- cuenta atras. Nada comparte linea, asi no se pisa en ningun idioma.
 
+-- ------------------------------------------
+-- Progreso de la semana (el guardado de banda del juego)
+-- ------------------------------------------
+-- GetSavedInstanceInfo / GetSavedInstanceEncounterInfo (lo que ensena la ventana de Info de banda).
+-- La banda se reconoce por su instanceID (valor 14) o su nombre; cada encuentro, por el nombre del
+-- jefe (ingles, del juego o boss.encounter, el del encuentro si es otro) y, si no casa ninguno, por
+-- su puesto en raid.encounterOrder. Se pide al abrir Bandas (RequestRaidInfo) y llega con
+-- UPDATE_INSTANCE_INFO.
+local function Norm(text)
+    if type(text) ~= "string" then return "" end
+    return (text:lower():gsub("\226\128\153", "'"):gsub("^the%s+", ""))
+end
+
+local weekCache
+local function ReadWeek()
+    weekCache = {}
+    if not (GetNumSavedInstances and GetSavedInstanceInfo) then return end
+    local okN, count = pcall(GetNumSavedInstances)
+    for i = 1, okN and tonumber(count) or 0 do
+        local info = { pcall(GetSavedInstanceInfo, i) }
+        local name, reset, locked, encounters, instanceID = info[2], tonumber(info[4]), info[6], tonumber(info[12]) or 0, info[15]
+        if info[1] and locked and (not reset or reset > 0) then
+            for _, raid in ipairs(ns.Raids or {}) do
+                if (raid.instanceID and instanceID == raid.instanceID) or Norm(name) == Norm(raid.name)
+                        or Norm(name) == Norm(ns.DungeonName(raid)) then
+                    local byName = {}
+                    for b, boss in ipairs(raid.bosses or {}) do
+                        if not boss.kind then
+                            for _, n in ipairs({ boss.name, ns.BossName and ns.BossName(boss), boss.encounter }) do
+                                if Norm(n) ~= "" then byName[Norm(n)] = b end
+                            end
+                        end
+                    end
+                    local order = raid.encounterOrder
+                    local week = { killed = {}, count = 0, total = encounters }
+                    for j = 1, encounters do
+                        local ok, bossName, _, isKilled = pcall(GetSavedInstanceEncounterInfo, i, j)
+                        if ok and isKilled then
+                            week.count = week.count + 1
+                            local b = byName[Norm(bossName)]
+                            if not b and order and #order == encounters then b = byName[Norm(order[j])] end
+                            if b then week.killed[b] = true end
+                        end
+                    end
+                    weekCache[raid.key] = week
+                end
+            end
+        end
+    end
+end
+
+-- { killed = { [indice del jefe] = true }, count, total } de esta semana
+-- Sin guardado y con la banda abierta: 0 de sus jefes (el juego solo da guardado tras el primer jefe)
+function ns.RaidWeek(raid)
+    if not weekCache then ReadWeek() end
+    if not raid then return end
+    local week = weekCache[raid.key]
+    if week then return week end
+    if raid.bossCount and raid.unlockAt and time() >= raid.unlockAt then
+        return { killed = {}, count = 0, total = raid.bossCount }
+    end
+end
+
+local lastAsk = 0
+local function AskWeek()
+    if not RequestRaidInfo or GetTime() - lastAsk < 10 then return end
+    lastAsk = GetTime()
+    pcall(RequestRaidInfo)
+end
+
+local weekEvents = CreateFrame("Frame")
+weekEvents:RegisterEvent("UPDATE_INSTANCE_INFO")
+weekEvents:SetScript("OnEvent", function()
+    weekCache = nil
+    if ns.RefreshUI then ns.RefreshUI() end
+end)
+
 local function CreateCard(row, onSelect)
     local card = CreateFrame("Button", nil, row)
     card:SetSize(CARD_W, CARD_H)
@@ -302,6 +379,8 @@ local function CreateCard(row, onSelect)
             GameTooltip:AddLine(L.RAID_PLAYERS:format(raid.size), 1, 1, 1)
             GameTooltip:AddLine(L.RAID_OPENS:format(ns.FormatRaidDate(raid.unlock)), 1, 1, 1)
             if raid.bossCount then GameTooltip:AddLine((raid.bossCount == 1 and L.BOSS_COUNT_ONE or L.BOSS_COUNT):format(raid.bossCount), 1, 1, 1) end
+            local week = ns.RaidWeek(raid)
+            if week then GameTooltip:AddLine(L.RAID_WEEK:format(week.count, week.total), 1, 0.5, 0.25) end
             if ns.IsDungeonLocked(raid) then
                 GameTooltip:AddLine(" ")
                 GameTooltip:AddLine(ns.LockedHint(raid), 1, 0.3, 0.3, true)
@@ -331,8 +410,10 @@ local function UpdateCard(card, item)
     if raid then
         SetRaidArt(card.art, raid, "card")
         card.name:SetText(ns.DungeonName(raid))
+        local week = ns.RaidWeek(raid)
         card.info:SetText(L.RAID_PLAYERS:format(raid.size)
-            .. (raid.isForever and ("  |cffd597ff" .. L.NEW_TAG .. "|r") or ""))
+            .. (week and ("  |cffff8040" .. L.RAID_WEEK:format(week.count, week.total) .. "|r")
+                or raid.isForever and ("  |cffd597ff" .. L.NEW_TAG .. "|r") or ""))
         card.when:SetText(locked and ("|cffff6060" .. L.RPG_LOCKED .. "|r") or WhenText(raid))
     else
         -- Las anunciadas sin nombre: la puerta sellada (arte propio; si no, el fondo del Diario en gris)
@@ -432,6 +513,10 @@ local function CreateBossList(parent, onSelect)
         row.gate:SetSize(14, 14)
         row.gate:SetPoint("LEFT", row.info, "LEFT", 0, 0)
         row.gate:SetTexture(LOCK)
+        -- Muerto esta semana (ns.RaidWeek): la cruz y la placa de las mazmorras
+        row.cross, row.slain = ns.CreateSlainMark(row, ns.JOURNAL_HOLE_SIZE + 4)
+        ns.PlaceInHole(row.cross, row, ns.JOURNAL_HOLE_SIZE + 4)
+        row.slain:SetPoint("BOTTOM", row, "BOTTOMLEFT", ns.JOURNAL_HOLE_X, 1)
         row:SetScript("OnClick", function(self)
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN) end
             onSelect(self.index)
@@ -441,6 +526,11 @@ local function CreateBossList(parent, onSelect)
         ns.SetBossPortrait(row.portrait, item.boss)
         row.label:SetText(BossName(item.boss))
         row.gate:SetShown(item.gated or false)
+        local killed = item.killed or false
+        row.portrait:SetDesaturated(killed)
+        row.label:SetAlpha(killed and 0.6 or 1)
+        row.cross:SetShown(killed)
+        row.slain:SetShown(killed)
         row.info:SetText(item.boss.kind and "" or item.gated and ("    " .. L.GATE_LOCKED_SHORT)
             or L.RAID_BOSS_N:format(item.index, item.total))
         ns.SetJournalButtonSelected(row, item.selected)
@@ -546,6 +636,8 @@ local function CreateOverview(page)
             local zone = ZoneText(raid)
             if zone then lines[#lines + 1] = L.RAID_ZONE:format(zone) end
             if raid.bossCount then lines[#lines + 1] = (raid.bossCount == 1 and L.BOSS_COUNT_ONE or L.BOSS_COUNT):format(raid.bossCount) end
+            local week = ns.RaidWeek(raid)
+            if week then lines[#lines + 1] = L.RAID_WEEK:format(week.count, week.total) end
         end
         facts:SetText(table.concat(lines, "\n"))
         note:SetText(raid.bossSource and L.RAID_BOSSES_NOTE or (#(raid.bosses or {}) == 0 and L.RAID_NO_BOSSES or ""))
@@ -690,17 +782,20 @@ local function CreateSceneModel(panel)
         local cz = centered and 0 or (z1 + z2) / 2
         -- Como OrbitCameraMixin: la camara, detras del objetivo segun su orientacion
         self:SetCameraOrientationByYawPitchRoll(0, PITCH, 0)
-        self:SetCameraPosition(-math.cos(PITCH) * distance, 0, cz + math.sin(PITCH) * distance)
+        -- shift: { izquierda, arriba } en radios del modelo, para los que no tienen el origen en medio
+        local shift = self.shift or {}
+        self:SetCameraPosition(-math.cos(PITCH) * distance, (shift[1] or 0) * radius,
+            cz + math.sin(PITCH) * distance + (shift[2] or 0) * radius)
         actor:SetYaw(math.pi + self.yaw) -- yaw 0 mira hacia +x, lejos de la camara
         return true
     end
-    function model:Load(display)
-        self.zoom, self.yaw = 1, YAW
+    function model:Load(display, zoom, shift)
+        self.zoom, self.yaw, self.shift = zoom or 1, YAW, shift
         actor:SetModelByCreatureDisplayID(display)
         self.pending = not self:ApplyView()
     end
     function model:Zoom(delta)
-        self.zoom = math.max(0.4, math.min(1.8, self.zoom - delta * 0.1))
+        self.zoom = math.max(0.15, math.min(1.8, self.zoom - delta * 0.1))
         self:ApplyView()
     end
     function model:Rotate(dx)
@@ -795,7 +890,7 @@ local function CreateModel(page)
         none:SetShown(display == nil)
         if display and model.boss ~= boss then
             model.boss = boss
-            local ok, err = pcall(model.Load, model, display) -- un fallo del visor no rompe la pagina
+            local ok, err = pcall(model.Load, model, display, boss.modelZoom, boss.modelShift) -- un fallo del visor no rompe la pagina
             if not ok and ns.db and ns.db.debug then ns.Print("Model: " .. tostring(err)) end
         end
     end
@@ -1150,8 +1245,10 @@ local function CreatePage(parent, section)
         for _, boss in ipairs(bosses) do if not boss.kind then total = total + 1 end end
         local gated = {}
         for _, i in ipairs(raid.gate and raid.gate.bosses or {}) do gated[i] = true end
+        local week = ns.RaidWeek(raid)
         for i, boss in ipairs(bosses) do
-            items[i] = { index = i, boss = boss, total = total, selected = i == index, gated = gated[i] and not ns.GateOpen(raid) }
+            items[i] = { index = i, boss = boss, total = total, selected = i == index, gated = gated[i] and not ns.GateOpen(raid),
+                killed = week and week.killed[i] or false }
         end
         self.bosses:SetItems(items)
         self.none:SetShown(#items == 0)
@@ -1214,6 +1311,7 @@ function ns.CreateRaidsSection(parent)
     end
 
     function section:Refresh()
+        AskWeek() -- progreso de la semana (llega con UPDATE_INSTANCE_INFO)
         -- Escribir en el buscador vuelve a la cuadricula, como en Mazmorras
         local search = ns.GetSearch and ns.GetSearch() or ""
         if search ~= "" and search ~= self.lastSearch then self.raid = nil end

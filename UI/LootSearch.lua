@@ -37,7 +37,24 @@ local STATS = {
     { "RESISTANCE4_NAME", { "RESISTANCE4" } }, -- escarcha
     { "RESISTANCE5_NAME", { "RESISTANCE5" } }, -- sombras
     { "RESISTANCE6_NAME", { "RESISTANCE6" } }, -- arcano
+    { nil, nil, "STAT_REFLECT", text = true }, -- devuelve dano al atacante (texto del tooltip, no hay clave)
 }
+
+-- Palabras del "Equipar:" que devuelve dano (en ingles y en el idioma del cliente): "atacante" y "dano",
+-- o "reflejar" y "dano/hechizo"
+local REFLECT = {
+    enUS = { { "attacker", "damage" }, { "reflect", "damage" }, { "reflect", "spell" } },
+    deDE = { { "angreifer", "schaden" }, { "reflekt", "schaden" }, { "reflekt", "zauber" } },
+    frFR = { { "attaquant", "dégâts" }, { "assaillant", "dégâts" }, { "renvo", "sort" }, { "renvo", "dégâts" } },
+    esES = { { "atacante", "daño" }, { "refleja", "daño" }, { "refleja", "hechizo" } },
+    ptBR = { { "atacante", "dano" }, { "reflet", "dano" }, { "reflet", "feitiço" } },
+    itIT = { { "attaccante", "dann" }, { "riflett", "dann" }, { "riflett", "incantesim" } },
+    ruRU = { { "атакующ", "урон" }, { "отраж", "урон" }, { "отраж", "заклинан" } },
+    koKR = { { "공격자", "피해" }, { "반사", "피해" }, { "반사", "주문" } },
+    zhCN = { { "攻击者", "伤害" }, { "反射", "伤害" }, { "反射", "法术" } },
+    zhTW = { { "攻擊者", "傷害" }, { "反射", "傷害" }, { "反射", "法術" } },
+}
+REFLECT.esMX = REFLECT.esES
 
 local function StatName(stat)
     if stat[3] then return L[stat[3]] end
@@ -131,8 +148,43 @@ local function StatKeys(itemID)
     return statCache[itemID]
 end
 
+-- Lineas verdes ("Equipar:", "Uso:") del objeto en minusculas, de los datos del tooltip (sin pintarlo:
+-- C_TooltipInfo). nil: sin cargar. Los de tooltip roto (ns.BROKEN_TOOLTIP, UI/Items.lua) no se leen
+local textCache = {}
+local function EffectText(itemID)
+    if textCache[itemID] then return textCache[itemID] end
+    if ns.BROKEN_TOOLTIP and ns.BROKEN_TOOLTIP[itemID] then return "" end
+    local get = C_TooltipInfo and C_TooltipInfo.GetItemByID
+    if not get then return "" end
+    if not Cached(itemID) then return nil end
+    local ok, data = pcall(get, itemID)
+    local parts = {}
+    for _, line in ipairs(ok and data and data.lines or {}) do
+        local text = ns.PlainText and ns.PlainText(line.leftText) or line.leftText
+        local c = line.leftColor
+        if type(text) == "string" and c and c.g and c.g > 0.9 and (c.r or 0) < 0.2 then parts[#parts + 1] = text:lower() end
+    end
+    textCache[itemID] = table.concat(parts, "\n")
+    return textCache[itemID]
+end
+
+local function Reflects(text)
+    local locale = GetLocale and GetLocale() or "enUS"
+    for _, set in ipairs({ REFLECT.enUS, locale ~= "enUS" and REFLECT[locale] or nil }) do
+        for _, pair in ipairs(set) do
+            if text:find(pair[1], 1, true) and text:find(pair[2], 1, true) then return true end
+        end
+    end
+    return false
+end
+
 -- nil: aun sin cargar
 local function HasStat(itemID, stat)
+    if stat.text then
+        local text = EffectText(itemID)
+        if not text then return nil end
+        return Reflects(text)
+    end
     local keys = StatKeys(itemID)
     if not keys then return nil end
     for _, piece in ipairs(stat[2]) do

@@ -18,6 +18,7 @@ local DEFAULTS = {
     gridDungeons = 2, gridRaids = 2, gridEvents = 2, gridPvP = 2, -- tarjetas por fila (ns.GridLayout)
     theme = "light", -- tema de la ventana: "light" (pergamino) o "dark" (UI/Theme.lua)
     hideCompleted = false,
+    completedLast = true, -- misiones completadas al final de la lista
     questFrequency = {}, -- [questID] = 1 diaria, 2 semanal (lo ve el registro al cogerla)
     favoriteFactions = {}, -- [factionID] = true: arriba en Reputaciones
     hideOtherClasses = false, -- ocultar las misiones de clase que no son de la tuya

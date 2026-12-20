@@ -31,6 +31,13 @@ local function BossTooltip(self)
     if not hyperlinked then
         GameTooltip:SetText(ns.BossName(boss, self.dungeon), 1, 0.82, 0)
     end
+    -- Oculto (hay que invocarlo) u opcional: no hace falta para terminar la mazmorra (peticion de Wally)
+    if self.boss.summon then
+        GameTooltip:AddLine(L.RUN_SUMMONED, 1, 0.55, 0.2, true)
+        if self.boss.summon.text and L[self.boss.summon.text] then GameTooltip:AddLine(L[self.boss.summon.text], 1, 1, 1, true) end
+    elseif self.boss.optional then
+        GameTooltip:AddLine(L.RUN_OPTIONAL, 0.7, 0.7, 0.7, true)
+    end
     if self.boss.oneOf and not self.came then GameTooltip:AddLine(L.RING_OF_LAW_ANY, 1, 1, 1, true) end
     if self.real and self.real:IsShown() then GameTooltip:AddLine(L.REAL_BOSS_OPEN:format(ns.RealName()), 1, 0.82, 0, true) end
     -- Grupo (los seis del altar): cuantos van y cuales
@@ -81,6 +88,13 @@ local function CreateFace(index)
     face.rare:SetSize(14, 14)
     face.rare:SetPoint("BOTTOMRIGHT", 2, -2)
     face.rare:SetAtlas("nameplates-icon-elite-silver")
+    -- Invocado: una llama arriba a la derecha
+    face.summon = face:CreateTexture(nil, "OVERLAY")
+    face.summon:SetSize(14, 14)
+    face.summon:SetPoint("TOPRIGHT", 3, 3)
+    face.summon:SetTexture("Interface\\Icons\\Spell_Fire_Fire")
+    face.summon:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+    face.summon:Hide()
     -- Moneda de Undermine: abajo a la izquierda, solo si este jefe aun puede soltarla hoy
     face.real = face:CreateTexture(nil, "OVERLAY")
     face.real:SetSize(12, 12)
@@ -131,6 +145,7 @@ local function BuildFaces(d)
         face.boss, face.dungeon, face.came = boss, d, nil
         ns.SetBossPortrait(face.portrait, boss)
         face.rare:SetShown(boss.kind == "rare")
+        face.summon:SetShown(boss.summon ~= nil)
         face:ClearAllPoints()
         face:SetPoint("TOPLEFT", 10 + ((i - 1) % PER_ROW) * (FACE + GAP), -62 - math.floor((i - 1) / PER_ROW) * (FACE + GAP))
         face.macroName = nil
@@ -290,7 +305,9 @@ function ns.RefreshRunTracker()
             local canReal = false
             for _, b in ipairs(ns.RealBosses(face.dungeon)) do if b == boss then canReal = true break end end
             face.real:SetShown(canReal and not ns.RealLooted(face.dungeon, boss))
-            face:SetAlpha((boss.kind == "rare" and not killed and not ns.RunRareFound(boss.name)) and 0.4 or 1)
+            -- Raro sin encontrar, muy apagado; opcional sin matar, algo apagado
+            face:SetAlpha((boss.kind == "rare" and not killed and not ns.RunRareFound(boss.name)) and 0.4
+                or (boss.optional and not killed) and 0.6 or 1)
             alive = alive and ns.db.rareGlow
             face.glow:SetShown(alive and true or false)
             if alive and not face.pulse:IsPlaying() then face.pulse:Play()

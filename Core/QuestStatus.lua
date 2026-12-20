@@ -165,7 +165,12 @@ function ns.DungeonQuests(d, faction, hideCompleted)
             list[#list + 1] = id
         end
     end
+    local last = ns.db.completedLast
     table.sort(list, function(a, b)
+        if last then -- las completadas, al final
+            local ca, cb = IsCompleted(a), IsCompleted(b)
+            if ca ~= cb then return cb end
+        end
         local la, lb = (ns.Quests[a] or {}).level or 0, (ns.Quests[b] or {}).level or 0
         if la ~= lb then return la < lb end
         return a < b

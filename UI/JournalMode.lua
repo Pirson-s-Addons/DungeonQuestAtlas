@@ -30,7 +30,7 @@ function ns.FinalBoss(d)
     local want, last = FINAL[d.key], nil
     -- Bandas (d.size): sus jefes van en Data/Raids.lua; el ultimo de verdad (sin la fila de bichos)
     for _, boss in ipairs((d.size and d.bosses) or ns.Bosses[d.key] or {}) do
-        if boss.kind == nil then
+        if boss.kind == nil and not boss.optional then -- los opcionales (Umbrinoth) no cierran nada
             if boss.name == want then return boss end
             last = boss
         end

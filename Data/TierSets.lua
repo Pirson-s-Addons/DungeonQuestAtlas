@@ -62,13 +62,13 @@ ns.RaidTier = {
         { 279037, 279038, 279039 }, -- piernas
         { 279040, 279041, 279042 }, -- botas
     },
-    -- Mision que cambia la ficha por tu pieza (Data/Raids.lua); false: aun no se conoce
+    -- Mision que cambia la ficha por tu pieza (Data/Raids.lua), una por grupo de clases (Wowhead Forever)
     quests = {
         { 98970, 98974, 98969 },
         { 99004, 98979, 98981 },
-        { 99020, 99025, false },
-        { false, false, false },
-        { false, false, false },
+        { 99020, 99025, 99019 },
+        { 99008, 99010, 99015 },
+        { 99033, 99030, 99027 },
         { 99042, 99039, 99036 },
     },
     group = { HUNTER = 1, MAGE = 1, DRUID = 1, PALADIN = 2, ROGUE = 2, PRIEST = 2, WARRIOR = 3, SHAMAN = 3, WARLOCK = 3 },
