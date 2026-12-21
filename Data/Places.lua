@@ -266,6 +266,13 @@ ns.Places = {
     ["npc:14494"] = { npcID = 14494, name = "Eris Havenfire", mapID = 1423, x = 17.2, y = 12.8 },
     ["npc:14504"] = { npcID = 14504, name = "Dreadsteed Spirit", inside = true },
     ["npc:14568"] = { npcID = 14568, name = "Darkreaver's Fallen Charger", inside = true },
+    -- Corcel de paladin de la Horda y chaman de la Alianza (Wowhead Forever, 21-12-2026)
+    ["npc:246378"] = { npcID = 246378, name = "Danitha Morr", mapID = 1420, x = 22.0, y = 44.6 },
+    ["npc:246344"] = { npcID = 246344, name = "Alodan the Hopeful", mapID = 1456, x = 25.4, y = 14.6 },
+    ["npc:246349"] = { npcID = 246349, name = "Breton Samuels", mapID = 1420, x = 21.8, y = 45.2 },
+    ["npc:260093"] = { npcID = 260093, name = "Garen Largo", mapID = 1458, x = 47.4, y = 15.0 },
+    ["npc:5994"] = { npcID = 5994, name = "Zayus", mapID = 1454, x = 35.4, y = 87.2 },
+    ["npc:258098"] = { npcID = 258098, name = "Eldrun Stormbreaker", mapID = 1455, x = 47.4, y = 13.6 },
     ["npc:15991"] = { npcID = 15991, name = "Lady Dena Kennedy", mapID = 1453, x = 69.2, y = 28.8 },
     ["npc:16016"] = { npcID = 16016, name = "Anthion Harmon", mapID = 1415, x = 55, y = 17.4 },
     ["npc:16031"] = { npcID = 16031, name = "Ysida Harmon", inside = true },
@@ -542,6 +549,8 @@ ns.ItemPlaces = {
     [3258] = { mapID = 1421, x = 78.5, y = 31.5 },   -- Hardened Tumor: murlocs del lago Lordamere
     [220166] = { mapID = 1448, x = 43.0, y = 40.5 }, -- Fiery Infernal Core: infernales de Shatter Scar Vale (FDJ 2.1.0)
     [220169] = { mapID = 1424, x = 67.4, y = 14.8 }, -- Symbol of Faith: Brave Stonetorch (A Newly Discovered Purpose...)
+    [16973] = { mapID = 1444, x = 58.9, y = 36.0 },  -- Vial of Dire Water: Dire Pool, Eldreth Row
+    [11562] = { mapID = 1449, x = 56.5, y = 12.4 },  -- Crystal Restore: Northern Crystal Pylon (Wowhead Forever)
     [286326] = { mapID = 1420, x = 83.9, y = 44.0 }, -- Riptear's Heart: Riptear, nordeste de Tirisfal
 }
 

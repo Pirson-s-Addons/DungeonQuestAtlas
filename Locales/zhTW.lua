@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "伊拉萊石板：第一塊在第一個首領後的�
 L["QUEST_WARN_COLDBRINGER"] = "亞門納爾不會掉落眼睛：擊殺他之後，點擊地上的眼睛將其拾取。"
 L["QUEST_WARN_SOLO"] = "單人任務：你必須獨自完成，不能組隊。"
 L["QUEST_WARN_EVERAFTER"] = "在法律之環東邊，走向北跨過熔岩的橋；在小火盆旁跳上貼牆的平台，左肩貼牆一直走，直到落到岩架上。那裡的門通往 Lord Incendius 上方，無法返回。"
+L["QUEST_WARN_DIREPOOL"] = "在地城外裝滿「%s」：進入廢墟後，不要走通往傳送門庭院的通道，一直靠左走，直到水池。"
 L["RUN_HISTORY"] = "地城紀錄"
 L["RUN_HISTORY_TOOLTIP"] = "你角色的地城紀錄，會自動保存。"
 L["RUN_NONE"] = "還沒有紀錄。在地城中擊殺敵人即可開始。"

@@ -573,6 +573,8 @@ ns.ClientPets = {
 -- Como se consiguen las del diario sin objeto en la lista (clave: "m" mountID / "p" speciesID).
 -- Ediciones: guia de Wowhead (forever/guide/pre-order-packs-rewards) y tienda de Battle.net, 20-12-2026
 ns.JournalSources = {
+    m84 = { { "class", "PALADIN" }, { "quest", 7647 } },    -- Summon Charger
+    m3001 = { { "class", "PALADIN" }, { "quest", 97185 } }, -- Summon Forsaken Charger
     m3111 = { { "edition", "COL_SRC_HEROIC" } }, -- Cerulean Prideclaw
     m3130 = { { "edition", "COL_SRC_EPIC" } },   -- Veteran Adventurer's Loyal Companion
     p5160 = { { "edition", "COL_SRC_EPIC" } },   -- Zergling

@@ -275,7 +275,8 @@ local function ReadWeek()
                         if ok and isKilled then
                             week.count = week.count + 1
                             local b = byName[Norm(bossName)]
-                            if not b and order and #order == encounters then b = byName[Norm(order[j])] end
+                            -- bossCount: sin el opcional del final (Umbrinoth)
+                            if not b and order and (#order == encounters or raid.bossCount == encounters) then b = byName[Norm(order[j])] end
                             if b then week.killed[b] = true end
                         end
                     end

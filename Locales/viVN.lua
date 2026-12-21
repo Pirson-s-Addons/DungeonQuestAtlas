@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "Phiến đá I'lalai: phiến thứ nhất ở dướ
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar không rơi Con Mắt: sau khi hạ hắn, hãy bấm vào Con Mắt trên sàn để nhặt."
 L["QUEST_WARN_SOLO"] = "Việc làm một mình: bạn phải làm một mình, không trong nhóm."
 L["QUEST_WARN_EVERAFTER"] = "Phía đông Ring of Law, đi cây cầu hướng bắc qua dung nham; cạnh chậu lửa nhỏ, nhảy lên bệ sát tường và đi theo nó, vai trái sát tường, cho đến khi rơi xuống gờ đá. Cánh cửa ở đó dẫn lên phía trên Lord Incendius, không có đường quay lại."
+L["QUEST_WARN_DIREPOOL"] = "Đổ đầy \"%s\" bên ngoài hầm ngục: khi vào khu phế tích, đừng đi lối dẫn tới sân có các cổng; cứ đi về bên trái cho đến khi tới hồ nước."
 L["RUN_HISTORY"] = "Lượt hầm ngục"
 L["RUN_HISTORY_TOOLTIP"] = "Các lượt hầm ngục của nhân vật, tự động ghi lại."
 L["RUN_NONE"] = "Chưa có lượt nào. Hạ một kẻ địch trong hầm ngục để bắt đầu."

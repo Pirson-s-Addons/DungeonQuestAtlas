@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "Desky I'lalai: první dole po schodech za prvním bos
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar Oko nepustí: po jeho zabití klikni na Oko na zemi a seber ho."
 L["QUEST_WARN_SOLO"] = "Samostatná práce: musíš ji udělat sám, bez skupiny."
 L["QUEST_WARN_EVERAFTER"] = "Východně od Ring of Law jdi po mostě na sever přes lávu; u malého ohniště skoč na plošinu u zdi a jdi podél ní, levým ramenem u zdi, dokud nespadneš na římsu. Dveře tam vedou nad Lord Incendius, cesta zpět není."
+L["QUEST_WARN_DIREPOOL"] = "Naplň „%s“ mimo dungeon: po vstupu do ruin nechoď průchodem na nádvoří s portály, ale drž se vlevo, dokud nedojdeš k tůni."
 L["RUN_HISTORY"] = "Průchody dungeony"
 L["RUN_HISTORY_TOOLTIP"] = "Průchody dungeony vaší postavy, ukládají se samy."
 L["RUN_NONE"] = "Zatím žádné průchody. Zabijte něco v dungeonu a jeden začne."

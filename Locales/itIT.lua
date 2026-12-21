@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "Tavolette di I'lalai: la prima scendendo le scale dop
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar non rilascia l'Occhio: dopo averlo ucciso, clicca sull'Occhio a terra per raccoglierlo."
 L["QUEST_WARN_SOLO"] = "Lavoro in solitaria: devi farlo da solo, senza gruppo."
 L["QUEST_WARN_EVERAFTER"] = "A est dell'Anello della Legge, prendi il ponte verso nord sopra la lava; vicino al piccolo braciere, salta sulla piattaforma contro il muro e seguila, spalla sinistra al muro, finché non cadi sulla sporgenza. La porta lì porta sopra Lord Incendius, senza ritorno."
+L["QUEST_WARN_DIREPOOL"] = "Riempi \"%s\" fuori dalla spedizione: entrando nelle rovine, non prendere il passaggio verso il cortile dei portali; continua a sinistra fino alla pozza."
 L["RUN_HISTORY"] = "Partite nelle spedizioni"
 L["RUN_HISTORY_TOOLTIP"] = "Le partite nelle spedizioni del tuo personaggio, registrate da sole."
 L["RUN_NONE"] = "Ancora nessuna partita. Uccidi qualcosa in una spedizione per iniziarne una."

@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "I'lalaiの石板：1つ目は最初のボスの後の
 L["QUEST_WARN_COLDBRINGER"] = "AmnennarはEyeを落とさない：倒した後、床のEyeをクリックして拾う。"
 L["QUEST_WARN_SOLO"] = "単独の仕事：グループを組まず一人で行う必要がある。"
 L["QUEST_WARN_EVERAFTER"] = "Ring of Law の東で、溶岩の上を北へ渡る橋を進みます。小さな火鉢のそばで壁際の足場に飛び移り、左肩を壁につけたまま進むと岩棚に落ちます。そこの扉は Lord Incendius の上に通じ、戻れません。"
+L["QUEST_WARN_DIREPOOL"] = "「%s」はダンジョンの外で満たします。遺跡に入ったら、ポータルのある中庭への通路には進まず、池に着くまで左へ進み続けてください。"
 L["RUN_HISTORY"] = "ダンジョン記録"
 L["RUN_HISTORY_TOOLTIP"] = "キャラクターのダンジョン記録（自動保存）。"
 L["RUN_NONE"] = "まだ記録がありません。ダンジョンで敵を倒すと始まります。"

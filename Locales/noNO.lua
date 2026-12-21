@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "I'lalais tavler: den første ned trappen etter først
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar slipper ikke Øyet: når du har drept ham, klikk på Øyet på bakken for å plukke det opp."
 L["QUEST_WARN_SOLO"] = "Soloppdrag: du må gjøre det alene, uten gruppe."
 L["QUEST_WARN_EVERAFTER"] = "Øst for Ring of Law, ta broen nordover over lavaen; ved det lille fyrfatet, hopp opp på plattformen mot veggen og følg den, venstre skulder mot veggen, til du faller ned på hyllen. Døren der fører over Lord Incendius, uten vei tilbake."
+L["QUEST_WARN_DIREPOOL"] = "Fyll \"%s\" utenfor fangehullet: når du kommer inn i ruinene, ikke ta passasjen til gården med portalene, men hold til venstre til du når dammen."
 L["RUN_HISTORY"] = "Dungeon-runder"
 L["RUN_HISTORY_TOOLTIP"] = "Karakterens dungeon-runder, lagres automatisk."
 L["RUN_NONE"] = "Ingen runder ennå. Drep noe i en dungeon for å starte en."

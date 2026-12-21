@@ -565,9 +565,12 @@ local function CreateDetail(parent)
         for _, itemID in ipairs(choice) do Put(itemID, q.counts and q.counts[itemID]) end
         local xp, money = ns.QuestXP(q, id), ns.QuestMoney(q, id)
         local given = q.rewards or {}
-        local extras = #given + (q.repGain and 1 or 0) + ((xp and xp > 0) and 1 or 0) + ((money and money > 0 and GetCoinTextureString) and 1 or 0)
+        local extras = #given + (q.repGain and 1 or 0) + (q.rewardSpell and 1 or 0) + ((xp and xp > 0) and 1 or 0) + ((money and money > 0 and GetCoinTextureString) and 1 or 0)
         if extras > 0 and #choice > 0 then Line(L.ALSO_RECEIVE) end
         for _, itemID in ipairs(given) do Put(itemID, q.counts and q.counts[itemID]) end
+        -- q.rewardSpell: hechizo que ensena (la montura de clase); nombre e icono, los del juego
+        local spell = q.rewardSpell and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(q.rewardSpell)
+        if spell then Put(nil, nil, C_Spell.GetSpellTexture(q.rewardSpell), spell) end
         if xp and xp > 0 then
             Put(nil, nil, "Interface\\Icons\\XP_Icon", L.XP:format(BreakUpLargeNumbers and BreakUpLargeNumbers(xp) or xp))
         end

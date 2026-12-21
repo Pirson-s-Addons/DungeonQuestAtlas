@@ -537,6 +537,7 @@ L["QUEST_WARN_TABLETS"] = "Tablets of I'lalai: the first down the stairs after t
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar doesn't drop the Eye: after killing him, click the Eye on the floor to pick it up."
 L["QUEST_WARN_SOLO"] = "Solo job: you must do it alone, outside any group."
 L["QUEST_WARN_EVERAFTER"] = "East of the Ring of Law, take the bridge north over the lava; by the small brazier, jump onto the platform against the wall and follow it, left shoulder on the wall, until you drop onto the ledge. The door there leads above Lord Incendius, with no way back."
+L["QUEST_WARN_DIREPOOL"] = "Fill the %s outside the dungeon: on entering the ruins, don't take the passage to the courtyard with the portals; keep going left until you reach the pool."
 L["RUN_HISTORY"] = "Dungeon runs"
 L["RUN_HISTORY_TOOLTIP"] = "Your character's dungeon runs, recorded on their own."
 L["RUN_NONE"] = "No runs recorded yet. Kill something in a dungeon to start one."

@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "伊拉莱石板：第一块在第一个首领后的�
 L["QUEST_WARN_COLDBRINGER"] = "亚门纳尔不会掉落眼睛：击杀他之后，点击地上的眼睛将其拾取。"
 L["QUEST_WARN_SOLO"] = "单人任务：你必须独自完成，不能组队。"
 L["QUEST_WARN_EVERAFTER"] = "在法律之环东边，走向北跨过熔岩的桥；在小火盆旁跳上贴墙的平台，左肩贴墙一直走，直到落到岩架上。那里的门通往 Lord Incendius 上方，无法返回。"
+L["QUEST_WARN_DIREPOOL"] = "在地下城外装满“%s”：进入废墟后，不要走通往传送门庭院的通道，一直靠左走，直到水池。"
 L["RUN_HISTORY"] = "地下城记录"
 L["RUN_HISTORY_TOOLTIP"] = "你角色的地下城记录，自动保存。"
 L["RUN_NONE"] = "还没有记录。在地下城中击杀敌人即可开始。"

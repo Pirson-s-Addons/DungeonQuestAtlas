@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "I'lalai Tabletleri: birincisi ilk bostan sonra merdiv
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar Göz'ü düşürmez: onu öldürdükten sonra Göz'ü almak için yerdeki Göz'e tıkla."
 L["QUEST_WARN_SOLO"] = "Tek kişilik iş: grupsuz, yalnız yapman gerekir."
 L["QUEST_WARN_EVERAFTER"] = "Ring of Law'un doğusunda lavın üzerinden kuzeye giden köprüyü kullan; küçük mangalın yanında duvara dayalı platforma atla ve sol omzun duvarda olacak şekilde çıkıntıya düşene kadar ilerle. Oradaki kapı Lord Incendius'un üstüne çıkar, geri dönüş yoktur."
+L["QUEST_WARN_DIREPOOL"] = "\"%s\" eşyasını zindanın dışında doldur: harabelere girince geçitlerin olduğu avluya giden yola sapma; havuza varana kadar hep soldan ilerle."
 L["RUN_HISTORY"] = "Zindan koşuları"
 L["RUN_HISTORY_TOOLTIP"] = "Karakterinin zindan koşuları, kendiliğinden kaydedilir."
 L["RUN_NONE"] = "Henüz koşu yok. Başlatmak için bir zindanda bir şey öldür."

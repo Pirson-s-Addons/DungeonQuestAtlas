@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "Tafeln von I'lalai: die erste die Treppe hinunter nac
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar lässt das Auge nicht fallen: Klicke nach seinem Tod auf das Auge am Boden, um es aufzuheben."
 L["QUEST_WARN_SOLO"] = "Einzelauftrag: Du musst ihn allein erledigen, ohne Gruppe."
 L["QUEST_WARN_EVERAFTER"] = "Östlich des Rings des Gesetzes nehmt Ihr die Brücke nach Norden über die Lava; springt beim kleinen Kohlenbecken auf die Plattform an der Wand und folgt ihr, die linke Schulter an der Wand, bis Ihr auf den Vorsprung fallt. Die Tür dort führt über Lord Incendius, ohne Rückweg."
+L["QUEST_WARN_DIREPOOL"] = "Füllt „%s“ außerhalb des Dungeons: Nehmt in den Ruinen nicht den Durchgang zum Hof mit den Portalen, sondern haltet Euch links, bis Ihr das Becken erreicht."
 L["RUN_HISTORY"] = "Dungeondurchläufe"
 L["RUN_HISTORY_TOOLTIP"] = "Die Dungeondurchläufe deines Charakters, automatisch aufgezeichnet."
 L["RUN_NONE"] = "Noch keine Durchläufe. Besiege etwas in einem Dungeon, um einen zu beginnen."

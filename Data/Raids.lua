@@ -45,6 +45,9 @@ ns.Raids = {
         names = { esES = "Cavernas del Túmulo", deDE = "Die Tiefengrabhügel", frFR = "Les profondeurs des Saisons",
             ptBR = "Profundezas Tumulares", ruRU = "Обитель", koKR = "지하굴", zhCN = "深穴", zhTW = "地深獸穴" },
         quests = { 97235, 97267, 97252, 97273, 99008, 99010, 99015, 99033, 99030, 99027 },
+        -- Orden de los encuentros en el cliente (tabla DungeonEncounter de wago.tools, 21-12-2026)
+        encounterOrder = { "Chillhowl", "Well of Sorrow", "Amethrax", "Khalith the Dreadspinner", "Elder Tangleclaw",
+            "Ravus and Darlissa", "Del'lynar Songwood", "Sonya Darkhallow", "Umbrinoth" },
         -- Jefes del cliente (su logro), en ese orden: Chillhowl sustituye a "Deepscar Matriarch" de
         -- la demo de septiembre. El orden de muerte aun no se sabe.
         -- Tres entradas (guia de Wowhead, 11-12): Monte Hyjal (la misma que da ForeverDungeonJournal 3.0.6),
@@ -76,7 +79,7 @@ ns.Raids = {
                 { 278658, 12.83 }, { 278663, 10.32 }, { 278920, 12.11 }, { 278921, 5.3 }, { 278914, 6.31 },
                 { 279494, 2.65 },
             } },
-            { name = "Ravus and Darlissa", display = 105317, loot = {
+            { name = "Ravus and Darlissa", display = 105317, encounter = "Torment of the Sayaad", loot = {
                 { 279034, 31.9 }, { 279035, 33.19 }, { 279036, 34.91 }, { 278916, 14.69 }, { 278966, 15.51 },
                 { 278965, 14.29 }, { 278556, 12.65 }, { 278969, 10.2 }, { 278964, 9.39 }, { 278967, 8.16 },
                 { 278670, 7.35 }, { 278968, 4.49 }, { 279498, 3.27 },
@@ -94,17 +97,22 @@ ns.Raids = {
             { name = "Del'lynar Songwood", npcID = 259911, display = 142070, loot = { -- solo ForeverDungeonJournal 3.0.13
                 { 278943, probable = true }, { 278937, probable = true }, { 278975, probable = true }, { 278941, probable = true }, { 278671, probable = true },
                 { 278940, probable = true }, { 278945, probable = true }, { 278665, probable = true }, { 279499, probable = true },
+                { 278971, probable = true },
             } },
             { name = "Sonya Darkhallow", npcID = 278397, display = 142071, loot = { -- solo ForeverDungeonJournal 3.0.13
                 { 279037, probable = true }, { 279038, probable = true }, { 279039, probable = true }, { 269027, probable = true }, { 278957, probable = true },
                 { 278977, probable = true }, { 278981, probable = true }, { 278976, probable = true }, { 278944, probable = true }, { 278979, probable = true },
-                { 278980, probable = true },
+                { 278980, probable = true }, { 278978, probable = true }, { 279503, probable = true }, -- los dos ultimos, 21-12-2026
             } },
             -- Opcional, tras Sonya: muerta, se la resucita con un hechizo normal y abre el paso (ForeverDungeonJournal
             -- 3.0.12; PNJ 259913 en Wowhead Forever, demonio). No cuenta para el modo aventura ni para acabar la partida
             { name = "Umbrinoth", npcID = 259913, display = 144614, optional = true, loot = {
                 { 278988, 33.33 }, { 278951, 33.33 }, { 278926, 33.33 }, { 278913, probable = true }, { 278985, probable = true },
                 { 278946, probable = true }, { 278924, probable = true }, { 278923, probable = true }, { 278608, probable = true },
+                -- 21-12-2026: % de Wowhead Forever; los probables, sin atribuir alli aun
+                { 278970, 66.67 }, { 278973, 66.67 }, { 278986, 33.33 },
+                { 278922, probable = true }, { 278613, probable = true }, { 278925, probable = true }, { 278917, probable = true },
+                { 278956, probable = true }, { 278655, probable = true }, { 278990, probable = true }, { 280573, probable = true }, { 278678, probable = true },
             } },
             { name = "Trash", kind = "trash", loot = {
                 { 279311 }, { 279319 }, { 278992 }, { 279511 }, { 279512 },

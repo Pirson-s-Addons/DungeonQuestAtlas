@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "Tabuletas de I'lalai: a primeira descendo a escada ap
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar não deixa cair o Olho: depois de matá-lo, clique no Olho no chão para pegá-lo."
 L["QUEST_WARN_SOLO"] = "Trabalho solo: você precisa fazê-lo sozinho, fora de grupo."
 L["QUEST_WARN_EVERAFTER"] = "A leste do Anel da Lei, pegue a ponte para o norte sobre a lava; junto ao pequeno braseiro, pule na plataforma rente à parede e siga-a, ombro esquerdo na parede, até cair na saliência. A porta ali leva acima de Lord Incendius, sem volta."
+L["QUEST_WARN_DIREPOOL"] = "Encha \"%s\" fora da masmorra: ao entrar nas ruínas, não pegue a passagem para o pátio dos portais; siga sempre pela esquerda até a poça."
 L["RUN_HISTORY"] = "Partidas em masmorras"
 L["RUN_HISTORY_TOOLTIP"] = "As partidas em masmorras do seu personagem, registradas sozinhas."
 L["RUN_NONE"] = "Nenhuma partida ainda. Mate algo em uma masmorra para começar uma."

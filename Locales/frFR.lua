@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "Tablettes d'I'lalai : la première en bas de l'escali
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar ne laisse pas tomber l'Œil : après l'avoir tué, cliquez sur l'Œil au sol pour le ramasser."
 L["QUEST_WARN_SOLO"] = "Mission en solo : vous devez la faire seul, sans groupe."
 L["QUEST_WARN_EVERAFTER"] = "À l'est de l'Arène de la Loi, prenez le pont vers le nord au-dessus de la lave ; près du petit brasero, sautez sur la plate-forme contre le mur et suivez-la, épaule gauche au mur, jusqu'à tomber sur la corniche. La porte mène au-dessus de Lord Incendius, sans retour."
+L["QUEST_WARN_DIREPOOL"] = "Remplissez « %s » hors du donjon : en entrant dans les ruines, ne prenez pas le passage vers la cour des portails ; continuez à gauche jusqu'au bassin."
 L["RUN_HISTORY"] = "Parties de donjon"
 L["RUN_HISTORY_TOOLTIP"] = "Les parties de donjon de votre personnage, enregistrées automatiquement."
 L["RUN_NONE"] = "Aucune partie pour l'instant. Tuez quelque chose dans un donjon pour en commencer une."

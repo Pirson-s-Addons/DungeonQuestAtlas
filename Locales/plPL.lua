@@ -510,6 +510,7 @@ L["QUEST_WARN_TABLETS"] = "Tablice I'lalai: pierwsza na dole schodów za pierwsz
 L["QUEST_WARN_COLDBRINGER"] = "Amnennar nie upuszcza Oka: po jego zabiciu kliknij Oko na ziemi, by je podnieść."
 L["QUEST_WARN_SOLO"] = "Zadanie w pojedynkę: musisz je wykonać sam, bez grupy."
 L["QUEST_WARN_EVERAFTER"] = "Na wschód od Ring of Law idź mostem na północ nad lawą; przy małym koksowniku skocz na platformę przy ścianie i idź wzdłuż niej, lewym ramieniem przy ścianie, aż spadniesz na półkę. Drzwi tam prowadzą nad Lord Incendius, bez powrotu."
+L["QUEST_WARN_DIREPOOL"] = "Napełnij „%s” poza lochem: po wejściu do ruin nie idź przejściem na dziedziniec z portalami, tylko trzymaj się lewej strony, aż dojdziesz do sadzawki."
 L["RUN_HISTORY"] = "Przejścia lochów"
 L["RUN_HISTORY_TOOLTIP"] = "Przejścia lochów twojej postaci, zapisywane samoczynnie."
 L["RUN_NONE"] = "Brak przejść. Zabij coś w lochu, aby rozpocząć."
