@@ -873,7 +873,18 @@ local function Switch(pin)
     stats.switches = stats.switches + 1
 end
 
+-- Detalles de una mision a la vista en el mapa. Cambiar el punto seguido los cierra
+-- (QuestMapFrame_UpdateSuperTrackedQuest), asi que mientras tanto ni se mide ni se restaura.
+local function QuestOpen()
+    local d = QuestMapFrame and QuestMapFrame.DetailsFrame
+    return d and d:IsVisible()
+end
+
 local function Step(now)
+    if QuestOpen() then
+        current, last = nil, nil
+        return
+    end
     local speed = Speed()
     if speed == 0 then stillSince, movingSince = stillSince or now, nil
     elseif speed then stillSince, pauseUntil, idle, movingSince = nil, 0, false, movingSince or now end
@@ -1003,10 +1014,6 @@ end
 -- Con los detalles de una mision abiertos el juego la esta siguiendo: se devuelve al cerrarlos
 local restorer = CreateFrame("Frame")
 restorer:Hide()
-local function QuestOpen()
-    local d = QuestMapFrame and QuestMapFrame.DetailsFrame
-    return d and d:IsShown()
-end
 restorer:SetScript("OnUpdate", function(self)
     if QuestOpen() then return end
     self:Hide()

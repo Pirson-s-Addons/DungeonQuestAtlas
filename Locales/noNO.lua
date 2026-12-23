@@ -3,8 +3,8 @@ local ADDON_NAME, ns = ...
 -- ==========================================
 -- NORSK (noNO)
 -- ==========================================
--- Se cargan todos: la ventana puede mostrarse en cualquier idioma (ns.SetLanguage)
 local L = ns.NewLocale("noNO")
+if not L then return end -- ni es el idioma del juego ni el elegido en Opciones
 
 L["VERSION"] = "Versjon:"
 L["AUTHOR"] = "Forfatter:"

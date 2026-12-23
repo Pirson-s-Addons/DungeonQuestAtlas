@@ -1065,8 +1065,18 @@ end
 -- Cambia el idioma de la ventana ("auto" = el del juego). Los textos se ponen
 -- al construirla, asi que se rehace: la vieja se esconde y no se vuelve a usar
 -- (una ventana suelta por cambio de idioma, que se hace muy de vez en cuando).
+StaticPopupDialogs["DQA_LANGUAGE_RELOAD"] = {
+    text = "%s", button1 = RELOADUI, button2 = CANCEL,
+    OnAccept = function() (C_UI and C_UI.Reload or ReloadUI)() end,
+    timeout = 0, whileDead = true, hideOnEscape = true,
+}
 function ns.SetLanguage(code)
     ns.db.language = code
+    -- Al cargar solo se leyeron el idioma del juego y el que estaba elegido
+    if code ~= "auto" and not ns.LOCALES[code] then
+        StaticPopup_Show("DQA_LANGUAGE_RELOAD", VIDEO_OPTIONS_NEED_UIRELOAD or RELOADUI)
+        return
+    end
     ns.ApplyLanguage(code)
     ns.RebuildMainFrame()
 end

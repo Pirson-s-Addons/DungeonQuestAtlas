@@ -3,8 +3,8 @@ local ADDON_NAME, ns = ...
 -- ==========================================
 -- 한국어 (koKR)
 -- ==========================================
--- Se cargan todos: la ventana puede mostrarse en cualquier idioma (ns.SetLanguage)
 local L = ns.NewLocale("koKR")
+if not L then return end -- ni es el idioma del juego ni el elegido en Opciones
 
 L["VERSION"] = "버전:"
 L["AUTHOR"] = "제작자:"

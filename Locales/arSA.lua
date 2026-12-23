@@ -3,8 +3,8 @@ local ADDON_NAME, ns = ...
 -- ==========================================
 -- العربية (arSA)
 -- ==========================================
--- Se cargan todos: la ventana puede mostrarse en cualquier idioma (ns.SetLanguage)
 local L = ns.NewLocale("arSA")
+if not L then return end -- ni es el idioma del juego ni el elegido en Opciones
 
 L["VERSION"] = "الإصدار:"
 L["AUTHOR"] = "المؤلف:"

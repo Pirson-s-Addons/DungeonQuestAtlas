@@ -3,8 +3,8 @@ local ADDON_NAME, ns = ...
 -- ==========================================
 -- TÜRKÇE (trTR)
 -- ==========================================
--- Se cargan todos: la ventana puede mostrarse en cualquier idioma (ns.SetLanguage)
 local L = ns.NewLocale("trTR")
+if not L then return end -- ni es el idioma del juego ni el elegido en Opciones
 
 L["VERSION"] = "Sürüm:"
 L["AUTHOR"] = "Yazar:"

@@ -10,12 +10,17 @@ local L = ns.L or {}
 ns.L = L
 
 -- Los demas idiomas no pisan L: cada uno rellena su tabla y ns.ApplyLanguage
--- (Core/Core.lua) copia en L el elegido, sobre el ingles. Asi la ventana se
--- puede ver en cualquier idioma sin cambiar el del juego.
+-- (Core/Core.lua) copia en L el elegido, sobre el ingles. Solo se cargan el del
+-- juego y el elegido en Opciones (el .toc pide LoadSavedVariablesFirst); otro
+-- que se elija despues entra al recargar la interfaz.
 ns.LOCALES = {}
+local saved = type(DungeonQuestAtlasDB) == "table" and DungeonQuestAtlasDB.language
 function ns.NewLocale(...)
-    local texts = {}
-    for _, code in ipairs({ ... }) do ns.LOCALES[code] = texts end
+    local texts
+    for _, code in ipairs({ ... }) do
+        if code == saved or code == GetLocale() then texts = texts or {} end
+    end
+    if texts then for _, code in ipairs({ ... }) do ns.LOCALES[code] = texts end end
     return texts
 end
 

@@ -120,7 +120,7 @@ ns.Maps = {
     -- https://sreyesmaps.com/), usados con su permiso: con sus marcas de agua, su credito y sin
     -- tocar el arte (sin recortes, retoques ni cambios de color). Son 3:2 (3000x2000), lo mismo
     -- que se ve de las 12 piezas (1002x668): se reducen enteros, sin recortar ni rellenar.
-    -- id = clave: Art/Maps/<CLAVE>_<1-12>.tga. Las chinchetas, marcas y sitios de mision se
+    -- id = clave: Art/Maps/<CLAVE>_<1-12>.blp. Las chinchetas, marcas y sitios de mision se
     -- pasaron de los planos anteriores alineando los dos dibujos (11-12-2026).
     -- Alcaz, planta 1: salas de un mapa marcado por jugadores (16-11).
     ALCAZ = { { id = "ALCAZ", pins = { { 1, 0.640, 0.327 }, { 2, 0.250, 0.159 }, { 3, 0.357, 0.711 } } }, { id = "ALCAZ2", pins = { { 4, 0.386, 0.732 }, { 5, 0.661, 0.730 } } } }, -- Main Unit y Maximum Security Unit
