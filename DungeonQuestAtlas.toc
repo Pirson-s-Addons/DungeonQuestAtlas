@@ -147,6 +147,7 @@ Data/MapMarks.lua
 Data/MapQuests.lua
 Data/Raids.lua
 Data/Events.lua
+Data/ClassQuests.lua
 Data/Reputations.lua
 Data/TierSets.lua
 Data/PvP.lua
@@ -178,6 +179,7 @@ UI/OverviewPanel.lua
 UI/Journeys.lua
 UI/Reputations.lua
 UI/Events.lua
+UI/ClassQuests.lua
 UI/Raids.lua
 UI/RaidExtras.lua
 UI/Tutorials.lua

@@ -82,18 +82,19 @@ local SECTIONS = {
     { key = "raids", label = "TAB_RAIDS", create = "CreateRaidsSection" },
     { key = "raidgear", label = "TAB_RAIDGEAR", create = "CreateRaidGearSection" }, -- Tier 1 y legendarios (UI/RaidExtras.lua)
     { key = "pvp", label = "TAB_PVP", create = "CreatePvPSection" },
+    { key = "class", label = "TIER_MY_CLASS", create = "CreateClassSection" }, -- cadenas de tu clase (UI/ClassQuests.lua)
     { key = "wardrobe", label = "TAB_WARDROBE", create = "CreateWardrobeSection" },
     { key = "collect", label = "TAB_COLLECT", create = "CreateCollectSection" },
     { key = "tutorials", label = "TAB_TUTORIALS", create = "CreateTutorialsSection" },
 }
 
--- Pestanas de abajo: 5 grupos. Los de dos secciones llevan arriba un selector entre ellas
+-- Pestanas de abajo: 5 grupos. Los de varias secciones llevan arriba un selector entre ellas
 -- (UpdateSwitch); Tutoriales va en el "?" de la barra del titulo
 local GROUPS = {
     { key = "start", label = "TAB_START", sections = { "journeys", "events" } },
     { key = "dungeons", label = "TAB_DUNGEONS", sections = { "dungeons" } },
     { key = "raids", label = "TAB_RAIDS", sections = { "raids", "raidgear" } },
-    { key = "character", label = "TAB_CHARACTER", sections = { "reputations", "pvp" } },
+    { key = "character", label = "TAB_CHARACTER", sections = { "reputations", "pvp", "class" } },
     { key = "collection", label = "TAB_COLLECT", sections = { "collect", "wardrobe" } },
 }
 local function GroupOf(section)
@@ -175,6 +176,8 @@ local function UpdateSwitch(group)
             b:SetBackdropColor(0, 0, 0, on and 0.75 or 0.45)
             b:SetBackdropBorderColor(on and 1 or 0.45, on and 0.82 or 0.45, on and 0 or 0.45)
             b:GetFontString():SetTextColor(on and 1 or 0.7, on and 0.82 or 0.7, on and 0 or 0.7)
+        else
+            b:SetWidth(1) -- los demas se anclan a el: que no deje hueco
         end
     end
     -- Las migas acaban antes del selector (si no, su fondo lo tapa)
@@ -617,10 +620,10 @@ local function CreateTopBar()
     search:HookScript("OnTextChanged", function(self) ns.SetFilter("search", self:GetText()) end)
     ns.AddTooltip(search, L.SEARCH_TOOLTIP)
 
-    -- Selector entre las dos secciones de un grupo (Inicio, Personaje, Coleccion), a la
+    -- Selector entre las secciones de un grupo (Inicio, Personaje, Coleccion), a la
     -- izquierda del buscador. El idioma de la ventana va en Opciones > General
     ui.switch = {}
-    for i = 2, 1, -1 do
+    for i = 3, 1, -1 do
         -- Pestanas planas (fondo oscuro, borde dorado en la elegida), no botones rojos
         local b = CreateFrame("Button", nil, frame, "BackdropTemplate")
         b:SetHeight(24)
@@ -630,7 +633,7 @@ local function CreateTopBar()
         b:SetText(" ")
         b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
         b:SetFrameLevel(frame:GetFrameLevel() + 30) -- encima de las migas
-        if i == 2 then b:SetPoint("RIGHT", search, "LEFT", -14, 0) else b:SetPoint("RIGHT", ui.switch[2], "LEFT", -2, 0) end
+        if i == 3 then b:SetPoint("RIGHT", search, "LEFT", -14, 0) else b:SetPoint("RIGHT", ui.switch[i + 1], "LEFT", -2, 0) end
         b:SetScript("OnClick", function(self)
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB) end
             ns.ShowSection(self.section)
@@ -1170,6 +1173,11 @@ function ns.ShowQuest(id)
             ns.char.dungeon = d.key
             break
         end
+    end
+    -- Las de tu clase que no son de ninguna mazmorra: en Mi clase
+    if ns.ShowClassQuest and ns.IsClassQuest(q) and ns.IsForMe(q) and not ns.DungeonOfQuest(id) then
+        frame:Show()
+        return ns.ShowClassQuest(id)
     end
     frame:Show()
     ShowTab("quests")

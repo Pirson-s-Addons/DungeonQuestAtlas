@@ -8,7 +8,8 @@ local L = ns.L
 -- (nuevas, ciudades, cartel, bandas, JcJ, mundo), con las favoritas arriba. Filtro:
 -- que mostrar (en curso, descubiertas, todas), grupos ocultos y faccion; tambien el
 -- buscador. Al pulsar una tarjeta, su ficha: nivel, intendente, recompensas por nivel
--- y las misiones que la suben, con las cuentas y los reinicios diario y semanal.
+-- y las misiones que la suben (una fila por cadena, que se despliega al pulsarla), con las
+-- cuentas y los reinicios diario y semanal.
 -- Pestana de abajo de la ventana (contrato de seccion: SECTIONS en UI/MainFrame.lua).
 
 local LOCK = "QuestSharing-QuestLog-Padlock"
@@ -288,13 +289,14 @@ end
 
 -- Fila de una mision: estado, nombre, nivel, cuanta da, si es repetible (y cuantas
 -- entregas faltan para el siguiente nivel: need/nextLabel), si es diaria o semanal
--- (lo apunta Core/Core.lua al cogerla) y donde empieza
-local function RepQuestEntry(q, need, nextLabel)
+-- (lo apunta Core/Core.lua al cogerla) y donde empieza. Los pasos de una cadena desplegada
+-- (step) van numerados; los que no dan reputacion, sin cuanta
+local function RepQuestEntry(q, need, nextLabel, chain, step)
     local id, amount = q[1], q[2]
     local status, reason = RepQuestStatus(q)
     local known = ns.Quests[id] ~= nil
     local place = known and ns.QuestPlaces(id, "starts")[1]
-    local detail = "|cff66ccff+" .. amount .. "|r"
+    local detail = amount and "|cff66ccff+" .. amount .. "|r" or ""
     local freq = ns.db.questFrequency and ns.db.questFrequency[id]
     if q[5] then
         detail = detail .. "  " .. L.REP_REPEATABLE
@@ -306,8 +308,12 @@ local function RepQuestEntry(q, need, nextLabel)
     end
     if reason then detail = detail .. "  " .. reason end
     local title = ns.QuestTitle(id)
+    if step then
+        title = ns.IsBreadcrumb(id) and title .. " (" .. L.BREADCRUMB_TAG .. ")"
+            or chain.number[id] and chain.number[id] .. ". " .. title or title
+    end
     if q[3] and q[3] > 0 then title = ("%s  |c%s%d|r"):format(title, ns.LevelColor(q[3], q[3], UnitLevel("player")), q[3]) end
-    return { mark = ns.StatusMarkup(status, 18), title = title, detail = detail,
+    return { mark = ns.StatusMarkup(status, 18), title = title, detail = detail:match("^%s*(.*)$"),
         place = status == ns.STATUS_AVAILABLE and place or nil, dungeon = known and ns.QuestDungeon(id) or nil,
         kind = "start", button = L.MARK_START,
         open = function() if known then ns.OpenJourneyQuest(id) end end }
@@ -501,7 +507,7 @@ function ns.CreateReputationsSection(parent)
     local repGrind = repBody:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     repGrind:SetJustifyH("LEFT")
     local repMore = repBody:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-    local levelHeads, itemButtons, questRows = {}, {}, {}
+    local levelHeads, itemButtons, questRows, openChain = {}, {}, {}, nil
 
     local function ShowFaction(f, changed)
         local width = math.max(400, ns.Width(repScroll, 740))
@@ -572,20 +578,44 @@ function ns.CreateReputationsSection(parent)
         end
         local need = s and s.max > 0 and (s.max - s.value) or nil
         local nextLabel = _G["FACTION_STANDING_LABEL" .. (reaction + 1)]
-        local shown = math.min(#quests, MAX_QUESTS)
-        for i = 1, shown do
-            local row = questRows[i] or ns.CreateStepRow(repBody)
-            questRows[i] = row
-            ns.SetStepRow(row, RepQuestEntry(quests[i], need, nextLabel))
+        -- Una fila por cadena: pulsarla la despliega o la pliega (openChain: su ultimo paso)
+        if changed then openChain = nil end
+        local byID, ids, used = {}, {}, 0
+        for _, q in ipairs(quests) do
+            byID[q[1]] = q
+            ids[#ids + 1] = q[1]
+        end
+        local rows, chains = ns.CollapseChains(ids, (UnitFactionGroup("player")))
+        local function AddRow(id, chain, step)
+            used = used + 1
+            local row = questRows[used] or ns.CreateStepRow(repBody)
+            questRows[used] = row
+            local entry = RepQuestEntry(byID[id] or { id, nil, ns.Quests[id] and ns.Quests[id].level }, need, nextLabel, chain, step)
+            if chain and not step then
+                local open = openChain == chain[#chain]
+                entry.detail = ns.ChainTag(chain, open) .. "  " .. entry.detail
+                entry.open = function()
+                    openChain = not open and chain[#chain] or nil
+                    ShowFaction(f)
+                end
+            end
+            ns.SetStepRow(row, entry)
             row:ClearAllPoints()
-            row:SetPoint("TOPLEFT", 0, y)
-            row:SetWidth(width - 4)
+            row:SetPoint("TOPLEFT", step and 24 or 0, y)
+            row:SetWidth(width - (step and 28 or 4))
             y = y - ns.STEP_H - 4
         end
-        for i = shown + 1, #questRows do questRows[i]:Hide() end
-        repMore:SetShown(#quests > shown)
-        if #quests > shown then
-            repMore:SetText(L.REP_MORE:format(#quests - shown))
+        local shown = math.min(#rows, MAX_QUESTS)
+        for i = 1, shown do
+            local id = rows[i]
+            local chain = chains[id]
+            AddRow(id, chain)
+            for _, stepID in ipairs(chain and openChain == chain[#chain] and chain or {}) do AddRow(stepID, chain, true) end
+        end
+        for i = used + 1, #questRows do questRows[i]:Hide() end
+        repMore:SetShown(#rows > shown)
+        if #rows > shown then
+            repMore:SetText(L.REP_MORE:format(#rows - shown))
             repMore:ClearAllPoints()
             repMore:SetPoint("TOPLEFT", 8, y - 4)
             y = y - 26

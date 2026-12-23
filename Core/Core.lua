@@ -190,6 +190,38 @@ local function IndexData()
             end
         end
     end
+    -- Con los requisitos ya sacados, cada mision pasa a llevar su cadena entera, para que los pasos
+    -- se numeren igual en todas: las hay que solo traen un trozo (sin el principio, o sin las que
+    -- se hacen a la vez). Si sirven varias, es una rama y se queda con la suya. Las que acaban en una
+    -- repetible no cuentan: es un encargo de despues, no el final de la cadena
+    local whole, with = {}, {}
+    for id, q in pairs(ns.Quests) do
+        if type(q.chain) == "table" then
+            local chain, first = {}, ns.Quests[q.chain[1]] or {}
+            for _, step in ipairs(type(first.chain) == "table" and first.chain or {}) do
+                if step == q.chain[1] then break end
+                chain[#chain + 1] = step
+            end
+            for _, step in ipairs(q.chain) do chain[#chain + 1] = step end
+            whole[id] = chain
+            local key, last = table.concat(chain, " "), ns.Quests[chain[#chain]] or {}
+            for _, step in ipairs(last.repeatable and {} or chain) do
+                with[step] = with[step] or {}
+                with[step][key] = chain
+            end
+        end
+    end
+    for id, chain in pairs(whole) do
+        local best, tie
+        for _, other in pairs(with[chain[1]] or {}) do
+            local n = 0
+            for _, step in ipairs(other) do if step == chain[n + 1] then n = n + 1 end end
+            if n == #chain and #other > n and #other >= #(best or chain) then
+                best, tie = other, best and #best == #other
+            end
+        end
+        ns.Quests[id].chain = best and not tie and best or chain
+    end
 end
 IndexData()
 
@@ -362,11 +394,13 @@ function ns.QuestPlaces(id, which)
     local mine = Collected().quests and Collected().quests[id]
     mine = mine and mine[which == "starts" and "giver" or "ender"]
     if mine then return { mine }, true end
-    local list = {}
+    local list, other = {}, {}
     for _, key in ipairs((ns.Quests[id] or {})[which] or {}) do
         local place = ns.Places[key] -- faction: el PNJ de la otra facción no cuenta (A Lesson in Literacy)
-        if place and (not place.faction or place.faction == UnitFactionGroup("player")) then list[#list + 1] = place end
+        local to = place and place.faction and place.faction ~= UnitFactionGroup("player") and other or list
+        to[#to + 1] = place
     end
+    if #list == 0 then list = other end -- mirando las misiones de la otra facción
     if #list > 0 then return #list > 1 and NearestFirst(list) or list, false end
     local questie = ns.QuestiePlace and ns.QuestiePlace(id, which)
     return { questie }, false

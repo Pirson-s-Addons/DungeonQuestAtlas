@@ -5,8 +5,8 @@ local unpack = unpack or table.unpack
 -- ==========================================
 -- MISIONES
 -- ==========================================
--- Pagina izquierda: las misiones de la mazmorra como botones del Diario, con
--- "(2/5)" si son de una cadena. Pagina derecha: la hoja de la mision como la
+-- Pagina izquierda: las misiones de la mazmorra como botones del Diario; las de una
+-- cadena, en una sola fila que se despliega. Pagina derecha: la hoja de la mision como la
 -- del juego, de un vistazo: titulo y estado, la cadena, los objetivos, las
 -- donde empieza y termina, las recompensas (como la ventana de misiones del
 -- juego) y la descripcion.
@@ -22,14 +22,6 @@ local function Icon(path, size)
     return ("|T%s:%d|t"):format(path, size or 14)
 end
 
--- Paso de la mision en su cadena: 2, 5 (nil si no es de una cadena conocida)
--- Paso de una mision en su cadena y cuantos hay, sin contar las previas opcionales (breadcrumb)
-local function ChainStep(q, id)
-    local steps = ns.RequiredSteps(q.chain)
-    for i, stepID in ipairs(steps) do
-        if stepID == id and #steps > 1 then return i, #steps end
-    end
-end
 local CRUMB = "|TInterface\\Icons\\INV_Misc_Food_11:14:14|t" -- pan: mision previa opcional
 
 -- "Completada", "Bloqueada: requiere nivel 14"... en el color del estado
@@ -64,8 +56,8 @@ local function QuestTooltip(row)
             GameTooltip:AddLine(L.TURNIN_INSIDE:format(ns.DungeonName(row.context)), 1, 1, 1)
         end
     end
-    local step, total = ChainStep(q, id)
-    if step then GameTooltip:AddLine(L.CHAIN:format(step, total), 0.78, 0.72, 0.6) end
+    local chain = row.item.chain
+    if chain and chain.step then GameTooltip:AddLine(L.CHAIN:format(chain.step, chain.total), 0.78, 0.72, 0.6) end
     if not ns.IsVerified(id) then GameTooltip:AddLine(Icon(UNVERIFIED, 12) .. " " .. L.UNVERIFIED, 0.6, 0.6, 0.6, true) end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L.CLICK_DETAILS, 0.5, 0.8, 1)
@@ -77,9 +69,9 @@ end
 -- ------------------------------------------
 
 -- Filas compactas de dos lineas sobre el papel: caja oscura con el icono de
--- estado del juego, el titulo y debajo "Requiere nivel 13 · Cadena 2/5"; a la
--- derecha la faccion, la clase y el nivel. Las de una cadena llevan una franja
--- azul a la izquierda. Las hechas, en verde suave (legibles, no transparentes).
+-- estado del juego, el titulo y debajo "[+] Cadena 2/5 · Requiere nivel 13"; a la
+-- derecha la faccion, la clase y el nivel. Cada cadena es una fila, la del paso en el
+-- que vas, con una franja azul a la izquierda; la elegida se despliega. Las hechas, en verde suave (legibles, no transparentes).
 local ROW_H = 44
 local STEP_H, STEP_INDENT = 20, 26 -- pasos de cadena desplegados bajo la elegida
 local CHAIN_COLOR = { 0.4, 0.72, 1 }
@@ -89,9 +81,16 @@ local TITLE_COLOR = {
     BLOCKED = { 0.85, 0.55, 0.5 },
 }
 
+-- "[+] Cadena 3/7": por que paso vas, con el [+] o [-] de desplegarla. Tambien en Reputaciones
+function ns.ChainTag(chain, open)
+    return Icon("Interface\\Buttons\\UI-" .. (open and "Minus" or "Plus") .. "Button-Up") .. " " .. CHAIN_HEX
+        .. (chain.step and L.CHAIN_SHORT:format(chain.step, chain.total) or L.CHAIN_PART) .. "|r"
+end
+
 local function CreateQuestList(parent, onSelect)
     local selected
     local context -- la mazmorra que se esta viendo: en su lista no se marca la mazmorra
+    local opened, folded -- la fila de la elegida (o de la cadena de la que es un paso) y si se ha plegado a mano
 
     local function Setup(row)
         row.bg = row:CreateTexture(nil, "BACKGROUND")
@@ -171,6 +170,8 @@ local function CreateQuestList(parent, onSelect)
         row:SetScript("OnClick", function(self)
             if ns.LinkQuestOnModifiedClick(self.questID) then return end
             if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_QUEST_LIST_SELECT) end
+            -- Otro clic en la fila elegida pliega o despliega su cadena
+            if self.questID == selected and not self.item.step then folded = not folded end
             onSelect(self.questID)
         end)
         row:SetScript("OnEnter", QuestTooltip)
@@ -190,7 +191,8 @@ local function CreateQuestList(parent, onSelect)
         local id = item.id
         local q = ns.Quests[id] or {}
         local status = ns.QuestStatus(id)
-        local isSelected = id == selected
+        local isSelected = id == selected or (not item.step and not item.open and id == opened)
+        row.item = item
         row.questID = id
         row.context = not item.step and context or false
         ShowAs(row, item.step ~= nil)
@@ -231,68 +233,46 @@ local function CreateQuestList(parent, onSelect)
         row.label:SetText(where .. ns.QuestTitle(id))
         local color = TITLE_COLOR[status]
         if color then row.label:SetTextColor(unpack(color)) else row.label:SetTextColor(1, 0.82, 0) end
-        -- Segunda linea: nivel minimo y, si es de una cadena, su paso en azul
+        -- Segunda linea: si es de una cadena, el paso en el que vas en azul, con su [+] o [-]; y el nivel minimo
         local info = {}
+        if item.chain then info[1] = ns.ChainTag(item.chain, item.open) end
         if q.minLevel then info[#info + 1] = L.REQUIRES_LEVEL:format(q.minLevel) end
-        local step, total = ChainStep(q, id)
-        if step then
-            info[#info + 1] = CHAIN_HEX .. L.CHAIN_SHORT:format(step, total) .. "|r"
-        elseif q.chain == true then
-            info[#info + 1] = CHAIN_HEX .. L.CHAIN_PART .. "|r"
-        end
         -- Cadena hecha hasta aqui y la mision sin coger: brilla en dorado y dice "Recogela"
-        local ready = ns.db.pickupGlow and status == ns.STATUS_AVAILABLE and step and step > 1
-        local required = ns.RequiredSteps(q.chain)
-        for i = 1, ready and step - 1 or 0 do
-            if not ns.IsQuestDone(required[i]) then ready = false break end
-        end
+        local previous = q.prereqs and q.prereqs[#q.prereqs]
+        local ready = ns.db.pickupGlow and status == ns.STATUS_AVAILABLE and not q.breadcrumb and previous and ns.IsQuestDone(previous)
         if ready then info[#info + 1] = "|cffffd100" .. L.PICK_IT_UP .. "|r" end
         row.glow:SetShown(isSelected or ready)
         row.info:SetText(table.concat(info, SEP))
-        row.chainBar:SetShown(step ~= nil or q.chain == true)
+        row.chainBar:SetShown(item.chain ~= nil)
         local level = ns.QuestLevel(q, id)
         row.level:SetText(level and ("|c%s%d|r"):format(ns.LevelColor(level, level, UnitLevel("player")), level) or "?")
     end
 
-    -- La mision desplegada: la elegida o, si se eligio uno de sus pasos, la de antes
-    local expanded
-    -- Todos los pasos de la cadena de esa mision, en orden (vacio si no es de una cadena)
-    local function ChainOf(id)
-        local q = ns.Quests[id] or {}
-        return type(q.chain) == "table" and #q.chain > 1 and q.chain or {}
-    end
-
     local list = ns.CreateScrollList(parent, ROW_H, Setup, Update)
     return {
-        -- El ScrollBox guarda tablas, no numeros sueltos. Bajo cualquier mision de cadena
-        -- elegida, su cadena entera numerada, con su estado; clic en un paso, su hoja y la
-        -- lista sigue desplegada
-        Refresh = function(_, ids, questID, dungeon)
-            selected = questID
-            context = dungeon
-            if tContains(ids, questID) and #ChainOf(questID) > 0 then
-                expanded = questID
-            elseif not (expanded and tContains(ChainOf(expanded), questID)) then
-                expanded = nil
+        -- ids: la lista entera; aqui se pliega. La cadena de la elegida, desplegada con todos sus
+        -- pasos numerados y su estado (las previas opcionales, sin numero); clic en un paso, su hoja
+        -- Deja en list.chain los pasos de esa cadena, para la hoja (detail:Show)
+        Refresh = function(self, ids, questID, dungeon)
+            if questID ~= selected then folded = false end
+            selected, context = questID, dungeon
+            local rows, chains = ns.CollapseChains(ids, ns.FactionFilter())
+            -- Un paso puede ser de varias ramas: sigue abierta la que ya lo estaba
+            local function Has(id) return chains[id] and tContains(chains[id], questID) end
+            if tContains(rows, questID) then opened = questID
+            elseif not Has(opened) then
+                opened = nil
+                for _, id in ipairs(rows) do if Has(id) then opened = id break end end
             end
+            self.chain = opened and chains[opened] or nil
             local items = {}
-            for _, id in ipairs(ids) do
-                items[#items + 1] = { id = id }
-                -- Si la lista ya trae todos los pasos, no se despliega (seria repetirlos)
-                local missing = false
-                if id == expanded then
-                    for _, stepID in ipairs(ChainOf(id)) do
-                        if not tContains(ids, stepID) then missing = true break end
-                    end
-                end
-                if missing then
-                    -- Las previas opcionales, sin numero (se pueden saltar)
-                    local n = 0
-                    for _, stepID in ipairs(ChainOf(id)) do
-                        local crumb = ns.IsBreadcrumb(stepID)
-                        if not crumb then n = n + 1 end
-                        items[#items + 1] = { id = stepID, step = n, crumb = crumb, height = STEP_H }
-                    end
+            for _, id in ipairs(rows) do
+                local chain = chains[id]
+                local open = chain ~= nil and id == opened and not folded
+                items[#items + 1] = { id = id, chain = chain, open = open }
+                for _, stepID in ipairs(open and chain or {}) do
+                    items[#items + 1] = { id = stepID, chain = chain, step = chain.number[stepID] or 1,
+                        crumb = ns.IsBreadcrumb(stepID), height = STEP_H }
                 end
             end
             list:SetItems(items)
@@ -663,7 +643,8 @@ local function CreateDetail(parent)
         if block.section then block.section:SetShown(shown) end
     end
 
-    function detail:Show(id)
+    -- path: los pasos de su fila en la lista de al lado (list.chain); sin ellos, su propia cadena
+    function detail:Show(id, path)
         local changed = id ~= self.questID
         self.questID = id
         scroll:SetShown(id ~= nil)
@@ -700,28 +681,27 @@ local function CreateDetail(parent)
         share:SetEnabled(C_QuestLog.GetLogIndexForQuestID(id) ~= nil and C_QuestLog.IsPushableQuest
             and C_QuestLog.IsPushableQuest(id) and IsInGroup() and true or false)
 
-        local steps = type(q.chain) == "table" and q.chain or {}
-        local required = ns.RequiredSteps(q.chain)
-        local current = ChainStep(q, id) or 0
-        chainHeader.text:SetText(current > 0 and L.CHAIN:format(current, #required) or L.CHAIN_PART)
+        local steps = path or ns.NumberSteps(type(q.chain) == "table" and q.chain or {})
+        chainHeader.text:SetText(steps.step and L.CHAIN:format(steps.step, steps.total) or L.CHAIN_PART)
         chainHeader:SetShown(#steps > 1 or q.chain == true)
         chain:SetHeight(20 * #steps)
         chain:SetShown(#steps > 1)
         for i, link in ipairs(links) do link:SetShown(i <= #steps) end
-        local number = 0
         for i, stepID in ipairs(steps) do
             local link = Link(i)
             link.questID = stepID
             local crumb = ns.IsBreadcrumb(stepID)
-            if not crumb then number = number + 1 end
             local label = ns.QuestTitle(stepID)
-            -- Paso que vale con una de varias (q.alt): todas, separadas por " / "
+            -- Paso que vale con una de varias (q.alt): todas, separadas por " / ". Sin las que ya van en su
+            -- linea, las de la otra faccion y las que se llaman igual
             for _, other in ipairs(ns.Quests[stepID] and ns.Quests[stepID].alt or {}) do
-                label = label .. " / " .. ns.QuestTitle(other)
+                local title = ns.QuestTitle(other)
+                if not tContains(steps, other) and not label:find(title, 1, true)
+                    and ns.MatchesFaction(ns.Quests[other] or {}, ns.FactionFilter()) then label = label .. " / " .. title end
             end
             label = stepID == id and (HEX.strong .. label .. "|r") or (HEX.link .. label .. "|r")
             -- Previa opcional: sin numero, con el pan y "(opcional)"; las demas, numeradas
-            local mark = crumb and (CRUMB .. " ") or (HEX.number .. number .. ".|r ")
+            local mark = crumb and (CRUMB .. " ") or (HEX.number .. (steps.number[stepID] or 1) .. ".|r ")
             if crumb then label = label .. " " .. HEX.number .. "(" .. L.BREADCRUMB_TAG .. ")|r" end
             -- Mazmorra o capital donde se hace cada paso
             local where = ns.QuestWhere(stepID, 14)
@@ -754,9 +734,8 @@ local function CreateDetail(parent)
         end
         -- El paso anterior sin hacer: lo primero que hay que saber (salvo si es opcional:
         -- `breadcrumb`, una que solo te manda al PNJ de la siguiente)
-        local previous = current > 1 and required[current - 1]
-        Set(requires, previous and ns.QuestStatus(previous) ~= ns.STATUS_COMPLETED
-            and (HEX.warn .. L.CHAIN_REQUIRES:format(ns.QuestTitle(previous)) .. "|r") or nil)
+        local previous = ns.MissingStep(q)
+        Set(requires, previous and (HEX.warn .. L.CHAIN_REQUIRES:format(ns.QuestTitle(previous)) .. "|r") or nil)
         -- Avisos: la previa opcional lo dice, y el aviso propio de la mision (q.warn)
         local warns = {}
         if q.breadcrumb then warns[#warns + 1] = CRUMB .. " " .. L.BREADCRUMB_NOTE end
@@ -894,26 +873,18 @@ function ns.CreateQuestPanel(left, right)
     end
 
     function panel:Refresh()
-        local ids = {}
-        if self.dungeon then
-            ids = ns.CollapseChains(ns.DungeonQuests(self.dungeon, ns.FactionFilter(), ns.db.hideCompleted))
-        end
+        local ids = self.dungeon and ns.DungeonQuests(self.dungeon, ns.FactionFilter(), ns.db.hideCompleted) or {}
         -- Sin mision elegida: la primera que te queda por hacer (o la primera).
         -- Una elegida que los filtros ocultan (un paso ya completado de su
         -- cadena) se sigue viendo.
-        if not self.questID then
-            for _, id in ipairs(ids) do
-                if ns.QuestStatus(id) ~= ns.STATUS_COMPLETED then self.questID = id break end
-            end
-            self.questID = self.questID or ids[1]
-        end
+        self.questID = self.questID or ns.PickQuest(ids)
         empty:SetShown(#ids == 0)
         local n = #Shareable(ids)
         shareAll:SetText(L.SHARE_ALL:format(n))
         shareAll:SetEnabled(n > 0 and not sending)
         list:Refresh(ids, self.questID, self.dungeon)
         detail.dungeon = self.dungeon
-        detail:Show(self.questID)
+        detail:Show(self.questID, list.chain)
     end
 
     function panel:SetDungeon(d)

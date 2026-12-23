@@ -720,19 +720,14 @@ local function CreateQuests(left, right)
     function panel:IsShown() return area:IsShown() end
     function panel:Set(raid)
         self.raid = raid
-        local ids = ns.CollapseChains(ns.RaidQuests(raid))
+        local ids = ns.RaidQuests(raid)
         -- La elegida se respeta aunque un filtro la oculte; la de otra banda, no
-        if not tContains(raid.quests, self.questID) then
-            self.questID = ids[1]
-            for _, id in ipairs(ids) do
-                if ns.QuestStatus(id) ~= ns.STATUS_COMPLETED then self.questID = id break end
-            end
-        end
+        if not tContains(raid.quests, self.questID) then self.questID = ns.PickQuest(ids, self.questID) end
         empty:SetShown(#ids == 0)
         list:Refresh(ids, self.questID, raid)
         sheet:SetShown(self.questID ~= nil)
         detail.dungeon = raid
-        if self.questID then detail:Show(self.questID) end
+        if self.questID then detail:Show(self.questID, list.chain) end
     end
     return panel
 end

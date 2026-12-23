@@ -98,6 +98,8 @@ loader:SetScript("OnUpdate", function(self, delta)
     wait = wait + delta
     if wait < EVERY then return end
     wait = 0
+    -- Con un PNJ de mision delante no se pide: retrasaria las recompensas de la entrega
+    if QuestFrame and QuestFrame:IsShown() then return end
     local request = C_Item and C_Item.RequestLoadItemDataByID
     for _ = 1, BATCH do
         local id = queue[head]

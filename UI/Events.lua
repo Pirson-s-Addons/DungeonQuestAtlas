@@ -554,20 +554,14 @@ function ns.CreateEventsSection(parent)
         bookInfo:SetText(DatesText(ev) .. "   " .. TimerText(ev, now) .. "   "
             .. ns.StatusMarkup(ns.STATUS_AVAILABLE, 14) .. " " .. L.PROGRESS:format(done, total))
         local ids = ns.EventQuests(ev.key, state.myLevel)
-        if not tContains(ids, state.questID) then
-            state.questID = nil
-            for _, id in ipairs(ids) do
-                if ns.QuestStatus(id) ~= ns.STATUS_COMPLETED then state.questID = id break end
-            end
-            state.questID = state.questID or ids[1]
-        end
+        state.questID = ns.PickQuest(ids, state.questID)
         list:Refresh(ids, state.questID)
         none:SetShown(#ids == 0)
         right:SetShown(state.questID ~= nil)
         -- Ancestros dentro de una mazmorra: "dentro de X" (su sitio es la entrada)
         local inside = state.questID and ns.EventDungeon and ns.EventDungeon[state.questID]
         detail.dungeon = inside and ns.DungeonByKey and ns.DungeonByKey[inside]
-        if state.questID then detail:Show(state.questID) end
+        if state.questID then detail:Show(state.questID, list.chain) end
     end
 
     function section:Refresh()

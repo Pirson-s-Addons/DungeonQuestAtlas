@@ -136,7 +136,7 @@ local function InLog(id)
     return C_QuestLog.GetLogIndexForQuestID(id) ~= nil
 end
 
--- Paso en el que vas de una cadena (y su posicion), o nil si no la has empezado o la
+-- Paso en el que vas de una cadena, o nil si no la has empezado o la
 -- has acabado. Va tras el ultimo hecho: un paso opcional saltado no te devuelve atras.
 local function ChainStep(fullChain)
     -- Las previas opcionales no son "el siguiente paso", pero hacerlas si empieza la cadena
@@ -155,7 +155,7 @@ local function ChainStep(fullChain)
     for _, before in ipairs(ns.Quests[id] and ns.Quests[id].after or {}) do
         started = started or C_QuestLog.IsQuestFlaggedCompleted(before)
     end
-    if started then return id, last + 1 end
+    if started then return id end
 end
 
 local function EventOpen(q)
@@ -182,11 +182,14 @@ function ns.JourneyPlan()
             local key = type(q.chain) == "table" and table.concat(q.chain, ",")
             if key and not seen[key] then
                 seen[key] = true
-                local nextID, step = ChainStep(q.chain)
+                local nextID = ChainStep(q.chain)
                 local nq = nextID and ns.Quests[nextID]
-                if nq and Mine(nq) and EventOpen(nq) and ns.QuestStatus(nextID) ~= ns.STATUS_READY then
-                    plan.chains[#plan.chains + 1] = { id = nextID, level = nq.level or 0, step = step,
-                        total = #ns.RequiredSteps(q.chain) }
+                -- Una vez, aunque sigan por el varias ramas
+                if nq and not seen[nextID] and Mine(nq) and EventOpen(nq) and ns.QuestStatus(nextID) ~= ns.STATUS_READY then
+                    seen[nextID] = true
+                    local steps = ns.NumberSteps(type(nq.chain) == "table" and nq.chain or q.chain)
+                    plan.chains[#plan.chains + 1] = { id = nextID, level = nq.level or 0, step = steps.number[nextID],
+                        total = steps.total }
                 end
             end
         end

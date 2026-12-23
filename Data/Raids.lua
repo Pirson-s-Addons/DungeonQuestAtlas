@@ -44,7 +44,7 @@ ns.Raids = {
         instanceID = 3052,
         names = { esES = "Cavernas del Túmulo", deDE = "Die Tiefengrabhügel", frFR = "Les profondeurs des Saisons",
             ptBR = "Profundezas Tumulares", ruRU = "Обитель", koKR = "지하굴", zhCN = "深穴", zhTW = "地深獸穴" },
-        quests = { 97235, 97267, 97252, 97273, 99008, 99010, 99015, 99033, 99030, 99027 },
+        quests = { 97235, 97267, 97252, 97273, 92545, 99008, 99010, 99015, 99033, 99030, 99027 },
         -- Orden de los encuentros en el cliente (tabla DungeonEncounter de wago.tools, 21-12-2026)
         encounterOrder = { "Chillhowl", "Well of Sorrow", "Amethrax", "Khalith the Dreadspinner", "Elder Tangleclaw",
             "Ravus and Darlissa", "Del'lynar Songwood", "Sonya Darkhallow", "Umbrinoth" },
@@ -111,6 +111,8 @@ ns.Raids = {
                 { 278946, probable = true }, { 278924, probable = true }, { 278923, probable = true }, { 278608, probable = true },
                 -- 21-12-2026: % de Wowhead Forever; los probables, sin atribuir alli aun
                 { 278970, 66.67 }, { 278973, 66.67 }, { 278986, 33.33 },
+                -- 23-12-2026 (% de Wowhead Forever)
+                { 278685, 22.22 }, { 278915, 11.11 }, { 278989, probable = true },
                 { 278922, probable = true }, { 278613, probable = true }, { 278925, probable = true }, { 278917, probable = true },
                 { 278956, probable = true }, { 278655, probable = true }, { 278990, probable = true }, { 280573, probable = true }, { 278678, probable = true },
             } },
@@ -393,6 +395,9 @@ local attuneQuests = {
         starts = { "name:Thera Duskwhisper" }, ends = { "name:Thera Duskwhisper" } },
     [97273] = { name = "The Darkened Glaive", level = 60, minLevel = 60, faction = "Both", need = { { 269027, 1 } },
         rewards = { 276786 }, warn = "QUEST_WARN_GLAIVE", warnArgs = { "item:269027" }, starts = { "name:Maerion Thaelemaches" } },
+    -- El cuerno invoca a Loren contra Umbrinoth (Wowhead Forever); PNJ, recompensa y Tier 1 entero, sin confirmar
+    [92545] = { name = "Ravenlock's Quest", level = 60, minLevel = 60, faction = "Both", rewards = { 286014 },
+        warn = "QUEST_WARN_FULL_TIER1", starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
     -- Onyxia: Quel'Serrar (guerrero y paladin; la cadena empieza con el Compendio de Lydros, en La Masacre)
     [7508] = { classes = { "WARRIOR", "PALADIN" } },
     [7509] = { name = "The Forging of Quel'Serrar", classes = { "WARRIOR", "PALADIN" }, rewards = { 18348 },

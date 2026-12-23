@@ -122,8 +122,8 @@ ns.Places = {
     ["npc:5413"] = { npcID = 5413, name = "Furen Longbeard", mapID = 1453, x = 64.6, y = 37.2 },
     ["npc:5598"] = { npcID = 5598, name = "Atal'ai Exile", mapID = 1425, x = 33.6, y = 75.2 },
     ["npc:5651"] = { npcID = 5651, name = "Patrick Garrett", mapID = 1458, x = 62.4, y = 48.4 },
-    ["npc:5767"] = { npcID = 5767, name = "Nalpak", mapID = 1414, x = 51.8, y = 55.4, under = true },
-    ["npc:5768"] = { npcID = 5768, name = "Ebru", mapID = 1414, x = 51.8, y = 55.4, under = true },
+    ["npc:5767"] = { npcID = 5767, name = "Nalpak", mapID = 1413, x = 46, y = 35.7, under = true },
+    ["npc:5768"] = { npcID = 5768, name = "Ebru", mapID = 1413, x = 46, y = 35.7, under = true },
     ["npc:5770"] = { npcID = 5770, name = "Nara Wildmane", mapID = 1456, x = 75.4, y = 31 },
     ["npc:5878"] = { npcID = 5878, name = "Thun'grim Firegaze", mapID = 1413, x = 57.2, y = 30.2 },
     ["npc:6169"] = { npcID = 6169, name = "Klockmort Spannerspan", mapID = 1455, x = 68.6, y = 46.4 },
@@ -535,6 +535,17 @@ ns.Places = {
     ["item:19228"] = { itemID = 19228 },
     ["item:19257"] = { itemID = 19257 },
     ["item:19267"] = { itemID = 19267 },
+    -- Pasos intermedios de cadenas de clase (Wowhead Forever, 23-12-2026)
+    ["npc:1416"] = { npcID = 1416, name = "Grimand Elmore", mapID = 1453, x = 59.6, y = 34.0 },
+    ["npc:2357"] = { npcID = 2357, name = "Merideth Carlson", mapID = 1424, x = 52.0, y = 55.6 },
+    ["npc:3032"] = { npcID = 3032, name = "Beram Skychaser", mapID = 1456, x = 22.2, y = 19.0 },
+    ["npc:3663"] = { npcID = 3663, name = "Delgren the Purifier", mapID = 1440, x = 26.2, y = 38.6 },
+    ["npc:5495"] = { npcID = 5495, name = "Ursula Deline", mapID = 1453, x = 40.0, y = 84.2 },
+    ["object:409289"] = { name = "Strange Orb", mapID = 1439, x = 56.2, y = 26.4 },
+    ["object:409311"] = { name = "Spear of Mannoroth", mapID = 1440, x = 89.4, y = 77.1 },
+    ["object:409315"] = { name = "Shattered Orb", mapID = 1440, x = 89.4, y = 77.1 },
+    ["object:423703"] = { name = "Broken Warhammer", mapID = 1443, x = 52.7, y = 84.8 },
+    ["item:215468"] = { itemID = 215468 },
 }
 
 -- Donde se consigue un objeto que pide una mision (need): clic en su tarjeta, marcador ahi

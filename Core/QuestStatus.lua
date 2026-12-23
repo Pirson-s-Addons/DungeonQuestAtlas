@@ -108,10 +108,18 @@ function ns.IsForMe(q)
     return ns.IsMyClass(q) and ns.IsMyRace(q) and (not q.profession or ns.HasProfession(q.profession))
 end
 
--- Ya no se puede hacer: q.lostIf es la mision que la cierra al entregarla sin hacer esta
+-- Ya no se puede hacer: q.lostIf es la mision que la cierra al entregarla sin hacer esta. A una
+-- previa opcional la cierran los pasos obligatorios de detras: al coger uno, ya no la ofrecen
 function ns.IsQuestLost(id)
     local q = ns.Quests[id]
-    return q ~= nil and q.lostIf ~= nil and IsCompleted(q.lostIf) and not IsCompleted(id) and not IsInLog(id)
+    if not q or IsCompleted(id) or IsInLog(id) then return false end
+    if q.lostIf and IsCompleted(q.lostIf) then return true end
+    local passed = false
+    for _, step in ipairs(q.breadcrumb and type(q.chain) == "table" and q.chain or {}) do
+        if passed and not ns.IsBreadcrumb(step) and (IsCompleted(step) or IsInLog(step)) then return true end
+        passed = passed or step == id
+    end
+    return false
 end
 
 -- Mision previa opcional (breadcrumb): solo te manda a quien da la siguiente; no cuenta en la cadena
@@ -130,6 +138,22 @@ function ns.RequiredSteps(chain)
 end
 
 -- Devuelve el estado y, si esta bloqueada, el motivo
+-- El paso anterior obligatorio mas cercano sin hacer (nil si no falta ninguno). Los que son solo de la otra
+-- faccion y sin otro que valga por ellos (alt) no cuentan: no los podrias hacer nunca
+function ns.MissingStep(q)
+    local mine = UnitFactionGroup("player")
+    if not ns.MatchesFaction(q, mine) then mine = nil end
+    for i = #(q.prereqs or {}), 1, -1 do
+        local pre = q.prereqs[i]
+        if not IsCompleted(pre) then
+            local pq = ns.Quests[pre] or {}
+            local counts = ns.MatchesFaction(pq, mine)
+            for _, other in ipairs(pq.alt or {}) do counts = counts or ns.MatchesFaction(ns.Quests[other] or {}, mine) end
+            if counts then return pre end
+        end
+    end
+end
+
 function ns.QuestStatus(id)
     if IsCompleted(id) then return ns.STATUS_COMPLETED end
     if IsInLog(id) then return IsReady(id) and ns.STATUS_READY or ns.STATUS_IN_LOG end
@@ -141,9 +165,10 @@ function ns.QuestStatus(id)
     if q.profession and not ns.HasProfession(q.profession) then
         return ns.STATUS_BLOCKED, L.BLOCKED_PROFESSION:format(ns.ProfessionName(q.profession))
     end
-    for _, pre in ipairs(q.prereqs or {}) do
-        if not IsCompleted(pre) then return ns.STATUS_BLOCKED, L.BLOCKED_PREREQ end
-    end
+    if ns.MissingStep(q) then return ns.STATUS_BLOCKED, L.BLOCKED_PREREQ end
+    local before = not q.after -- pasos previos que no van en la cadena (uno por faccion): vale con uno
+    for _, pre in ipairs(q.after or {}) do before = before or IsCompleted(pre) end
+    if not before then return ns.STATUS_BLOCKED, L.BLOCKED_PREREQ end
     if q.minLevel and UnitLevel("player") < q.minLevel then
         return ns.STATUS_BLOCKED, L.BLOCKED_LEVEL:format(q.minLevel)
     end
@@ -178,45 +203,119 @@ function ns.DungeonQuests(d, faction, hideCompleted)
     return list
 end
 
--- Una fila por cadena: de las misiones de la lista que son de la misma cadena (una esta en
--- la cadena de la otra), solo la del paso en el que vas (la primera sin completar; si estan
--- todas, la ultima). Al elegirla, la lista despliega la cadena entera (UI/QuestPanel.lua)
-function ns.CollapseChains(ids)
-    local group = {}
-    local function Root(id)
-        while group[id] and group[id] ~= id do id = group[id] end
-        return id
+-- Por donde vas en una cadena: lo que llevas, lo que puedes coger (antes lo obligatorio), lo que
+-- aun no, lo hecho y, al final, lo que no cuenta: lo de otros personajes y lo que ya no se puede hacer
+local function StepRank(id)
+    local q, status = ns.Quests[id] or {}, ns.QuestStatus(id)
+    if status == ns.STATUS_READY or status == ns.STATUS_IN_LOG then return 1 end
+    if status == ns.STATUS_COMPLETED then return 5 end
+    if ns.IsQuestLost(id) or not ns.IsForMe(q) then return 6 end
+    if status == ns.STATUS_AVAILABLE then return (q.breadcrumb or q.repeatable) and 3 or 2 end
+    return q.breadcrumb and 6 or 4
+end
+
+-- Mete en all los pasos de otra cadena, de atras adelante: cada uno justo antes del siguiente que ya
+-- estaba (los que llevan al mismo sitio) y los que no llevan a ninguno (una rama), al final
+local function MergeSteps(all, chain)
+    local at = #all + 1
+    for i = #chain, 1, -1 do
+        local found
+        for n, step in ipairs(all) do if step == chain[i] then found = n break end end
+        if not found then table.insert(all, at, chain[i]) end
+        at = found or at
     end
-    for _, id in ipairs(ids) do group[id] = id end
-    for _, a in ipairs(ids) do
-        local chain = (ns.Quests[a] or {}).chain
-        if type(chain) == "table" then
-            for _, b in ipairs(chain) do
-                if group[b] and Root(a) ~= Root(b) then group[Root(b)] = Root(a) end
+end
+
+-- El paso en el que vas, de los que cuentan: de lo hecho, el ultimo; de lo demas, el primero
+local function CurrentStep(steps, counts)
+    local current, best
+    for i = #steps, 1, -1 do
+        local rank = counts[steps[i]] and StepRank(steps[i])
+        if rank and (not best or rank < best or (rank == best and rank ~= 5)) then current, best = steps[i], rank end
+    end
+    return current
+end
+
+-- Numera los pasos de una cadena: steps.number[id], el paso en el que vas (steps.step) y steps.total. Las
+-- previas opcionales no cuentan, y las que valen una por otra (alt) llevan el mismo numero. Con un solo
+-- paso obligatorio, sin numeros
+function ns.NumberSteps(steps)
+    local number, total = {}, 0
+    for _, id in ipairs(steps) do
+        if not ns.IsBreadcrumb(id) then
+            for _, other in ipairs(ns.Quests[id] and ns.Quests[id].alt or {}) do number[id] = number[id] or number[other] end
+            if not number[id] then
+                total = total + 1
+                number[id] = total
             end
         end
     end
-    local function Pos(id)
+    steps.number, steps.total = total > 1 and number or {}, total
+    steps.step = steps.number[CurrentStep(steps, steps.number)]
+    return steps
+end
+
+-- Una fila por cadena: de las misiones de la lista que llevan al mismo final, solo la del paso en el
+-- que vas. Las que empiezan igual y luego se separan son una fila hasta ahi y despues una por rama.
+-- Devuelve esa lista y, de cada una, todos los pasos en orden y numerados si son varios (chains[id]),
+-- para desplegarlos bajo su fila (CreateQuestList, UI/QuestPanel.lua). Los pasos de la otra faccion o de
+-- otra raza, solo si estan en la lista
+function ns.CollapseChains(ids, faction)
+    local listed, paths, ends, seen, inner = {}, {}, {}, {}, {}
+    for _, id in ipairs(ids) do listed[id] = true end
+    for _, id in ipairs(ids) do
         local chain = (ns.Quests[id] or {}).chain
-        if type(chain) == "table" then
-            for i, s in ipairs(chain) do if s == id then return i end end
+        chain = type(chain) == "table" and chain or { id }
+        if not seen[chain] then
+            seen[chain] = true
+            local path = {}
+            for _, step in ipairs(chain) do
+                local q = ns.Quests[step] or {}
+                if listed[step] or (ns.MatchesFaction(q, faction) and ns.IsMyRace(q)) then path[#path + 1] = step end
+            end
+            paths[#paths + 1] = path
+            local goal = path[#path]
+            ends[goal] = ends[goal] or {}
+            table.insert(ends[goal], path)
+            for i = 1, #path - 1 do inner[path[i]] = true end
         end
-        return 0
     end
-    local best = {}
-    for _, id in ipairs(ids) do
-        local r, cur = Root(id), best[Root(id)]
-        local done, curDone = IsCompleted(id), cur and IsCompleted(cur)
-        -- La primera sin completar en el orden de la cadena; si todas estan hechas, la ultima
-        if not cur or (curDone and not done) or (curDone == done and (done and Pos(id) > Pos(cur) or not done and Pos(id) < Pos(cur))) then
-            best[r] = id
+    local out, chains = {}, {}
+    for _, path in ipairs(paths) do
+        local goal = path[#path]
+        if not inner[goal] then -- un final: con el, las cadenas que acaban en el o en uno de sus pasos
+            inner[goal] = true
+            local all, pending = { goal }, { goal }
+            for _, last in ipairs(pending) do -- pending crece dentro del bucle
+                for _, other in ipairs(ends[last] or {}) do
+                    for _, step in ipairs(other) do if not tContains(all, step) then pending[#pending + 1] = step end end
+                    MergeSteps(all, other)
+                end
+            end
+            local current = CurrentStep(all, listed)
+            if chains[current] then MergeSteps(chains[current], all) else chains[current] = all end
         end
     end
-    local out = {}
     for _, id in ipairs(ids) do
-        if best[Root(id)] == id then out[#out + 1] = id end
+        if chains[id] then
+            out[#out + 1] = id
+            chains[id] = #chains[id] > 1 and ns.NumberSteps(chains[id]) or nil
+        end
     end
-    return out
+    return out, chains
+end
+
+-- La elegida de una lista: la que ya lo era, si es de ella o un paso de sus cadenas; si no, la de
+-- la primera cadena sin acabar (o la primera)
+function ns.PickQuest(ids, questID)
+    local rows, chains = ns.CollapseChains(ids, ns.FactionFilter())
+    for _, id in ipairs(rows) do
+        if id == questID or tContains(chains[id] or {}, questID) then return questID end
+    end
+    for _, id in ipairs(rows) do
+        if ns.QuestStatus(id) ~= ns.STATUS_COMPLETED then return id end
+    end
+    return rows[1]
 end
 
 -- "3/7 completadas", contando solo las de la faccion y las de tu clase (una de

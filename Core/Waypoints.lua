@@ -176,11 +176,13 @@ function ns.GuideNextStep(questID)
     local q = ns.Quests[questID]
     local chain = q and type(q.chain) == "table" and q.chain or {}
     for i, id in ipairs(chain) do
-        -- El siguiente paso obligatorio: las previas opcionales se saltan (Starfall tras To Winterspring!)
+        -- El siguiente paso obligatorio sin hacer y de tu faccion: las previas opcionales se saltan
+        -- (Starfall tras To Winterspring!)
         local j = i + 1
-        while chain[j] and ns.IsBreadcrumb(chain[j]) do j = j + 1 end
+        while chain[j] and (ns.IsBreadcrumb(chain[j]) or ns.IsQuestDone(chain[j])
+            or not ns.MatchesFaction(ns.Quests[chain[j]] or {}, UnitFactionGroup("player"))) do j = j + 1 end
         local nextID = chain[j]
-        if id == questID and nextID and not C_QuestLog.IsQuestFlaggedCompleted(nextID) then
+        if id == questID and nextID then
             local place = ns.QuestPlaces(nextID, "starts")[1]
             local who = place and ns.PlaceName(place) or L.UNKNOWN
             ns.Print(L.NEXT_STEP:format(ns.QuestTitle(nextID), who))
