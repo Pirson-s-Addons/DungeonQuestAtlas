@@ -251,8 +251,8 @@ end
 -- ------------------------------------------
 -- Muestra con 8 puntos para Opciones > Seguimiento: clic en un punto, la cosa va ahi.
 -- kind "plate" (una barra de vida con el %) o "list" (la ventana con la lista). Devuelve el
--- marco con :Refresh() (marca el punto y coloca la muestra) y :SetActive(on) (atenuada si su
--- casilla esta apagada)
+-- marco con :Refresh() (marca el punto y coloca la muestra) y :SetActive(on) (sin poder
+-- pulsarla si su casilla está apagada)
 -- ------------------------------------------
 function ns.CreateThreatPicker(parent, kind, width, height)
     local key = kind == "plate" and "threatPlateAt" or "threatListAt"
@@ -302,12 +302,11 @@ function ns.CreateThreatPicker(parent, kind, width, height)
         for at, dot in pairs(dots) do dot:SetChecked(at == ns.db[key]) end
         local o = Around(kind)
         sample:ClearAllPoints()
-        -- 8 px por fuera: si no, la tapan los puntos
-        local push = (o[3] == 0 and o[4] == 0) and 0 or 8
+        -- Por fuera de los puntos: si no, la tapan
+        local push = (o[3] == 0 and o[4] == 0) and 0 or 10
         sample:SetPoint(o[1], box, o[2], (o[3] > 0 and push) or (o[3] < 0 and -push) or 0, (o[4] > 0 and push) or (o[4] < 0 and -push) or 0)
     end
     function box:SetActive(on)
-        box:SetAlpha(on and 1 or 0.5)
         for _, dot in pairs(dots) do dot:SetEnabled(on) end
     end
     return box

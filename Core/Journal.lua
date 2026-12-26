@@ -9,9 +9,9 @@ local _, ns = ...
 -- Las nuevas de Forever van en otro nivel (tier) del Diario: se recorren todos
 -- y cada mazmorra se busca por su mapID o por su nombre.
 --
--- El arte no se empaqueta: se prueban por orden texturas del propio cliente y
--- se usa la primera que existe (SetTexture da false si no esta; Forever no
--- trae todo el arte de Retail). Si ninguna, el fondo generico del Diario.
+-- Las ilustraciones de la ventana son las pantallas de carga (K.SetArt, UI/Kit.lua); aqui, el icono
+-- redondo de cada mazmorra y, si a un cliente le falta alguna, la tarjeta del Diario: se prueban por
+-- orden texturas del propio cliente (SetTexture da false si no esta) y se usa la primera que existe.
 
 local unpack = unpack or table.unpack
 local EJ = "Interface\\EncounterJournal\\"
@@ -49,19 +49,7 @@ for _, key in ipairs({ "STRAT_LIVE", "STRAT_UD" }) do
     FILES[key] = { ej = "Stratholme", lfg = "Stratholme", load = "Strathome" } -- "Strathome": asi se llama
 end
 
--- Recortes de cada fuente (izquierda, derecha, arriba, abajo)
-local CROP = {
-    -- Estandarte de la lista: una franja
-    banner = { button = { 0, 0.68359375, 0.22, 0.52 }, load = { 0, 1, 0.38, 0.6 }, bg = { 0, 0.77, 0.3, 0.45 } },
-    -- Tarjeta de la portada: el boton de mazmorra del Diario entero (174x96)
-    card = { button = { 0, 0.68359375, 0, 0.75 }, load = { 0, 1, 0.2, 0.75 }, bg = { 0, 0.77, 0.1, 0.6 } },
-    -- Ilustracion de la pestana Mazmorra
-    lore = { lore = { 0, 0.7617187, 0, 0.5 }, load = { 0, 1, 0.1, 0.72 }, bg = { 0, 0.77, 0.1, 0.55 } },
-    -- Fondo del jefe elegido
-    bg = { bg = { 0, 0.77, 0.25, 0.55 }, load = { 0, 1, 0.3, 0.62 } },
-}
-
-local journal = {}      -- [clave de mazmorra] = { name, description, button, lore, bg, bosses }
+local journal = {}      -- [clave de mazmorra] = { name, description, button, bosses }
 local index             -- [mapID o nombre] = journalInstanceID
 
 local function Valid(texture)
@@ -97,11 +85,9 @@ local function Load(d)
         id = C_EncounterJournal.GetInstanceForGameMap(d.instanceID)
     end
     if not (id and EJ_GetInstanceInfo) then return info end
-    local name, description, bg, button, lore = EJ_GetInstanceInfo(id)
+    local name, description, _, button = EJ_GetInstanceInfo(id)
     info.name, info.description = name, description ~= "" and description or nil
-    info.bg = Valid(bg) and bg or nil
     info.button = Valid(button) and button or nil
-    info.lore = Valid(lore) and lore or nil
     if EJ_SelectInstance then EJ_SelectInstance(id) end
     -- displayID -> jefe del Diario (nombre traducido, imagen, historia)
     for i = 1, 40 do
@@ -134,62 +120,36 @@ function ns.JournalBoss(d, boss)
     return boss.display and ns.Journal(d).bosses[boss.display] or nil
 end
 
--- Arte propio de la tarjeta (Art/UI/card_<CLAVE>, 512x256 de un dibujo de 2,2:1): el centro,
--- a la proporcion de la tarjeta (~1,8:1). La del Resumen (lore_<CLAVE>) ya viene a su medida.
-local OWN_CROP = { 0.09, 0.91, 0, 1 }
-
--- Candidatas de una imagen: { textura, recorte }, en orden
+-- Candidatas de una imagen: { textura, recorte (izquierda, derecha, arriba, abajo) }, en orden
 local function Candidates(d, kind)
-    local j, f, crop = ns.Journal(d), FILES[d.key] or {}, CROP[kind]
+    local f = FILES[d.key] or {}
     local list = {}
     local function Add(texture, coords) -- coords nil: la imagen entera
         if texture then list[#list + 1] = { texture, coords } end
     end
-    local load = f.load and ("Interface\\Glues\\LoadingScreens\\LoadScreen" .. f.load)
-    local own = ns.ART_FILES["card_" .. d.key]
-    if kind == "banner" or kind == "card" then
-        -- La tarjeta propia (Art/UI/card_<CLAVE>), si la hay: las nuevas de Forever
-        if kind == "card" and own then Add(ns.ART .. "card_" .. d.key, OWN_CROP) end
-        Add(j.button, crop.button)
-        Add(f.ej and (EJ .. "UI-EJ-DUNGEONBUTTON-" .. f.ej), crop.button)
-        Add(load, crop.load)
-        Add(DEFAULT_BG, crop.bg)
-    elseif kind == "icon" then
-        -- Icono redondo de la cabecera: imagenes enteras (lleva mascara redonda,
-        -- y una textura con mascara no admite recorte)
+    if kind == "icon" then
+        -- Redondo: lleva mascara, y una textura con mascara no admite recorte
         Add(f.lfg and ("Interface\\LFGFrame\\LFGIcon-" .. f.lfg))
         Add(ns.LOGO)
-    elseif kind == "lore" then
-        if ns.ART_FILES["lore_" .. d.key] then Add(ns.ART .. "lore_" .. d.key, { 0, 1, 0, 1 }) end
-        Add(j.lore, crop.lore)
-        Add(f.ej and (EJ .. "UI-EJ-LOREBG-" .. f.ej), crop.lore)
-        Add(load, crop.load)
-        Add(DEFAULT_BG, crop.bg)
     else
-        Add(j.bg, crop.bg)
-        Add(f.ej and (EJ .. "UI-EJ-BACKGROUND-" .. f.ej), crop.bg)
-        Add(load, crop.load)
-        Add(DEFAULT_BG, crop.bg)
+        Add(ns.Journal(d).button, { 0, 0.68359375, 0, 0.75 })
+        Add(f.ej and (EJ .. "UI-EJ-DUNGEONBUTTON-" .. f.ej), { 0, 0.68359375, 0, 0.75 })
+        Add(f.load and ("Interface\\Glues\\LoadingScreens\\LoadScreen" .. f.load), { 0, 1, 0.2, 0.75 })
+        Add(DEFAULT_BG, { 0, 0.77, 0.1, 0.6 })
     end
     return list
 end
 
--- Pone en la textura el arte de la mazmorra (kind: "banner", "icon", "lore",
--- "bg"): la primera candidata que el cliente tiene. La que vale se recuerda.
+-- Pone en la textura el arte de la mazmorra (kind: "icon" o "card"): la primera candidata que el
+-- cliente tiene. La que vale se recuerda.
 local chosen = {}
 function ns.SetDungeonArt(texture, d, kind)
     local key = d.key .. kind
     local list = Candidates(d, kind)
-    local pick = chosen[key]
-    if pick then
-        texture:SetTexture(list[pick][1])
-        if list[pick][2] then texture:SetTexCoord(unpack(list[pick][2])) end
-        return
-    end
-    for i, c in ipairs(list) do
+    for i = chosen[key] or 1, #list do
         -- SetTexture devuelve false si el fichero no existe (nil: API sin ese dato)
-        if texture:SetTexture(c[1]) ~= false or i == #list then
-            if c[2] then texture:SetTexCoord(unpack(c[2])) end
+        if texture:SetTexture(list[i][1]) ~= false or i == #list then
+            if list[i][2] then texture:SetTexCoord(unpack(list[i][2])) end
             chosen[key] = i
             return
         end

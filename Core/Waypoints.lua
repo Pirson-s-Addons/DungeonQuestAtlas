@@ -145,7 +145,9 @@ function ns.OpenMapAt(mapID)
     if not (ns.GamepadUI() or InCombatLockdown()) and C_Map.OpenWorldMap then
         pcall(C_Map.OpenWorldMap, mapID)
     end
-    if WorldMapFrame:IsShown() and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, mapID) end
+    if not WorldMapFrame:IsShown() then return end
+    if WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, mapID) end
+    if DungeonQuestAtlasFrame then DungeonQuestAtlasFrame:Hide() end -- que no lo tape
 end
 
 -- PNJ u objeto de una mision. Si esta dentro de la mazmorra (sin coordenadas,
@@ -162,6 +164,13 @@ function ns.MarkPlace(place, title, d, kind, questID)
         end
     end
     return ns.SetWaypoint(place, title, kind, questID), place
+end
+
+-- Marca el sitio y lo enseña: la flecha hasta él y el mapa del mundo abierto en su zona
+function ns.LeadTo(place, title, kind, questID, d)
+    local _, point = ns.MarkPlace(place, title, d, kind, questID)
+    ns.RefreshUI()
+    if point then ns.OpenMapAt(point.mapID) end
 end
 
 -- ==========================================
@@ -184,13 +193,14 @@ function ns.GuideNextStep(questID)
         local nextID = chain[j]
         if id == questID and nextID then
             local place = ns.QuestPlaces(nextID, "starts")[1]
-            local who = place and ns.PlaceName(place) or L.UNKNOWN
+            if not place then return end
+            local who = ns.PlaceName(place)
             ns.Print(L.NEXT_STEP:format(ns.QuestTitle(nextID), who))
             local sameNpc = false
-            for _, e in ipairs(place and place.npcID and ns.QuestPlaces(questID, "ends") or {}) do
+            for _, e in ipairs(place.npcID and ns.QuestPlaces(questID, "ends") or {}) do
                 sameNpc = sameNpc or e.npcID == place.npcID
             end
-            if place and not sameNpc then ns.MarkPlace(place, who, ns.DungeonOfQuest(nextID), "start", nextID) end
+            if not sameNpc then ns.MarkPlace(place, who, ns.DungeonOfQuest(nextID), "start", nextID) end
             return
         end
     end

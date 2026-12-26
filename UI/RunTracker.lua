@@ -32,14 +32,9 @@ local function BossTooltip(self)
         GameTooltip:SetText(ns.BossName(boss, self.dungeon), 1, 0.82, 0)
     end
     -- Oculto (hay que invocarlo) u opcional: no hace falta para terminar la mazmorra (peticion de Wally)
-    if self.boss.summon then
-        GameTooltip:AddLine(L.RUN_SUMMONED, 1, 0.55, 0.2, true)
-        if self.boss.summon.text and L[self.boss.summon.text] then GameTooltip:AddLine(L[self.boss.summon.text], 1, 1, 1, true) end
-    elseif self.boss.optional then
-        GameTooltip:AddLine(L.RUN_OPTIONAL, 0.7, 0.7, 0.7, true)
-    end
+    ns.AddBossKind(GameTooltip, self.boss)
     if self.boss.oneOf and not self.came then GameTooltip:AddLine(L.RING_OF_LAW_ANY, 1, 1, 1, true) end
-    if self.real and self.real:IsShown() then GameTooltip:AddLine(L.REAL_BOSS_OPEN:format(ns.RealName()), 1, 0.82, 0, true) end
+    if self.real and self.real:IsShown() then GameTooltip:AddLine(L.REAL_BOSS_OPEN:format(ns.RealName(self.boss)), 1, 0.82, 0, true) end
     -- Grupo (los seis del altar): cuantos van y cuales
     if self.boss.members then
         local dead = 0
@@ -89,12 +84,8 @@ local function CreateFace(index)
     face.rare:SetPoint("BOTTOMRIGHT", 2, -2)
     face.rare:SetAtlas("nameplates-icon-elite-silver")
     -- Invocado: una llama arriba a la derecha
-    face.summon = face:CreateTexture(nil, "OVERLAY")
-    face.summon:SetSize(14, 14)
+    face.summon = ns.CreateSummonFlame(face, 14)
     face.summon:SetPoint("TOPRIGHT", 3, 3)
-    face.summon:SetTexture("Interface\\Icons\\Spell_Fire_Fire")
-    face.summon:SetMask("Interface\\CharacterFrame\\TempPortraitAlphaMask")
-    face.summon:Hide()
     -- Moneda de Undermine: abajo a la izquierda, solo si este jefe aun puede soltarla hoy
     face.real = face:CreateTexture(nil, "OVERLAY")
     face.real:SetSize(12, 12)
@@ -106,7 +97,7 @@ local function CreateFace(index)
     face:SetScript("OnLeave", GameTooltip_Hide)
     -- PostClick: el OnClick es el de la plantilla, que lanza el macro
     face:SetScript("PostClick", function(self, button)
-        if button == "RightButton" then return ns.OpenTrackerOptions() end
+        if button == "RightButton" then return ns.OpenOptions("dungeon") end
         if self.boss and self.boss.kind == "rare" then ns.RunAckRare(self.boss.name) end
     end)
     faces[index] = face
@@ -199,7 +190,7 @@ local function CreateTracker()
         SavePosition()
     end)
     f:SetScript("OnMouseUp", function(_, button)
-        if button == "RightButton" then ns.OpenTrackerOptions() end
+        if button == "RightButton" then ns.OpenOptions("dungeon") end
     end)
     f:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8X8",

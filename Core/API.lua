@@ -48,11 +48,7 @@ local function Evaluation(r)
         blocked = r.blocked, upgrade = ns.IsUpgrade(r), against = against }
 end
 
-local function RaidByKey(key)
-    for _, raid in ipairs(ns.Raids or {}) do
-        if raid.key == key then return raid end
-    end
-end
+local RaidByKey = ns.RaidByKey
 
 DungeonQuestAtlasAPI = {
     version = 1,

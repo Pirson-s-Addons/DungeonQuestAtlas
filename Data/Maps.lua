@@ -134,11 +134,11 @@ ns.Maps = {
         { id = "SHAPERS", pins = { { 1, 0.087, 0.413 }, { 2, 0.373, 0.626 }, { 3, 0.625, 0.734 }, { 4, 0.840, 0.605 }, { 5, 0.141, 0.631 }, { 6, 0.425, 0.701 }, { 7, 0.111, 0.159 }, { 8, 0.508, 0.314 }, { 9, 0.641, 0.397 }, { 10, 0.728, 0.593 } } },
         { id = "SHAPERS2", pins = {} }, -- Talus prismatico: aun no se sabe que jefe esta ni por donde se entra
     },
-    -- Bastion Fauce Negra, 6 plantas en el orden de FDJ: Blackmaw Grove, Festering Grotto, Depths of the
+    -- Bastion Fauce Negra, 6 plantas en el orden de otra guía: Blackmaw Grove, Festering Grotto, Depths of the
     -- Fallen Grove, Depths of the Elders, Depths of the Burrow, Depths of Forbidden Magic. Chinchetas
     -- solo donde el dibujo lo dice: en la I, Bonesnout
     -- (su original rotula "Bonesnout's Thicket") e Impaan (la otra cabeza, junto a la entrada); en la VI, Varrox en el altar final.
-    -- Jefes y pasos de FDJ 2.1.7 (marcados por un jugador). Orden real: I, II, vuelta a I, III, IV, V, VI.
+    -- Jefes y pasos marcados por un jugador. Orden real: I, II, vuelta a I, III, IV, V, VI.
     BLACKMAW = {
         { id = "BLACKMAW1", pins = { { 13, 0.38, 0.689 }, { 1, 0.417, 0.711 }, { 3, 0.743, 0.906 }, { 2, 0.700, 0.785 } } }, { id = "BLACKMAW2", pins = { { 5, 0.662, 0.263 }, { 6, 0.709, 0.271 } } }, { id = "BLACKMAW3", pins = { { 9, 0.585, 0.353 } } },
         { id = "BLACKMAW4", pins = { { 7, 0.448, 0.366 } } }, { id = "BLACKMAW5", pins = { { 4, 0.545, 0.547 }, { 8, 0.542, 0.323 } } }, { id = "BLACKMAW6", pins = { { 10, 0.638, 0.587 } } },

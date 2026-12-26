@@ -40,7 +40,7 @@ ns.EventList = {
         quests = { 8860, 8861 } },
     { key = "DARKMOON", holidays = { 263, 264 }, monthly = true, hours = 168,
         names = { enUS = "Darkmoon Faire", esES = "Feria de la Luna Negra", deDE = "Dunkelmond-Jahrmarkt", frFR = "Foire de Sombrelune", itIT = "Fiera di Lunacupa", ptBR = "Feira de Negraluna", ruRU = "Ярмарка Новолуния", koKR = "다크문 축제", zhCN = "暗月马戏团", zhTW = "暗月馬戲團" },
-        quests = { 7881, 7882, 7883, 7884, 7885, 7889, 7890, 7891, 7892, 7893, 7894, 7895, 7896, 7897, 7898, 7899, 7900, 7901, 7902, 7903, 7904, 7906, 7907, 7927, 7928, 7929, 7930, 7931, 7932, 7933, 7934, 7935, 7936, 7937, 7938, 7939, 7940, 7941, 7942, 7943, 7944, 7945, 7946, 7981, 8222, 8223, 9249 } },
+        quests = { 7881, 7882, 7883, 7884, 7885, 7889, 7890, 7891, 7892, 7893, 7894, 7895, 7896, 7897, 7898, 7899, 7900, 7901, 7902, 7903, 7907, 7927, 7928, 7929, 7930, 7931, 7932, 7933, 7934, 7935, 7936, 7937, 7938, 7939, 7940, 7941, 7942, 7943, 7944, 7945, 7946, 7981, 8222, 8223, 9249 } },
     -- Sin fechas: la cadena del Saco de dormir acogedor siempre esta. item: el nombre lo da el juego
     { key = "BEDROLL", item = 211527, names = { enUS = "Cozy Sleeping Bag", esES = "Saco de dormir acogedor" },
         quests = { 79007, 79008, 79192, 79980, 79974, 79975, 79976 } },
@@ -109,11 +109,11 @@ local places = {
     ["npc:15584"] = { npcID = 15584, name = "Elder Skyseer", mapID = 1441, x = 45.4, y = 50 },
     ["npc:15585"] = { npcID = 15585, name = "Elder Dawnstrider", mapID = 1428, x = 64.4, y = 23.8 },
     ["npc:15586"] = { npcID = 15586, name = "Elder Dreamseer", mapID = 1446, x = 51.4, y = 27.8 },
-    ["npc:15587"] = { npcID = 15587, name = "Elder Mistwalker" },
+    ["npc:15587"] = { npcID = 15587, name = "Elder Mistwalker", mapID = 1444, x = 62.6, y = 31 },
     ["npc:15588"] = { npcID = 15588, name = "Elder High Mountain", mapID = 1413, x = 45, y = 57.8 },
     ["npc:15592"] = { npcID = 15592, name = "Elder Windrun", mapID = 1423, x = 34.1, y = 64.1 },
     ["npc:15593"] = { npcID = 15593, name = "Elder Starsong" },
-    ["npc:15594"] = { npcID = 15594, name = "Elder Moonstrike" },
+    ["npc:15594"] = { npcID = 15594, name = "Elder Moonstrike", mapID = 1422, x = 69.2, y = 73.5 },
     ["npc:15595"] = { npcID = 15595, name = "Elder Bladeleaf", mapID = 1438, x = 57.2, y = 60.8 },
     ["npc:15596"] = { npcID = 15596, name = "Elder Starglade", mapID = 1434, x = 53, y = 18.4 },
     ["npc:15597"] = { npcID = 15597, name = "Elder Moonwarden", mapID = 1413, x = 51.4, y = 30.6 },
@@ -164,9 +164,9 @@ local places = {
     ["npc:6826"] = { npcID = 6826, name = "Talvash del Kissel", mapID = 1455, x = 36, y = 4 },
     ["npc:6929"] = { npcID = 6929, name = "Innkeeper Gryshka", mapID = 1454, x = 54, y = 68.6 },
     ["npc:9550"] = { npcID = 9550, name = "Furmund", mapID = 1454, x = 51, y = 65.4 },
-    ["object:180024"] = { objectID = 180024, name = "Mysterious Deadmines Chest", inside = true },
+    ["object:180024"] = { objectID = 180024, name = "Mysterious Deadmines Chest", inside = true, dungeon = "DM" },
     ["object:180025"] = { objectID = 180025, name = "Mysterious Eastvale Haystack", mapID = 1429, x = 84.7, y = 64.4 },
-    ["object:180055"] = { objectID = 180055, name = "Mysterious Wailing Caverns Chest", inside = true },
+    ["object:180055"] = { objectID = 180055, name = "Mysterious Wailing Caverns Chest", inside = true, dungeon = "WC" },
     ["object:180056"] = { objectID = 180056, name = "Mysterious Tree Stump", mapID = 1412, x = 36.2, y = 64.5 },
     ["object:180570"] = { objectID = 180570, name = "Keg", mapID = 1424, x = 51.4, y = 59.1 },
     ["object:180715"] = { objectID = 180715, name = "Holly Preserver", mapID = 1454, x = 53.5, y = 67.2 },
@@ -231,12 +231,10 @@ local quests = {
     [7901] = { name = "Soft Bushy Tails", level = 60, minLevel = 20, faction = "Both", starts = { "npc:14829" }, ends = { "npc:14829" }, event = "DARKMOON" },
     [7902] = { name = "Vibrant Plumes", level = 60, minLevel = 30, faction = "Both", rewards = { 19182 }, counts = { [19182] = 12 }, starts = { "npc:14829" }, ends = { "npc:14829" }, event = "DARKMOON" },
     [7903] = { name = "Evil Bat Eyes", level = 60, minLevel = 40, faction = "Both", rewards = { 19182 }, counts = { [19182] = 20 }, starts = { "npc:14829" }, ends = { "npc:14829" }, event = "DARKMOON" },
-    [7904] = { name = "<UNUSED>", level = 60, minLevel = 6, faction = "Both", event = "DARKMOON" },
-    [7906] = { name = "Darkmoon Cards - Beasts", faction = "Both", event = "DARKMOON" },
-    [7907] = { name = "Darkmoon Beast Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19288 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19228" } },
-    [7927] = { name = "Darkmoon Portals Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19290 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19277" } },
-    [7928] = { name = "Darkmoon Warlords Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19287 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19257" } },
-    [7929] = { name = "Darkmoon Elementals Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19289 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19267" } },
+    [7907] = { need = { { 19227, 1 }, { 19230, 1 }, { 19231, 1 }, { 19232, 1 }, { 19233, 1 }, { 19234, 1 }, { 19235, 1 }, { 19236, 1 } }, name = "Darkmoon Beast Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19288 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19228" } },
+    [7927] = { need = { { 19276, 1 }, { 19278, 1 }, { 19279, 1 }, { 19280, 1 }, { 19281, 1 }, { 19282, 1 }, { 19283, 1 }, { 19284, 1 } }, name = "Darkmoon Portals Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19290 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19277" } },
+    [7928] = { need = { { 19258, 1 }, { 19259, 1 }, { 19260, 1 }, { 19261, 1 }, { 19262, 1 }, { 19263, 1 }, { 19264, 1 }, { 19265, 1 } }, name = "Darkmoon Warlords Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19287 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19257" } },
+    [7929] = { need = { { 19268, 1 }, { 19269, 1 }, { 19270, 1 }, { 19271, 1 }, { 19272, 1 }, { 19273, 1 }, { 19274, 1 }, { 19275, 1 } }, name = "Darkmoon Elementals Deck", level = 55, minLevel = 1, faction = "Both", rewards = { 19289 }, xp = 560, ends = { "npc:14847" }, event = "DARKMOON", starts = { "item:19267" } },
     [7930] = { name = "5 Tickets - Darkmoon Flower", level = 60, minLevel = 6, faction = "Both", rewards = { 19295 }, starts = { "npc:14828" }, ends = { "npc:14828" }, event = "DARKMOON" },
     [7931] = { name = "5 Tickets - Minor Darkmoon Prize", level = 60, minLevel = 15, faction = "Both", rewards = { 19298 }, starts = { "npc:14828" }, ends = { "npc:14828" }, event = "DARKMOON" },
     [7932] = { name = "12 Tickets - Lesser Darkmoon Prize", level = 60, minLevel = 30, faction = "Both", rewards = { 19297 }, starts = { "npc:14828" }, ends = { "npc:14828" }, event = "DARKMOON" },
@@ -404,17 +402,15 @@ for id, q in pairs(quests) do
     if not ns.Quests[id] then ns.Quests[id] = q end
 end
 
--- Ancestros del Festival Lunar que estan dentro de una mazmorra: Wowhead no les da
--- coordenadas, asi que su sitio es la entrada de la mazmorra (puesto a mano; el ala
--- de La Masacre de Mistwalker sin confirmar).
-ns.EventDungeon = { [8619] = "BRD", [8635] = "MARA", [8644] = "LBRS", [8676] = "ZF", [8685] = "DM_E",
-    [8713] = "ST", [8714] = "SCHOLO", [8727] = "STRAT_LIVE" }
+-- Ancestros del Festival Lunar que están dentro de una mazmorra: Wowhead no les da coordenadas, así que su sitio es la
+-- entrada (puesto a mano). Los de La Masacre y Scholomance están fuera, antes del portal
+ns.EventDungeon = { [8619] = "BRD", [8635] = "MARA", [8644] = "LBRS", [8676] = "ZF", [8713] = "ST", [8727] = "STRAT_LIVE" }
 for id, key in pairs(ns.EventDungeon) do
     local d
     for _, dungeon in ipairs(ns.Dungeons) do if dungeon.key == key then d = dungeon end end
     local q = ns.Quests[id]
     local p = d and d.entrance and q and q.starts and ns.Places[q.starts[1]]
     if p and not p.mapID then
-        p.mapID, p.x, p.y, p.inside = d.entrance.mapID, d.entrance.x, d.entrance.y, true
+        p.mapID, p.x, p.y, p.inside, p.dungeon = d.entrance.mapID, d.entrance.x, d.entrance.y, true, key
     end
 end

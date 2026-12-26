@@ -1,9 +1,8 @@
 Dungeon Quest Atlas
 Copyright (c) 2025-2026 Pirson. All rights reserved.
 
-This add-on, its code, data and original artwork (including the dungeon maps of
-Hall of Thanes, Ruins of Lordaeron and Excavation Site: Wetlands, the logo and
-the icons in img/) may not be copied, modified, redistributed, re-uploaded or
+This add-on, its code, data and original artwork (including the logo and the
+icons in img/) may not be copied, modified, redistributed, re-uploaded or
 used in other projects, in whole or in part, without the author's written
 permission. You may download it from the official pages and use it to play.
 
@@ -21,7 +20,13 @@ Official pages:
 Not covered by this notice:
 - The libraries in Libs/ (LibStub, CallbackHandler-1.0, LibDataBroker-1.1,
   LibDBIcon-1.0) keep their own licenses.
-- World of Warcraft names, data and the Blizzard dungeon map art in Art/Maps/
-  (WoW Classic) belong to Blizzard Entertainment.
+- The maps of the new dungeons and of the raids are the work of Santiago Reyes
+  (Atlas de Azeroth: Forever, https://sreyesmaps.com/) and belong to their
+  author. They are used here with permission.
+- The Fira Sans font in Art/Fonts/ is under the SIL Open Font License 1.1 (see
+  Art/Fonts/OFL-FiraSans.txt).
+- World of Warcraft names, data and art (the dungeon maps of WoW Classic in
+  Art/Maps/ and the loading screens in Art/Load/) belong to Blizzard
+  Entertainment.
 - Versions published before 1.05 were released under the MIT License and
   remain under it.

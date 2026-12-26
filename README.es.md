@@ -9,94 +9,100 @@
 </p>
 
 > [!TIP]
-> **Inicio rápido:** escribe `/dqa` en el chat, elige una mazmorra a la izquierda y haz clic en una de sus misiones. **Marcar inicio** pone al PNJ que la da en tu mapa y la flecha te lleva hasta él.
+> **Inicio rápido:** escribe `/dqa` en el chat. **Inicio** elige la mazmorra que más te conviene y la parte en cuatro pasos: pulsa el botón rojo, y el mapa y una flecha te llevan al siguiente.
 
 ## Capturas
 
-<p align="center">
-<a href="https://www.youtube.com/watch?v=AYYhYFyfzfY"><img src="https://img.youtube.com/vi/AYYhYFyfzfY/maxresdefault.jpg" width="640" alt="Cómo usar Dungeon Quest Atlas"></a><br>
-<sub>▶ Cómo usar Dungeon Quest Atlas</sub>
-</p>
-
-<p align="center">
-<img src="https://media.forgecdn.net/attachments/2241/911/mando-navegacion-curseforge-gif.gif" width="520" alt="También con mando (Xbox, PlayStation...)"><br>
-<sub>También con mando (Xbox, PlayStation...)</sub>
-</p>
-
 <table>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/854/dungeons-dungeon-png.png" alt="Todas las mazmorras, como la Guía de aventuras"><br><sub>Todas las mazmorras, como la Guía de aventuras</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/849/cityofdalaran-quests-dungeon-png.png" alt="Misiones, cadenas y recompensas"><br><sub>Misiones, cadenas y recompensas</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/home.jpg" alt="Tu siguiente paso, de un vistazo"><br><sub>Tu siguiente paso, de un vistazo</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/dungeons.jpg" alt="Todas las mazmorras de WoW Forever"><br><sub>Todas las mazmorras de WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/851/cityofdalaran-dungeon-png.png" alt="Jefes, mapa, entrada y ruta"><br><sub>Jefes, mapa, entrada y ruta</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/850/cityofdalaran-loot-dungeon-png.png" alt="Botín de cada mazmorra y jefe"><br><sub>Botín de cada mazmorra y jefe</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/overview.jpg" alt="Paso a paso, de la misión a la recompensa"><br><sub>Paso a paso, de la misión a la recompensa</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/bosses.jpg" alt="Los jefes y su botín"><br><sub>Los jefes y su botín</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2044/109/screenshot_8-png.png" alt="Mapas de mazmorra con cada planta"><br><sub>Mapas de mazmorra con cada planta</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2044/104/screenshot_13-png.png" alt="Pulsa M dentro de una mazmorra"><br><sub>Pulsa M dentro de una mazmorra</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/map.jpg" alt="Planos con todos los jefes"><br><sub>Planos con todos los jefes</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/quests.jpg" alt="Todas las misiones de mazmorra"><br><sub>Todas las misiones de mazmorra</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2044/105/screenshot_12-png.png" alt="Portales de mazmorra en el mapa del mundo"><br><sub>Portales de mazmorra en el mapa del mundo</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/848/raids-dungeon-png.png" alt="Bandas con su cuenta atrás"><br><sub>Bandas con su cuenta atrás</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/chains.jpg" alt="Cadenas de misiones que se siguen solas"><br><sub>Cadenas de misiones que se siguen solas</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/raids.jpg" alt="Las bandas de WoW Forever"><br><sub>Las bandas de WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/847/onyxia-dungeon-png.png" alt="Páginas de banda con sus jefes"><br><sub>Páginas de banda con sus jefes</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/845/onyxia-attunedme-dungeon-png.png" alt="Requisito de acceso de Onyxia, paso a paso"><br><sub>Requisito de acceso de Onyxia, paso a paso</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/loot.jpg" alt="Encuentra tu próxima mejora"><br><sub>Encuentra tu próxima mejora</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/collection.jpg" alt="Monturas, mascotas y juguetes"><br><sub>Monturas, mascotas y juguetes</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/852/travellog-dungeon-png.png" alt="Registro de viajero: eventos de mundo"><br><sub>Registro de viajero: eventos de mundo</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/853/journeys-dungeon-png.png" alt="Viajes: qué hacer ahora"><br><sub>Viajes: qué hacer ahora</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/events.jpg" alt="Los eventos y sus misiones"><br><sub>Los eventos y sus misiones</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/pvp.jpg" alt="Rangos y recompensas de JcJ"><br><sub>Rangos y recompensas de JcJ</sub></td>
 </tr>
 </table>
 
+<p align="center">
+<a href="https://www.youtube.com/watch?v=AYYhYFyfzfY"><img src="https://img.youtube.com/vi/AYYhYFyfzfY/maxresdefault.jpg" width="640" alt="Cómo usar Dungeon Quest Atlas"></a><br>
+<sub>▶ Cómo usar Dungeon Quest Atlas (grabado con la ventana anterior a la 5.00)</sub>
+</p>
+
 ## Qué hace
 
-Dungeon Quest Atlas reúne todas las **misiones de mazmorra** de **WoW Forever** en una ventana con el estilo del propio **Diario de mazmorras** del juego, junto con todos los **jefes y su botín**. Eliges una mazmorra y ves cada misión: nivel, facción, si ya la completaste, la **cadena entera**, los objetivos, las **recompensas**, el **PNJ que la da** y dónde encontrarlo. Con un clic pones un pin en el mapa, en el PNJ o en la **entrada de la instancia**, con su propia flecha de guía.
+Dungeon Quest Atlas es un diario de aventuras para las **mazmorras y bandas** de **WoW Forever**: todas las **misiones de mazmorra**, todos los **jefes y su botín**, un **plano** de cada mazmorra y lo que tu personaje puede hacer a continuación. Su ventana está hecha con el arte del propio juego, y no se queda en una lista: cada misión y cada entrada tienen un botón que abre el mapa y te guía hasta allí.
 
 ## Funciones
 
+### Qué hacer ahora
+
+- **Inicio**: la mazmorra que más te conviene en cuatro pasos (recoge las misiones, viaja, derrota a los jefes, entrega), con la experiencia que ganarías y el nivel al que subirías. Al lado, tus misiones listas para entregar, el siguiente paso de tus cadenas y lo que se renueva hoy o esta semana.
+- **Llévame**: un clic marca a quien da o recoge la misión, abre el mapa en su zona y te guía con una flecha, una parada detrás de otra.
+- **Un solo buscador para todo**: mazmorras, bandas, jefes, misiones, objetos y hasta las opciones del addon.
+- **Recorrido de bienvenida**: Thrall o Bolvar te enseñan la ventana la primera vez que la abres.
+
 ### Misiones
 
-- **Más de 300 misiones de mazmorra** con nivel, facción y estado, con los iconos del propio juego: **Disponible** (!), **En curso** (…), **Lista para entregar** (?), **Completada** (✓) o **Bloqueada** (por nivel o misión previa). Contador "3/7 completadas" por mazmorra.
-- **Cadenas de misiones**: todos los pasos con su estado y un "(2/5)" en la lista. Clic en cualquier paso, también los de fuera de la mazmorra, para abrirlo. Al entregar un paso, la flecha puede llevarte al siguiente.
-- **Aviso de misiones que faltan**: cerca de la entrada de una mazmorra de tu nivel, el chat te dice qué misiones suyas aún puedes coger, con enlaces; cerca de quien da alguna, esa. Una vez por mazmorra y misión en cada sesión; se puede quitar.
-- **Objetivos y recompensas** en el idioma de tu juego, con el tooltip del propio juego (Mayús para comparar), las que se eligen y las fijas, experiencia y dinero, incluidas las recompensas nuevas de Forever.
-- **Inicio y final de la misión**: el PNJ u objeto que la da y el que la recibe, con zona y coordenadas, y botones **Marcar inicio** / **Marcar final**.
-- **Misiones de clase** con el icono de su clase, bloqueadas para las demás clases y que se pueden ocultar.
-- **Tu progreso** en las misiones que llevas, botón **Compartir** para el grupo y **enlace de Wowhead** listo para copiar con Ctrl+C.
+- **Más de 300 misiones de mazmorra** de las dos facciones, ordenadas por lo que puedes hacer con ellas: para entregar, por recoger, en tu registro, las que se consiguen dentro, más adelante o hechas. Nivel, objetivos, quién la da y quién la recoge, recompensas, experiencia y dinero.
+- **Cadenas de misiones** que se distinguen de las demás, con su escudo, tu paso y una barra de progreso. Cualquier paso abre su propia hoja, también los de fuera de la mazmorra.
+- **Misiones de clase** de las nueve clases y **misiones de los eventos** (Halloween, Fiesta del Invierno, Festival Lunar, Feria de la Luna Negra, Solsticio...) con sus fechas.
+- **Aviso de misiones que faltan**: cerca de una mazmorra de tu nivel, o de quien da una de sus misiones, el chat te dice cuáles puedes coger aún.
+- **Compartir** con el grupo, enlace en el chat y **enlace de Wowhead** listo para copiar.
 
 ### Mazmorras y jefes
 
-- **Todas las mazmorras** de WoW Forever, las clásicas y las nuevas (Salas de los Thanes, Ruinas de Lordaeron, Excavación: Los Humedales, Ciudad de Dalaran y más), ordenadas por nivel y coloreadas por dificultad. Monasterio Escarlata, La Masacre y Stratholme separados por alas.
-- **Jefes**: modelo 3D (arrastra para girarlo, rueda para el zoom), nivel, raros y cada objeto con su probabilidad. Mayús+clic enlaza el objeto y Ctrl+clic abre el probador. **Ver en el mapa** te lleva al jefe.
-- **Mapas de mazmorra**, que WoW Forever no tiene: los mapas de Blizzard de WoW Classic para las clásicas y mapas dibujados para este addon para las nuevas. Cada planta, cada jefe marcado, la entrada y las escaleras, con zoom y arrastre.
+- **Todas las mazmorras** de WoW Forever, las clásicas y las nuevas (Salón de los Feudales, Ruinas de Lordaeron, Excavación, Ciudad de Dalaran, La Ciudad Sumergida, Krol'dok, Prisión de Alcaz, Bastión Faucenegra, El Bancal del Creador), con su ilustración original y repartidas en **para tu nivel**, **más adelante** y **superadas**.
+- **Jefes**: retrato, modelo 3D, nivel, raros, cómo se invocan los que lo necesitan y cada objeto con su probabilidad.
+- **Planos de mazmorra**, que WoW Forever no tiene: cada planta con sus jefes, la entrada, las escaleras y los sitios de las misiones, y una leyenda que ilumina cada cosa. Salen también al pulsar M dentro de una mazmorra, con tu posición.
+
+### Bandas
+
+- **Las Cavernas del Túmulo, la Cima Hyjal y la Guarida de Onyxia**: jefes, botín, planos, misiones, qué hace falta para entrar y cuántos jefes llevas esta semana.
+- **Conjuntos de Tier 1** de cada clase con el jefe que suelta cada ficha, y los **objetos legendarios** que se conocen.
 
 ### Botín
 
-- **Consejo en las tiradas**: junto a cada tirada, si el objeto te mejora (con el % y las estadísticas), a quién más del grupo le mejora, si una misión te da algo mejor y dónde más sale.
-- **Historial de tiradas** (`/dqa rolls`): lo que eligió y sacó cada uno y quién lo ganó, con un aviso privado cuando alguien pide Necesidad sin que le mejore.
-- **Recetas y patrones**: las recetas nuevas de Forever de cada mazmorra, con los jefes que las sueltan y su probabilidad.
+- **Pulsa una ranura de tu personaje** y verás todo lo que hay para ella, caiga donde caiga. Filtra por estadística, clase o tipo de armadura, o mira solo lo que te mejora, con su %.
+- **Favoritos**, **conjuntos de objetos** y un **probador** para ponerte cualquier cosa y guardar tus atuendos.
+- **Consejo en las tiradas**: junto a cada tirada, si el objeto te mejora, a quién más del grupo le viene bien y dónde más sale. Y un **historial de tiradas** (`/dqa rolls`) con lo que sacó cada uno.
+- **De dónde sale**, en el tooltip de cualquier objeto: su jefe o su misión y su mazmorra.
+- **Recetas y patrones**: las recetas nuevas de Forever de cada mazmorra, con los jefes que las sueltan.
 
-### Mapas y navegación
+### Colección y personaje
 
-- **Entrada exacta de cada mazmorra**, con **Marcar entrada en el mapa** y un botón **Ruta** que te lleva al maestro de vuelo de tu facción más cercano y luego a la entrada.
-- **Flecha de guía propia**, sin TomTom: gira mientras te mueves, muestra la distancia, añade marcadores al mapa del mundo y al minimapa y se quita sola al llegar. Con clic izquierdo selecciona al PNJ y le pone una estrella.
-- **Entradas de mazmorra en el mapa del mundo**, con sus niveles y tu progreso de misiones. Clic para ver ahí mismo el mapa de la mazmorra, o clic derecho para abrirla en el addon.
+- **Monturas, mascotas, juguetes y objetos útiles**: qué tienes, qué te falta y cómo se consigue, con su modelo 3D. Y tus **Reales de Minahonda**: los que quedan hoy y lo que puedes comprar.
+- **Reputaciones**, **JcJ** (campos de batalla, honor, rangos y conjuntos Premier) y el **diario de tus partidas**, con su tiempo, sus jefes, su botín y tus compañeros.
 
-### Bandas, eventos y tu viaje
+### En la mazmorra
 
-- **Bandas**: las bandas anunciadas de WoW Forever con su tamaño, sus jefes y la cuenta atrás hasta que abren. La Guarida de Onyxia trae su **requisito de acceso** por facción.
-- **Registro de viajero**: las **misiones de los eventos de mundo** (Halloween, Fiesta del Invierno, Festival Lunar, Feria de la Luna Negra, Solsticio...), con sus fechas del calendario del juego.
-- **Viajes**: misiones listas para entregar, mazmorras para tu nivel, el siguiente paso de tus cadenas, tus reputaciones en curso y lo que viene.
-- **Tutoriales**: una guía corta del addon, página a página.
+- **Ventana de la partida**: tiempo, experiencia, oro y los jefes que llevas. Te avisa cuando aparece un **raro** y te enseña tu **amenaza** en cada enemigo.
+- **Entrada exacta** de cada mazmorra, con la ruta desde el maestro de vuelo más cercano, y **portales de mazmorra en el mapa del mundo**.
+- **Flecha de guía propia**, sin TomTom: gira mientras te mueves, enseña la distancia y la cara del PNJ, y con clic izquierdo lo selecciona y le pone una estrella.
 
 ### Ventana e idiomas
 
-- **Aspecto de la Guía de aventuras** de Retail: pestañas abajo, migas para saltar a cualquier mazmorra o jefe y páginas **Resumen**, **Botín**, **Modelo** y **Misiones** en cada mazmorra.
-- **Filtros** (mi nivel, clásicas / nuevas, facción) y buscador de mazmorras, jefes, bandas y misiones.
-- **20 idiomas** con selector de idioma en la ventana, sin cambiar el idioma del juego.
-- Botón de minimapa (compatible con recolectores de botones), escala de la ventana y Esc para cerrar. Compatible de forma opcional con **AtlasLoot** y **Questie**.
+- **Hecha con el arte del juego**, en pergamino claro o en papel oscuro y con los colores de tu facción.
+- **Con mando de principio a fin**: todas las páginas, listas y opciones, con una barra que dice qué hace cada botón.
+- **Opciones que se explican solas**: cada una dice en una frase lo que hace.
+- **Modo aventura**: las mazmorras empiezan cerradas y las abres derrotando a su último jefe.
+- **20 idiomas** con selector en las opciones, sin cambiar el idioma del juego. Botón de minimapa, tamaño de la ventana y Esc para cerrar.
 
 ## Comandos
 
@@ -149,13 +155,13 @@ Arrástrala para moverla. Clic izquierdo selecciona al PNJ y le pone una estrell
 <details>
 <summary><b>¿Por qué algunas misiones no tienen texto?</b></summary>
 
-La descripción aún no está en el addon. Activa el recolector (`/dqa collect on`) y abre la misión en el juego: el texto se guarda y se ve al momento.
+El juego solo da la descripción cuando un PNJ te ofrece la misión o cuando la llevas. El atlas la guarda en ese momento y la enseña desde entonces.
 </details>
 
 <details>
 <summary><b>¿Por qué algunas misiones empiezan con un objeto?</b></summary>
 
-Ese objeto se consigue dentro de la mazmorra (lo suelta un enemigo o está en el suelo). "Marcar inicio" marca la entrada.
+Lo suelta un jefe, te lo da alguien o está por ahí. La hoja de la misión dice de dónde sale, y **Llévame a por ella** va hasta allí.
 </details>
 
 <details>
@@ -170,9 +176,15 @@ WoW no deja a los addons abrir el navegador ni escribir en el portapapeles. El e
 Sí. No toca ningún marco protegido.
 </details>
 
+<details>
+<summary><b>¿Por qué no se abre el mapa en combate?</b></summary>
+
+El juego no deja a los addons abrir el mapa del mundo en combate ni con su interfaz de mando. La flecha y el marcador siguen funcionando.
+</details>
+
 ## Compatibilidad
 
-- **WoW Forever** 1.60.1. Solo se carga en WoW Forever: `DungeonQuestAtlas_Camelot.toc` (`Camelot` es el game type de Forever) y `DungeonQuestAtlas.toc`, una copia idéntica que la app de CurseForge necesita para detectar el addon.
+- **WoW Forever** 1.60.1 y 1.60.2. Solo se carga en WoW Forever: `DungeonQuestAtlas_Camelot.toc` (`Camelot` es el game type de Forever) y `DungeonQuestAtlas.toc`, una copia idéntica que la app de CurseForge necesita para detectar el addon.
 - Opcionales: TomTom, AtlasLoot, Questie.
 
 ## Para autores de addons

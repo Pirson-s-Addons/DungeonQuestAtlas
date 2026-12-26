@@ -1,15 +1,4 @@
 local _, ns = ...
-local L = ns.L
-
--- ==========================================
--- CONJUNTOS DE OBJETOS (pestana lateral "Conjuntos" de Mazmorras y Bandas)
--- ==========================================
--- Los conjuntos con alguna pieza en el botin de la mazmorra o banda (Data/ItemSets.lua):
--- su nombre (el del juego si lo da), cuantas piezas tienes y sus piezas, tambien las que
--- caen en otro sitio (el tooltip dice de donde). "Probar" y su vista previa, como en los
--- conjuntos de tier (UI/DressingRoom.lua). El filtro "Conjuntos" del botin usa ns.ItemSetOf.
-
-local PIECE, GAP, ROW_H = 34, 4, 66
 
 local bySet, byItem -- setID -> conjunto; itemID -> conjunto
 local function Index()
@@ -58,59 +47,4 @@ function ns.ItemSetsIn(d)
     end
     cache[d] = list
     return list
-end
-
--- ------------------------------------------
--- Panel
--- ------------------------------------------
-
--- Pagina derecha del libro. Lo usan Mazmorras (SetDungeon) y Bandas (Set).
-function ns.CreateSetsPanel(parent)
-    local panel = CreateFrame("Frame", nil, parent)
-    panel:SetAllPoints()
-    local header = ns.CreatePaperHeader(panel, L.LOOT_SETS)
-    header:SetPoint("TOPLEFT")
-    header:SetPoint("TOPRIGHT")
-    local area = CreateFrame("Frame", nil, panel)
-    area:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -4)
-    area:SetPoint("BOTTOMRIGHT")
-    local list = ns.CreateScrollList(area, ROW_H, function(row)
-        row.name = ns.PaperText(row, "GameFontNormal", ns.INK)
-        row.name:SetPoint("TOPLEFT", 2, -5)
-        row.name:SetWordWrap(false)
-        row.try = ns.CreateTryOnButton(row)
-        row.try:SetPoint("TOPRIGHT", -2, -2)
-        row.count = ns.PaperText(row, "GameFontNormal", ns.INK)
-        row.count:SetPoint("RIGHT", row.try, "LEFT", -8, 0)
-        row.name:SetPoint("RIGHT", row.count, "LEFT", -6, 0)
-        row.pieces = {}
-        for i = 1, 8 do
-            local p = ns.CreateTierPiece(row)
-            p:SetSize(PIECE, PIECE)
-            p:SetPoint("TOPLEFT", 2 + (i - 1) * (PIECE + GAP), -26)
-            row.pieces[i] = p
-        end
-    end, function(row, set)
-        local name, ids, owned = ns.ItemSetName(set), ns.ItemSetPieces(set), 0
-        for i, p in ipairs(row.pieces) do
-            p:SetShown(ids[i] ~= nil)
-            if ids[i] and ns.SetTierPiece(p, {}, i, ids[i], {}) then owned = owned + 1 end
-        end
-        row.name:SetText(name)
-        row.count:SetText(owned .. "/" .. #ids)
-        row.try.ids, row.try.title = ids, name
-    end)
-
-    function panel:Set(d)
-        list:SetItems(ns.ItemSetsIn(d))
-    end
-    function panel:SetDungeon(d) self:Set(d) end -- contrato de los paneles de Mazmorras
-    return panel
-end
-
--- Icono de la pestana: la primera pieza del primer conjunto
-function ns.ItemSetsIcon(d)
-    local set = ns.ItemSetsIn(d)[1]
-    local id = set and ns.ItemSetPieces(set)[1]
-    return id and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(id) or "Interface\\Icons\\INV_Chest_Chain_05"
 end

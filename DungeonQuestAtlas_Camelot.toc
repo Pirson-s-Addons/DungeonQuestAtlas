@@ -1,7 +1,7 @@
 ## Interface: 16001, 16002
 # Interfaz de la beta 1.60.1 de WoW Forever. Comprobar en el cliente con
 # /dump select(4, GetBuildInfo()) y actualizar si cambia en el lanzamiento.
-## Version: 4.20
+## Version: 5.00
 ## Author: Pirson
 ## IconTexture: Interface\AddOns\DungeonQuestAtlas\img\logo_dqa
 ## Title: |cffd597ffDungeon Quest Atlas Forever|r
@@ -170,19 +170,17 @@ Core/QuestAlert.lua
 Core/VersionCheck.lua
 
 UI/Theme.lua
+UI/Kit.lua
 UI/List.lua
 UI/Items.lua
-UI/DungeonList.lua
-UI/QuestPanel.lua
+UI/Blocks.lua
 UI/BossPanel.lua
-UI/OverviewPanel.lua
 UI/Journeys.lua
 UI/Reputations.lua
 UI/Events.lua
 UI/ClassQuests.lua
 UI/Raids.lua
 UI/RaidExtras.lua
-UI/Tutorials.lua
 UI/GamepadNav.lua
 UI/JournalMode.lua
 UI/RunTracker.lua
@@ -200,7 +198,16 @@ UI/DressingRoom.lua
 UI/ItemSets.lua
 UI/Wardrobe.lua
 UI/Collectibles.lua
-UI/MainFrame.lua
+UI/Reals.lua
+UI/Plan.lua
+UI/Search.lua
+UI/QuestPage.lua
+UI/PlacePage.lua
+UI/Pages.lua
+UI/LootPage.lua
+UI/ExtraPages.lua
+UI/Tour.lua
+UI/Shell.lua
 UI/Minimap.lua
 UI/Arrow.lua
 UI/MapPins.lua

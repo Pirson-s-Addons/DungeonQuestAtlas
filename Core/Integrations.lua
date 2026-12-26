@@ -29,7 +29,7 @@ function ns.OpenAtlasLoot(d)
 end
 
 -- Buscar grupo (la ventana del juego) ------------------------------------
--- La ventana se abre pulsando su boton del micromenu (UI/OverviewPanel.lua):
+-- La ventana se abre pulsando su boton del micromenu (UI/PlacePage.lua):
 -- llamar a su codigo desde un addon la contamina y deja de mostrar los grupos.
 -- Aqui solo se piden al servidor los grupos de la mazmorra, con la misma llamada
 -- que usa la ventana; los resultados llegan por evento a su propio codigo.

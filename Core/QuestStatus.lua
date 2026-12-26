@@ -10,17 +10,29 @@ ns.STATUS_READY = "READY" -- en el registro con los objetivos hechos: falta entr
 ns.STATUS_IN_LOG = "IN_LOG"
 ns.STATUS_AVAILABLE = "AVAILABLE"
 ns.STATUS_BLOCKED = "BLOCKED"
--- Orden de la leyenda: el de una mision de principio a fin
-ns.STATUS_ORDER = { "AVAILABLE", "IN_LOG", "READY", "COMPLETED", "BLOCKED" }
+
+-- Pintar una pantalla pregunta lo mismo miles de veces: mientras dura (ns.memo, UI/Shell.lua) se recuerda lo
+-- hecha que está cada misión y su estado. at: si la pantalla falla a medias, al cuadro siguiente ya no vale
+local function Memo()
+    local memo = ns.memo
+    return memo and memo.at == GetTime() and memo or nil
+end
 
 -- Hecha. q.alt: otras misiones que cumplen el mismo paso (vale con una de ellas)
-local function IsCompleted(id)
+local function Completed(id)
     if C_QuestLog.IsQuestFlaggedCompleted(id) then return true end
     local q = ns.Quests and ns.Quests[id]
     for _, other in ipairs(q and q.alt or {}) do
         if C_QuestLog.IsQuestFlaggedCompleted(other) then return true end
     end
     return false
+end
+local function IsCompleted(id)
+    local memo = Memo()
+    if not memo then return Completed(id) end
+    local done = memo.done[id]
+    if done == nil then done = Completed(id); memo.done[id] = done end
+    return done
 end
 ns.IsQuestDone = IsCompleted
 
@@ -53,7 +65,7 @@ function ns.RepRequirement(q)
     local label = _G["FACTION_STANDING_LABEL" .. rep[2]]
     if not (data and data.name and label) then return nil end
     local ok = (data.reaction or 0) >= rep[2]
-    return (ok and "|cff1a6b1a" or "|cff8c1a0d") .. ITEM_REQ_REPUTATION:format(data.name, label) .. "|r"
+    return ns.Kit.X(ok and "green" or "red", ITEM_REQ_REPUTATION:format(data.name, label))
 end
 
 function ns.IsMyClass(q)
@@ -154,7 +166,7 @@ function ns.MissingStep(q)
     end
 end
 
-function ns.QuestStatus(id)
+local function Status(id)
     if IsCompleted(id) then return ns.STATUS_COMPLETED end
     if IsInLog(id) then return IsReady(id) and ns.STATUS_READY or ns.STATUS_IN_LOG end
     local q = ns.Quests[id] or {}
@@ -175,6 +187,13 @@ function ns.QuestStatus(id)
     return ns.STATUS_AVAILABLE
 end
 
+function ns.QuestStatus(id)
+    local memo = Memo()
+    if not memo then return Status(id) end
+    if not memo.status[id] then memo.status[id], memo.reason[id] = Status(id) end
+    return memo.status[id], memo.reason[id]
+end
+
 -- faction: "Alliance", "Horde" o nil (todas)
 function ns.MatchesFaction(entry, faction)
     return not faction or not entry.faction or entry.faction == "Both" or entry.faction == faction
@@ -190,12 +209,9 @@ function ns.DungeonQuests(d, faction, hideCompleted)
             list[#list + 1] = id
         end
     end
-    local last = ns.db.completedLast
     table.sort(list, function(a, b)
-        if last then -- las completadas, al final
-            local ca, cb = IsCompleted(a), IsCompleted(b)
-            if ca ~= cb then return cb end
-        end
+        local ca, cb = IsCompleted(a), IsCompleted(b) -- las completadas, al final
+        if ca ~= cb then return cb end
         local la, lb = (ns.Quests[a] or {}).level or 0, (ns.Quests[b] or {}).level or 0
         if la ~= lb then return la < lb end
         return a < b
@@ -258,7 +274,7 @@ end
 -- Una fila por cadena: de las misiones de la lista que llevan al mismo final, solo la del paso en el
 -- que vas. Las que empiezan igual y luego se separan son una fila hasta ahi y despues una por rama.
 -- Devuelve esa lista y, de cada una, todos los pasos en orden y numerados si son varios (chains[id]),
--- para desplegarlos bajo su fila (CreateQuestList, UI/QuestPanel.lua). Los pasos de la otra faccion o de
+-- para desplegarlos bajo su fila (UI/QuestPage.lua). Los pasos de la otra faccion o de
 -- otra raza, solo si estan en la lista
 function ns.CollapseChains(ids, faction)
     local listed, paths, ends, seen, inner = {}, {}, {}, {}, {}
@@ -305,19 +321,6 @@ function ns.CollapseChains(ids, faction)
     return out, chains
 end
 
--- La elegida de una lista: la que ya lo era, si es de ella o un paso de sus cadenas; si no, la de
--- la primera cadena sin acabar (o la primera)
-function ns.PickQuest(ids, questID)
-    local rows, chains = ns.CollapseChains(ids, ns.FactionFilter())
-    for _, id in ipairs(rows) do
-        if id == questID or tContains(chains[id] or {}, questID) then return questID end
-    end
-    for _, id in ipairs(rows) do
-        if ns.QuestStatus(id) ~= ns.STATUS_COMPLETED then return id end
-    end
-    return rows[1]
-end
-
 -- "3/7 completadas", contando solo las de la faccion y las de tu clase (una de
 -- brujo no cuenta si no eres brujo: no la puedes hacer). Lo usan la lista, la
 -- cabecera del libro y el "pendientes" del minimapa.
@@ -340,7 +343,6 @@ local XP_TABLE = { 400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600, 880
     44300, 47400, 50800, 54500, 58600, 62800, 67100, 71600, 76100, 80800, 85700, 90700, 95800, 101000,
     106300, 111800, 117500, 123200, 129100, 135100, 141200, 147500, 153900, 160400, 167100, 173900,
     180800, 187900, 195000, 202300, 209800 }
-ns.XP_TABLE = XP_TABLE
 ns.MAX_LEVEL = #XP_TABLE + 1
 
 -- XP de Classic segun lo que te pasas del nivel de la mision (6 niveles: 80 %... 10+: 10 %)
@@ -455,47 +457,8 @@ function ns.DungeonsByAlias(text)
     return list
 end
 
--- Oculta en la portada: a mano (clic derecho en la tarjeta) o por las opciones
--- de nivel superado y misiones hechas (menu "Ocultas" de la portada)
-function ns.IsDungeonHidden(d)
-    if ns.char.hiddenDungeons[d.key] then return true end
-    if ns.db.hideOutleveled and UnitLevel("player") > d.maxLevel then return true end
-    if ns.db.hideDoneDungeons then
-        local done, total = ns.DungeonProgress(d, UnitFactionGroup("player"))
-        if total > 0 and done == total then return true end
-    end
-    return false
-end
-
--- filters: { myRange, kind = "all"|"classic"|"forever", faction, search }
-function ns.FilterDungeons(filters)
-    local level = UnitLevel("player")
-    local search = filters.search and filters.search:lower() or ""
-    local aliased = ns.DungeonsByAlias(search) or {}
-    local list = {}
-    filters.hiddenCount = 0
-    for _, d in ipairs(ns.Dungeons) do
-        local hidden = ns.IsDungeonHidden(d)
-        if hidden then filters.hiddenCount = filters.hiddenCount + 1 end
-        local ok = (not hidden or filters.showHidden) and (not filters.myRange or ns.InRange(d, level))
-            and (filters.kind ~= "classic" or not d.isForever)
-            and (filters.kind ~= "forever" or d.isForever)
-            and ns.MatchesFaction(d, filters.faction)
-        if ok and search ~= "" then
-            ok = ns.DungeonName(d):lower():find(search, 1, true) ~= nil
-                or d.name:lower():find(search, 1, true) ~= nil
-                or tContains(aliased, d)
-            for _, boss in ipairs(not ok and ns.Bosses and ns.Bosses[d.key] or {}) do
-                if boss.name and (boss.name:lower():find(search, 1, true)
-                    or (boss.npcID and ns.PlaceName and (ns.PlaceName(boss) or ""):lower():find(search, 1, true))) then -- nombre del juego
-                    ok = true break
-                end
-            end
-        end
-        if ok then list[#list + 1] = d end
-    end
-    return list
-end
+-- Oculta a mano (clic derecho en su tarjeta): va al grupo "Ocultas"
+function ns.IsDungeonHidden(d) return ns.char.hiddenDungeons[d.key] == true end
 
 -- Para el tooltip del minimapa: misiones sin hacer de las mazmorras de tu rango
 function ns.PendingInRange()
@@ -510,11 +473,8 @@ function ns.PendingInRange()
 end
 
 -- ------------------------------------------
--- Donde se hace una mision: mazmorra o capital
+-- De qué mazmorra es una misión y dónde se coge
 -- ------------------------------------------
--- Para distinguir, en las cadenas, en Registro de viajero y en Viajes, las misiones de
--- mazmorra de las del mundo (peticion de un jugador en CurseForge). De mazmorra: las de
--- la lista de alguna mazmorra. De capital: las que empiezan en una (su PNJ en ese mapa).
 local questDungeon -- questID -> mazmorra (la primera que la lista)
 function ns.DungeonOfQuest(id)
     if not questDungeon then
@@ -530,54 +490,26 @@ function ns.DungeonOfQuest(id)
     return questDungeon[id]
 end
 
--- uiMapID de Forever de las capitales -> icono del portal de mago a esa ciudad
-local CITY_ICON = {
-    [1453] = "Spell_Arcane_TeleportStormWind", [1454] = "Spell_Arcane_TeleportOrgrimmar",
-    [1455] = "Spell_Arcane_TeleportIronForge", [1456] = "Spell_Arcane_TeleportThunderBluff",
-    [1457] = "Spell_Arcane_TeleportDarnassus", [1458] = "Spell_Arcane_TeleportUnderCity",
-}
-
--- Icono de un hechizo en el texto, sin su borde (para que todos se vean del mismo tamano)
-local function IconMarkup(icon, size)
-    return ("|TInterface\\Icons\\%s:%d:%d:0:0:64:64:5:59:5:59|t"):format(icon, size, size)
+-- La mazmorra en la que está un sitio de dentro. Una misión puede servir en varias alas y su PNJ estar solo en una: la que
+-- diga el sitio, la que lo tiene en su plano o, si no, la que se mira
+function ns.InsideOf(place, id, act, d)
+    if place.dungeon then return ns.DungeonByKey[place.dungeon] or ns.RaidByKey(place.dungeon) end
+    if d and ns.QuestSpotFloor(d, id, act) then return d end
+    for _, other in ipairs(ns.Dungeons) do if ns.QuestSpotFloor(other, id, act) then return other end end
+    return d
 end
 
-local function DungeonMarkup(size)
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("dungeon") then
-        -- el atlas trae margen alrededor del portal: algo mas grande para igualar a los iconos
-        local s = math.floor(size * 1.35 + 0.5)
-        return ("|A:dungeon:%d:%d|a"):format(s, s)
-    end
-    return IconMarkup("Spell_Nature_AstralRecal", size)
-end
-
--- Icono (texto) y nombre del sitio: la mazmorra si es de mazmorra (salvo `except`, la
--- mazmorra que ya estas viendo: ahi lo son todas) o la capital donde empieza. nil si ninguno.
-function ns.QuestWhere(id, size, except)
-    size = size or 14
-    local d = ns.DungeonOfQuest(id)
-    if d then
-        if except and tContains(except.quests or {}, id) then return end
-        return DungeonMarkup(size), ns.DungeonName(d)
-    end
-    local place = (ns.QuestPlaces(id, "starts") or {})[1]
-    local icon = place and CITY_ICON[place.mapID]
-    if icon then
-        local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(place.mapID)
-        return IconMarkup(icon, size), info and info.name or ""
-    end
-end
-
--- Donde se coge (para la lista de la propia mazmorra, donde todas son de mazmorra: saber
--- desde fuera si hay que entrar para cogerla). "inside": dentro de la mazmorra (su PNJ esta
--- dentro, o empieza con un objeto que suelta un jefe de ella); "city": en una capital (y el
--- icono de su portal); "world": en otra zona. Con el nombre de la mazmorra o de la zona.
+-- "inside": dentro de la mazmorra (su PNJ está dentro, o empieza con un objeto que suelta un
+-- jefe de ella); "world": fuera. Con el nombre de la mazmorra o de la zona.
 function ns.QuestPickup(id, d)
     d = d or ns.DungeonOfQuest(id)
     local place = (ns.QuestPlaces(id, "starts") or {})[1]
     if not place then return end
-    if place.inside then return "inside", d and ns.DungeonName(d) or "" end
-    if place.itemID then
+    if place.inside then
+        d = ns.InsideOf(place, id, "start", d)
+        return "inside", d and ns.DungeonName(d) or ""
+    end
+    if place.itemID and not place.mapID then
         for _, src in ipairs(ns.ItemSources and ns.ItemSources(place.itemID) or {}) do
             if src.boss and src.d == d then return "inside", ns.DungeonName(d) end
         end
@@ -585,9 +517,7 @@ function ns.QuestPickup(id, d)
     end
     if not place.mapID then return end
     local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(place.mapID)
-    local zone = info and info.name or ""
-    if CITY_ICON[place.mapID] then return "city", zone, "Interface\\Icons\\" .. CITY_ICON[place.mapID] end
-    return "world", zone
+    return "world", info and info.name or ""
 end
 
 -- Se entrega dentro de la mazmorra (su PNJ u objeto esta dentro)

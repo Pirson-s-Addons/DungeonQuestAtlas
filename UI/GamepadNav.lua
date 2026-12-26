@@ -6,7 +6,8 @@ local ADDON_NAME, ns = ...
 -- Fichero comun a los addons de Pirson con ventanas: el mismo en todos (se copia tal cual).
 -- Cada ventana se apunta con ns.GamepadNavFor(frame).
 -- Necesita en ns.L las claves PAD_MOVE, PAD_SELECT, PAD_TOGGLE, PAD_CLOSE, PAD_BACK,
--- PAD_CLOSE_MENU y PAD_SCROLL. En clientes sin mando, ns.GamepadNavFor no hace nada.
+-- PAD_CLOSE_MENU y PAD_SCROLL (y PAD_TABS y PAD_PAGES si alguna ventana tiene pestañas o páginas).
+-- En clientes sin mando, ns.GamepadNavFor no hace nada.
 -- Mientras haya una ventana del addon abierta, los botones del mando son de la ventana y no del
 -- juego: atajos prioritarios propios (SetOverrideBindingClick, como hace el modo mando del
 -- juego sobre UIParent, pero con nuestro marco de dueno). La navegacion del juego
@@ -17,7 +18,12 @@ local ADDON_NAME, ns = ...
 --   Deslizador elegido: izquierda / derecha cambian su valor
 --   Boton seguro elegido (lanzar un hechizo...): A va directo a el, como un atajo
 --   B / circulo: atras (padGoBack de la ventana: sus migas) y, en su primera pagina, cerrar
---   Stick derecho y LB/RB: desplazar la lista que hay bajo la seleccion
+--   Stick derecho: desplazar la lista que hay bajo la selección; a los lados, girar el modelo 3D
+--   LB/RB: la pestaña anterior o la siguiente, como en las ventanas del juego (sin pestañas, también desplazan)
+--   LT/RT: la página anterior o la siguiente de esa pestaña
+-- Lo que una ventana puede traer, todo opcional: padStart (marco por el que se empieza), padTabs(delta),
+-- padPages(delta), padCanGoBack() y padGoBack(), padScope() (el marco al que limitarse mientras está abierto: la
+-- lista de un buscador) y padActive(si se está usando el mando). Y un marco suelto, padTurn(marco, cuánto).
 -- Debajo de la ventana (y de sus pestanas), una barra dice que hay elegido y que hace cada
 -- boton ahi: solo los que sirven. Los elementos con clic derecho lo dicen con
 -- `padAlt` (clave de L); `padMain` cambia el texto del clic.
@@ -37,7 +43,8 @@ local ALT = GAMEPAD_FACE_LEFT or "PAD3"
 local KEYS = {
     PADDUP = "UP", PADDDOWN = "DOWN", PADDLEFT = "LEFT", PADDRIGHT = "RIGHT",
     [CONFIRM] = "CLICK", [ALT] = "RCLICK", [CANCEL] = "BACK",
-    PADLSHOULDER = "SCROLLUP", PADRSHOULDER = "SCROLLDOWN",
+    PADLSHOULDER = "TABPREV", PADRSHOULDER = "TABNEXT",
+    PADLTRIGGER = "PAGEPREV", PADRTRIGGER = "PAGENEXT",
 }
 -- Los sticks no van como botones (PADRSTICKUP solo salta una vez al pasar el umbral): se leen
 -- enteros con OnGamePadStick, como el cursor del juego (SoftCursor.lua). "Movement" es el
@@ -51,7 +58,6 @@ local bound = false
 -- Mando en uso (el jugador lo ultimo que pulso): solo entonces hay atajos y barra. Lo avisa
 -- GAME_PAD_ACTIVE_CHANGED; sin mando, la ventana se usa como cualquier otra.
 local active = false
-ns.GamepadActive = function() return active end
 -- Con ConsolePort el mando ya lleva su propio cursor por todas las ventanas: no se le quita
 local function OtherPadAddon()
     return C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("ConsolePort") and true or false
@@ -61,20 +67,44 @@ local owner = CreateFrame("Frame")
 local nav = CreateFrame("Button", (ADDON_NAME:gsub("%W", "")) .. "PadNav", UIParent)
 nav:Hide()
 
--- Marco dorado sobre lo elegido: cuatro lineas de 2 px por fuera
+-- Sobre lo elegido, lo que pone el juego con mando: el borde de luz y la punta de flecha dorada que se mece a su
+-- izquierda. En los clientes sin ese arte, cuatro líneas de 2 px por fuera
 local mark = CreateFrame("Frame", nil, UIParent)
 mark:SetFrameStrata("TOOLTIP")
 mark:Hide()
-local function Edge(p1, r1, x1, y1, p2, r2, x2, y2)
-    local t = mark:CreateTexture(nil, "OVERLAY")
-    t:SetColorTexture(1, 0.82, 0, 0.95)
-    t:SetPoint(p1, mark, r1, x1, y1)
-    t:SetPoint(p2, mark, r2, x2, y2)
+local function HasAtlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) ~= nil end
+if HasAtlas("gamepad-largecursor") and HasAtlas("common-button-tertiary-depressed-normal-glow") then
+    local glow = mark:CreateTexture(nil, "OVERLAY")
+    glow:SetAtlas("common-button-tertiary-depressed-normal-glow")
+    glow:SetPoint("TOPLEFT", -7, 7)
+    glow:SetPoint("BOTTOMRIGHT", 7, -7)
+    local tip = mark:CreateTexture(nil, "OVERLAY", nil, 1)
+    tip:SetAtlas("gamepad-largecursor")
+    tip:SetSize(21, 35)
+    tip:SetPoint("RIGHT", mark, "LEFT", 3, 0)
+    local sway = tip:CreateAnimationGroup()
+    sway:SetLooping("REPEAT")
+    for i, x in ipairs({ -5, 5 }) do
+        local a = sway:CreateAnimation("Translation")
+        a:SetOffset(x, 0)
+        a:SetDuration(0.6)
+        a:SetOrder(i)
+        a:SetSmoothing("IN_OUT")
+    end
+    mark:SetScript("OnShow", function() sway:Play() end)
+    mark:SetScript("OnHide", function() sway:Stop() end)
+else
+    local function Edge(p1, r1, x1, y1, p2, r2, x2, y2)
+        local t = mark:CreateTexture(nil, "OVERLAY")
+        t:SetColorTexture(1, 0.82, 0, 0.95)
+        t:SetPoint(p1, mark, r1, x1, y1)
+        t:SetPoint(p2, mark, r2, x2, y2)
+    end
+    Edge("TOPLEFT", "TOPLEFT", -3, 3, "BOTTOMRIGHT", "TOPRIGHT", 3, 1)            -- arriba
+    Edge("TOPLEFT", "BOTTOMLEFT", -3, -1, "BOTTOMRIGHT", "BOTTOMRIGHT", 3, -3)    -- abajo
+    Edge("TOPLEFT", "TOPLEFT", -3, 3, "BOTTOMRIGHT", "BOTTOMLEFT", -1, -3)        -- izquierda
+    Edge("TOPLEFT", "TOPRIGHT", 1, 3, "BOTTOMRIGHT", "BOTTOMRIGHT", 3, -3)        -- derecha
 end
-Edge("TOPLEFT", "TOPLEFT", -3, 3, "BOTTOMRIGHT", "TOPRIGHT", 3, 1)            -- arriba
-Edge("TOPLEFT", "BOTTOMLEFT", -3, -1, "BOTTOMRIGHT", "BOTTOMRIGHT", 3, -3)    -- abajo
-Edge("TOPLEFT", "TOPLEFT", -3, 3, "BOTTOMRIGHT", "BOTTOMLEFT", -1, -3)        -- izquierda
-Edge("TOPLEFT", "TOPRIGHT", 1, 3, "BOTTOMRIGHT", "BOTTOMRIGHT", 3, -3)        -- derecha
 
 -- ------------------------------------------
 -- Ventana, menu y que se puede elegir
@@ -99,26 +129,38 @@ local function OpenMenu()
     end
 end
 
-local function Scope() return OpenMenu() or Window() end
+local function Scope()
+    local win = Window()
+    return OpenMenu() or win and win.padScope and win.padScope() or win
+end
 
 local function Clickable(o)
-    if not (o.IsVisible and o:IsVisible()) or o == mark then return false end
-    if o:IsObjectType("EditBox") then return false end
+    if not (o.IsVisible and o:IsVisible()) or o == mark or o.padSkip then return false end
+    if o:IsObjectType("EditBox") then return not o.IsEnabled or o:IsEnabled() end
     if o:IsObjectType("Button") then return o:IsEnabled() end
     if o:IsObjectType("Slider") then return not o.IsEnabled or o:IsEnabled() end
     return o:IsMouseEnabled() and (o:GetScript("OnMouseDown") or o:GetScript("OnMouseUp")) and true or false
 end
 
+-- Posicion en pantalla: GetRect va en la escala de cada marco, y una ventana puede llevar dentro
+-- piezas a otra
+local function Rect(o)
+    local l, b, w, h = o:GetRect()
+    if not l then return end
+    local s = o:GetEffectiveScale()
+    return l * s, b * s, w * s, h * s
+end
+
 -- En pantalla y sin cortar por una lista (ScrollBox, scroll frames). Lo que cuelga fuera de la
 -- ventana, como las pestanas de abajo, tambien vale.
 local function OnScreen(o, scope)
-    local l, b, w, h = o:GetRect()
+    local l, b, w, h = Rect(o)
     if not l or w < 4 or h < 4 then return false end
     local cx, cy = l + w / 2, b + h / 2
     local p = o:GetParent()
     while p and p ~= UIParent and p ~= scope do
         if p.DoesClipChildren and p:DoesClipChildren() then
-            local pl, pb, pw, ph = p:GetRect()
+            local pl, pb, pw, ph = Rect(p)
             if pl and (cx < pl or cx > pl + pw or cy < pb or cy > pb + ph) then return false end
         end
         p = p:GetParent()
@@ -137,7 +179,7 @@ local function Collect(frame, scope, list)
 end
 
 local function Center(o)
-    local l, b, w, h = o:GetRect()
+    local l, b, w, h = Rect(o)
     return l + w / 2, b + h / 2
 end
 
@@ -232,6 +274,10 @@ local function UpdateBar()
         if o.padAlt and L[o.padAlt] then parts[#parts + 1] = Glyph(ALT) .. " " .. L[o.padAlt] end
     end
     if (o and WheelOwner(o)) or BiggestWheel(win) then parts[#parts + 1] = Glyph("PADRSTICKUP") .. " " .. L.PAD_SCROLL end
+    if not OpenMenu() then
+        if win.padTabs then parts[#parts + 1] = Glyph("PADLSHOULDER") .. Glyph("PADRSHOULDER") .. " " .. L.PAD_TABS end
+        if win.padPages and win.padPages(0) then parts[#parts + 1] = Glyph("PADLTRIGGER") .. Glyph("PADRTRIGGER") .. " " .. L.PAD_PAGES end
+    end
     local back = win.padCanGoBack and win.padCanGoBack()
     parts[#parts + 1] = Glyph(CANCEL) .. " " .. (OpenMenu() and L.PAD_CLOSE_MENU or back and L.PAD_BACK or L.PAD_CLOSE)
     hints:SetText(table.concat(parts, "     "))
@@ -314,12 +360,13 @@ end
 -- titulo y las migas (rueda de opciones, X, idioma...) si hay algo mas abajo
 local TITLE_STRIP = 90
 local function First(list, scope)
-    local top = scope and scope.GetTop and scope:GetTop()
+    local scale = scope and scope:GetEffectiveScale() or 1
+    local top = scope and scope:GetTop() and scope:GetTop() * scale - TITLE_STRIP * scale
     local best, bx, by
     for pass = 1, 2 do
         for _, o in ipairs(list) do
             local x, y = Center(o)
-            if pass == 2 or not top or y < top - TITLE_STRIP then
+            if pass == 2 or not top or y < top then
                 if not best or y > by + 4 or (math.abs(y - by) <= 4 and x < bx) then best, bx, by = o, x, y end
             end
         end
@@ -348,7 +395,9 @@ local function Move(dirName)
     local scope = Scope()
     if not scope then return end
     local list = Collect(scope, scope, {})
-    if not Valid(current) then return Select(First(list, scope)) end
+    if not Valid(current) then -- padStart: por donde se empieza (el contenido, no la barra lateral)
+        return Select(scope.padStart and First(Collect(scope.padStart, scope, {}), scope) or First(list, scope))
+    end
     if current:IsObjectType("Slider") and (dirName == "LEFT" or dirName == "RIGHT") then
         local lo, hi = current:GetMinMaxValues()
         local step = current.GetValueStep and current:GetValueStep() or 0
@@ -372,7 +421,11 @@ end
 local function Press(button)
     if not Valid(current) then return Move("DOWN") end
     local o = current
-    if o:IsObjectType("Button") then
+    if o:IsObjectType("EditBox") then
+        o:SetFocus()
+    elseif o.SetMenuOpen and o.IsMenuOpen then -- los desplegables del juego se abren al bajar el botón, no al soltarlo
+        o:SetMenuOpen(not o:IsMenuOpen())
+    elseif o:IsObjectType("Button") then
         o:Click(button)
     else
         local down, up = o:GetScript("OnMouseDown"), o:GetScript("OnMouseUp")
@@ -385,7 +438,24 @@ local function Press(button)
     end)
 end
 
-nav:SetScript("OnClick", function(_, action)
+-- Otra pestaña u otra página: se empieza por arriba
+local function Turn(turn, delta)
+    if OpenMenu() or not turn or not turn(delta) then return false end
+    Select(nil)
+    C_Timer.After(0.05, function() Move("DOWN") end)
+    return true
+end
+
+local moveDir, moveWait, scrollWait = nil, 0, 0 -- mantenido, repite: 0,35 s y luego cada 0,12 s
+nav.mark = mark -- para las pruebas
+nav:RegisterForClicks("AnyDown", "AnyUp")
+nav:SetScript("OnClick", function(_, action, down)
+    if DIRS[action] then -- la cruceta, al bajarla; lo demás, al soltarlo
+        if down == false then moveDir = nil return end
+        moveDir, moveWait = down and action or nil, 0.35
+        return Move(action)
+    elseif down then return end
+    local win = Window()
     if action == "CLICK" then Press("LeftButton")
     elseif action == "RCLICK" then Press("RightButton")
     elseif action == "BACK" then
@@ -396,26 +466,35 @@ nav:SetScript("OnClick", function(_, action)
             return
         end
         -- Atras por las paginas de la ventana (sus migas) y, ya en la primera, cerrar
-        local win = Window()
         if win and win.padGoBack and win.padGoBack() then
             Select(nil)
             C_Timer.After(0.05, function() Move("DOWN") end)
         elseif win then
             win:Hide()
         end
-    elseif action == "SCROLLUP" then Wheel(1)
-    elseif action == "SCROLLDOWN" then Wheel(-1)
-    else Move(action) end
+    elseif action == "TABPREV" or action == "TABNEXT" then
+        local delta = action == "TABNEXT" and 1 or -1
+        if not Turn(win and win.padTabs, delta) then Wheel(-delta) end
+    elseif action == "PAGEPREV" or action == "PAGENEXT" then
+        Turn(win and win.padPages, action == "PAGENEXT" and 1 or -1)
+    end
 end)
 
 -- ------------------------------------------
 -- Tomar y soltar el mando
 -- ------------------------------------------
 
--- Stick izquierdo: un paso al inclinarlo y, mantenido, repite (0,35 s y luego cada 0,12 s).
--- Stick derecho: desplaza sin parar, mas rapido cuanto mas inclinado.
+-- Stick izquierdo: un paso al inclinarlo y, mantenido, repite.
+-- Stick derecho: desplaza sin parar, mas rapido cuanto mas inclinado; a los lados, gira el modelo que se vea.
 local sticks = { Movement = { 0, 0 }, Camera = { 0, 0 } }
-local moveDir, moveWait, scrollWait = nil, 0, 0
+local function Turnable(frame)
+    for _, child in ipairs({ frame:GetChildren() }) do
+        if child:IsVisible() then
+            local found = child.padTurn and child or Turnable(child)
+            if found then return found end
+        end
+    end
+end
 local stickFrame = CreateFrame("Frame")
 stickFrame:Hide()
 if stickFrame.EnableGamePadStick then stickFrame:SetScript("OnGamePadStick", function(_, stick, x, y)
@@ -433,13 +512,23 @@ if stickFrame.EnableGamePadStick then stickFrame:SetScript("OnGamePadStick", fun
     end
     return false -- es nuestro: ni el personaje ni la camara se mueven
 end) end
+local checkWait = 0
 stickFrame:SetScript("OnUpdate", function(_, elapsed)
+    -- Lo elegido puede desaparecer sin pulsar nada (llegan datos, un clic del ratón): se pasa a lo primero que se vea
+    checkWait = checkWait - elapsed
+    if checkWait <= 0 then
+        checkWait = 0.25
+        if current and not Valid(current) then Select(nil); Move("DOWN") end
+    end
     if moveDir then
         moveWait = moveWait - elapsed
         if moveWait <= 0 then moveWait = 0.12; Move(moveDir) end
     end
-    local y = sticks.Camera[2]
-    if math.abs(y) >= STICK_DEAD then
+    local x, y = sticks.Camera[1], sticks.Camera[2]
+    if math.abs(x) >= STICK_DEAD and math.abs(x) > math.abs(y) then
+        local model = Scope() and Turnable(Scope())
+        if model then model:padTurn(x * elapsed * 3) end
+    elseif math.abs(y) >= STICK_DEAD then
         scrollWait = scrollWait - elapsed
         if scrollWait <= 0 then
             scrollWait = 0.25 - 0.17 * math.min((math.abs(y) - STICK_DEAD) / (1 - STICK_DEAD), 1)
@@ -458,11 +547,14 @@ local function Paused()
     end
 end
 
+local function Tell(on) for _, win in ipairs(windows) do if win.padActive then win.padActive(on) end end end
+
 local function Bind()
     if bound or InCombatLockdown() or not active or Paused() then return end
     for key, action in pairs(KEYS) do SetOverrideBindingClick(owner, true, key, nav:GetName(), action) end
     bound = true
     BindConfirm(current)
+    Tell(true)
     if stickFrame.EnableGamePadStick then stickFrame:EnableGamePadStick(true) end
     stickFrame:Show()
 end
@@ -473,6 +565,7 @@ local function Release()
     if not bound or InCombatLockdown() then return end
     ClearOverrideBindings(owner)
     bound = false
+    Tell(false)
     if stickFrame.EnableGamePadStick then stickFrame:EnableGamePadStick(false) end
     stickFrame:Hide()
     moveDir = nil
@@ -518,6 +611,7 @@ function ns.GamepadNavFor(frame)
     watch:SetScript("OnShow", function()
         for i = #windows, 1, -1 do if windows[i] == frame then table.remove(windows, i) end end
         windows[#windows + 1] = frame
+        if bound and frame.padActive then frame.padActive(true) end
         Bind()
         Select(nil)
     end)

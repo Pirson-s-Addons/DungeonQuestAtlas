@@ -9,94 +9,100 @@
 </p>
 
 > [!TIP]
-> **Quick start:** type `/dqa` in the chat, pick a dungeon on the left and click one of its quests. **Mark start** puts the quest giver on your map and the arrow takes you there.
+> **Quick start:** type `/dqa` in the chat. **Home** picks the dungeon that suits you best and splits it into four steps: click the red button, and the map and an arrow take you to the next one.
 
 ## Screenshots
 
-<p align="center">
-<a href="https://www.youtube.com/watch?v=AYYhYFyfzfY"><img src="https://img.youtube.com/vi/AYYhYFyfzfY/maxresdefault.jpg" width="640" alt="How to use Dungeon Quest Atlas"></a><br>
-<sub>▶ How to use Dungeon Quest Atlas</sub>
-</p>
-
-<p align="center">
-<img src="https://media.forgecdn.net/attachments/2241/911/mando-navegacion-curseforge-gif.gif" width="520" alt="Also with a gamepad (Xbox, PlayStation...)"><br>
-<sub>Also with a gamepad (Xbox, PlayStation...)</sub>
-</p>
-
 <table>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/854/dungeons-dungeon-png.png" alt="Every dungeon, like the Adventure Guide"><br><sub>Every dungeon, like the Adventure Guide</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/849/cityofdalaran-quests-dungeon-png.png" alt="Quests, chains and rewards"><br><sub>Quests, chains and rewards</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/home.jpg" alt="Your next step, at a glance"><br><sub>Your next step, at a glance</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/dungeons.jpg" alt="Every dungeon of WoW Forever"><br><sub>Every dungeon of WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/851/cityofdalaran-dungeon-png.png" alt="Bosses, map, entrance and route"><br><sub>Bosses, map, entrance and route</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/850/cityofdalaran-loot-dungeon-png.png" alt="Loot of every dungeon and boss"><br><sub>Loot of every dungeon and boss</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/overview.jpg" alt="Step by step, from quest to reward"><br><sub>Step by step, from quest to reward</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/bosses.jpg" alt="Bosses and their loot"><br><sub>Bosses and their loot</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2044/109/screenshot_8-png.png" alt="Dungeon maps with every floor"><br><sub>Dungeon maps with every floor</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2044/104/screenshot_13-png.png" alt="Press M inside a dungeon"><br><sub>Press M inside a dungeon</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/map.jpg" alt="Dungeon maps with every boss"><br><sub>Dungeon maps with every boss</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/quests.jpg" alt="Every dungeon quest"><br><sub>Every dungeon quest</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2044/105/screenshot_12-png.png" alt="Dungeon portals on the world map"><br><sub>Dungeon portals on the world map</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/848/raids-dungeon-png.png" alt="Raids with their countdown"><br><sub>Raids with their countdown</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/chains.jpg" alt="Quest chains you can follow"><br><sub>Quest chains you can follow</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/raids.jpg" alt="Raids of WoW Forever"><br><sub>Raids of WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/847/onyxia-dungeon-png.png" alt="Raid pages with their bosses"><br><sub>Raid pages with their bosses</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/845/onyxia-attunedme-dungeon-png.png" alt="Onyxia attunement, step by step"><br><sub>Onyxia attunement, step by step</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/loot.jpg" alt="Find your next upgrade"><br><sub>Find your next upgrade</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/collection.jpg" alt="Mounts, pets and toys"><br><sub>Mounts, pets and toys</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/852/travellog-dungeon-png.png" alt="Traveler's Log: world events"><br><sub>Traveler's Log: world events</sub></td>
-<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2241/853/journeys-dungeon-png.png" alt="Journeys: what to do next"><br><sub>Journeys: what to do next</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/events.jpg" alt="World events and their quests"><br><sub>World events and their quests</sub></td>
+<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/pvp.jpg" alt="PvP ranks and rewards"><br><sub>PvP ranks and rewards</sub></td>
 </tr>
 </table>
 
+<p align="center">
+<a href="https://www.youtube.com/watch?v=AYYhYFyfzfY"><img src="https://img.youtube.com/vi/AYYhYFyfzfY/maxresdefault.jpg" width="640" alt="How to use Dungeon Quest Atlas"></a><br>
+<sub>▶ How to use Dungeon Quest Atlas (recorded with the window before 5.00)</sub>
+</p>
+
 ## What it does
 
-Dungeon Quest Atlas lists every **dungeon quest** of **WoW Forever** in a window styled like the game's own **Dungeon Journal**, together with every **boss and its loot**. Pick a dungeon and see each quest: level, faction, whether you completed it, the **whole chain**, objectives, **rewards**, the **quest giver** and where to find them. One click puts a pin on the map, on the quest giver or on the **instance entrance**, with its own guide arrow.
+Dungeon Quest Atlas is an adventure journal for the **dungeons and raids** of **WoW Forever**: every **dungeon quest**, every **boss and its loot**, a **map** of each dungeon and what your character can do next. Its window is made with the game's own art, and it does not just list things: every quest and every entrance has a button that opens the map and guides you there.
 
 ## Features
 
+### What to do next
+
+- **Home**: the dungeon that suits you best in four steps (pick up the quests, travel, defeat the bosses, turn in), with the experience you would earn and the level you would reach. Next to it, your quests ready to turn in, the next step of your chains and what resets today or this week.
+- **Take me**: one click marks whoever gives or takes the quest, opens the map in the right zone and guides you with an arrow, one stop after another.
+- **One search box for everything**: dungeons, raids, bosses, quests, items and even the addon's own options.
+- **Welcome tour**: Thrall or Bolvar walks you through the window the first time you open it.
+
 ### Quests
 
-- **300+ dungeon quests** with level, faction and status, using the game's own icons: **Available** (!), **In progress** (…), **Ready to turn in** (?), **Completed** (✓) or **Locked** (by level or previous quest). A "3/7 completed" counter per dungeon.
-- **Quest chains**: every step with its status and a "(2/5)" in the list. Click any step, even outside the dungeon, to open it. When you turn in a step, the arrow can take you to the next one.
-- **Missing quest alert**: near the entrance of a dungeon for your level, the chat lists the quests you can still pick up for it, with links; near someone who gives one, that one. Once per dungeon and quest each session; it can be turned off.
-- **Objectives and rewards** in your game's language, with the game's own item tooltips (Shift to compare), choice and fixed rewards, XP and money, including the new Forever rewards.
-- **Quest start and end**: the NPC or object that gives and receives the quest, with zone and coordinates, and **Mark start** / **Mark end** buttons.
-- **Class quests** show their class icon, are locked for other classes and can be hidden.
-- **Your progress** on the quests you carry, a **Share** button for your group and a **Wowhead link** ready to copy with Ctrl+C.
+- **300+ dungeon quests** of both factions, sorted by what you can do with them: ready to turn in, to pick up, in your log, found inside, later on or done. Level, objectives, who gives it and who takes it, rewards, XP and money.
+- **Quest chains** that stand out from the rest, with their shield, your step and a progress bar. Any step opens its own page, even the ones outside the dungeon.
+- **Class quests** of the nine classes and **world event quests** (Hallow's End, Winter Veil, Lunar Festival, Darkmoon Faire, Midsummer...) with their dates.
+- **Missing quest alert**: near a dungeon for your level, or near someone who gives one of its quests, the chat tells you which ones you can still pick up.
+- **Share** with your group, link in chat and **Wowhead link** ready to copy.
 
 ### Dungeons and bosses
 
-- **Every dungeon** of WoW Forever, the classic ones and the new ones (Hall of Thanes, Ruins of Lordaeron, Excavation Site, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, Shaper's Terrace), sorted by level and colored by difficulty. Scarlet Monastery, Dire Maul and Stratholme split into wings.
-- **Bosses**: 3D model (drag to rotate, wheel to zoom), level, rare spawns and every drop with its chance. Shift+click links an item, Ctrl+click opens the dressing room. **Show on map** takes you to the boss.
-- **Dungeon maps**, which WoW Forever doesn't have: Blizzard's WoW Classic maps for the classic dungeons and maps drawn for this addon for the new ones. Every floor, every boss marked, the entrance and the stairs, with zoom and drag.
+- **Every dungeon** of WoW Forever, the classic ones and the new ones (Hall of Thanes, Ruins of Lordaeron, Excavation Site, City of Dalaran, The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, Shaper's Terrace), with their original art and split into **for your level**, **later on** and **outleveled**.
+- **Bosses**: portrait, 3D model, level, rares, how to summon the ones that need it and every drop with its chance.
+- **Dungeon maps**, which WoW Forever doesn't have: every floor with its bosses, entrance, stairs and quest spots, and a legend that lights up each one. They also appear when you press M inside a dungeon, with your position.
+
+### Raids
+
+- **The Barrow Deeps, Hyjal Summit and Onyxia's Lair**: bosses, loot, maps, quests, how to get in and how many bosses you have killed this week.
+- **Tier 1 sets** of every class with the boss that drops each token, and the **legendary items** known so far.
 
 ### Loot
 
-- **Loot roll advisor**: next to each roll, whether the item is an upgrade for you (with the % and stats), who else in the group it helps, whether a quest gives you something better and where else it drops.
-- **Loot roll history** (`/dqa rolls`): what everyone chose and rolled and who won, with a private warning when someone Needs an item that is not an upgrade for them.
-- **Recipes & Patterns**: the new Forever recipes of each dungeon, with the bosses that drop them and their chance.
+- **Click a slot of your character** to see everything there is for it, wherever it drops. Filter by stat, class or armor type, or see only what improves yours, with the %.
+- **Favorites**, **item sets** and a **dressing room** to try anything on and save your outfits.
+- **Loot roll advisor**: next to each roll, whether the item is an upgrade for you, who else in the group it helps and where else it drops. And a **loot roll history** (`/dqa rolls`) with what everyone rolled.
+- **Where it comes from**, in the tooltip of any item: its boss or quest and its dungeon.
+- **Recipes & Patterns**: the new Forever recipes of each dungeon, with the bosses that drop them.
 
-### Maps and navigation
+### Collection and character
 
-- **Exact instance entrance** of every dungeon, with **Mark entrance on map** and a **Route** button that takes you to the closest flight master of your faction and then to the entrance.
-- **Built-in guide arrow**, no TomTom needed: it turns as you move, shows the distance, adds markers to the world map and minimap and clears itself when you arrive. Left click it to target the NPC and mark them with a star.
-- **Dungeon entrances on the world map**, with their levels and your quest progress. Click one to see the dungeon map right there, or right-click to open the dungeon in the addon.
+- **Mounts, pets, toys and useful items**: what you have, what you are missing and how to get it, with its 3D model. And your **Undermine Reals**: how many are left today and what you can buy.
+- **Reputations**, **PvP** (battlegrounds, honor, ranks and Premier sets) and the **log of your dungeon runs**, with their time, bosses, loot and companions.
 
-### Raids, events and your journey
+### In the dungeon
 
-- **Raids**: the announced WoW Forever raids with their size, bosses and a countdown to their opening. Onyxia's Lair includes its **attunement** chain for each faction.
-- **Traveler's Log**: the **world event quests** (Hallow's End, Winter Veil, Lunar Festival, Darkmoon Faire, Midsummer...), with their dates from the game's calendar.
-- **Journeys**: quests ready to hand in, dungeons for your level, the next step of your chains, your reputations in progress and what's coming soon.
-- **Tutorials**: a short guide to the addon, page by page.
+- **Run window**: time, experience, gold and the bosses so far. It alerts you when a **rare** shows up and shows your **threat** on every enemy.
+- **Exact entrance** of every dungeon, with the route from the closest flight master, and **dungeon portals on the world map**.
+- **Built-in guide arrow**, no TomTom needed: it turns as you move, shows the distance and the face of the NPC, and left click targets them and marks them with a star.
 
 ### Window and languages
 
-- **Adventure Guide look**, like Retail's: tabs at the bottom, breadcrumbs to jump to any dungeon or boss, and **Overview**, **Loot**, **Model** and **Quests** pages for each dungeon.
-- **Filters** (my level, classic / new, faction) and a search box for dungeons, bosses, raids and quests.
-- **20 languages** with a language selector in the window, without changing your game's language.
-- Minimap button (works with button collectors), window scale and Esc to close. Optional **AtlasLoot** and **Questie** support.
+- **Made with the game's own art**, on light parchment or dark paper, with the colors of your faction.
+- **Full gamepad support**: every page, list and option, with a bar that tells you what each button does.
+- **Options that explain themselves**: each one says what it does in a sentence.
+- **Adventure Mode**: the dungeons start locked and you open them by defeating their last boss.
+- **20 languages** with a selector in the options, without changing your game's language. Minimap button, window size and Esc to close.
 
 ## Commands
 
@@ -149,13 +155,13 @@ Drag it to move it. Left click targets the NPC and marks them with a star (out o
 <details>
 <summary><b>Why do some quests have no text?</b></summary>
 
-The description is not in the addon yet. Turn on the collector (`/dqa collect on`) and open the quest in the game: the text is saved and shown at once.
+The game only gives the description when an NPC offers you the quest or when you carry it. The atlas saves it at that moment and shows it from then on.
 </details>
 
 <details>
 <summary><b>Why do some quests start with an item?</b></summary>
 
-You get that item inside the dungeon (a drop or an object). "Mark start" marks the entrance.
+A boss drops it, someone gives it to you or it is lying around. The quest page says where it comes from, and **Take me to get it** goes there.
 </details>
 
 <details>
@@ -170,9 +176,15 @@ WoW doesn't let addons open a browser or write to the clipboard. The link appear
 Yes. It doesn't touch any protected frame.
 </details>
 
+<details>
+<summary><b>Why doesn't the map open in combat?</b></summary>
+
+The game doesn't let addons open the world map in combat, nor with its gamepad interface. The arrow and the marker still work.
+</details>
+
 ## Compatibility
 
-- **WoW Forever** 1.60.1. It only loads on WoW Forever: `DungeonQuestAtlas_Camelot.toc` (`Camelot` is Forever's game type) and `DungeonQuestAtlas.toc`, an identical copy the CurseForge app needs to detect the addon.
+- **WoW Forever** 1.60.1 and 1.60.2. It only loads on WoW Forever: `DungeonQuestAtlas_Camelot.toc` (`Camelot` is Forever's game type) and `DungeonQuestAtlas.toc`, an identical copy the CurseForge app needs to detect the addon.
 - Optional: TomTom, AtlasLoot, Questie.
 
 ## For addon authors

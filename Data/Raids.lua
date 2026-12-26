@@ -22,8 +22,9 @@ local _, ns = ...
 --   tiene, manda). Sin %: Wowhead aun no lo ha visto caer; probable = true: una sola fuente.
 --   Repasado entero el 13-12-2026 (objetos 278195-280259): % y jefe de Wowhead. The Wild King sale alli
 --   como "Valdrus Blackthorne" (su placa), Time-Lost Battalion como "Vaelorian" y Council of Thorns
---   como "Mave Whisperwind" y "Lady Starsong". Blizzard rehace casi todo el botin de bandas el 14-12. Sus % aun son de pocas muertes.
---   display: el de la tabla de FDJ (STATIC_DISPLAY_IDS), comprobado en CreatureDisplayInfo y
+--   como "Mave Whisperwind" y "Lady Starsong". Repasado otra vez el 26-12-2026, tras los cambios de Blizzard del
+--   14-12: ningun objeto ha cambiado de jefe (cambiaron sus estadisticas); % al dia.
+--   display: comprobado en CreatureDisplayInfo y
 --   CreatureModelData del cliente de Forever (wago.tools, wow_cn_beta): existen todos y su modelo
 --   encaja (Onyxia, arana gigante en Khalith, yeti en Chillhowl, gigante de cristal en Amethrax...).
 --   kind = "trash": lo que sueltan los bichos (y las recetas). lootSource = "classic": el de
@@ -50,7 +51,7 @@ ns.Raids = {
             "Ravus and Darlissa", "Del'lynar Songwood", "Sonya Darkhallow", "Umbrinoth" },
         -- Jefes del cliente (su logro), en ese orden: Chillhowl sustituye a "Deepscar Matriarch" de
         -- la demo de septiembre. El orden de muerte aun no se sabe.
-        -- Tres entradas (guia de Wowhead, 11-12): Monte Hyjal (la misma que da ForeverDungeonJournal 3.0.6),
+        -- Tres entradas (guia de Wowhead, 11-12): Monte Hyjal (la misma que da otra guía),
         -- Cuna del Invierno (Ruinas de Kel'Theril, al sur del lago: Icy Veins y los comentarios de la guia de Wowhead; 52.8, 40.4 es la intendente) y por dentro de Bastion Fauce Negra (sin
         -- coordenadas). La puerta se abre con el Broche de los Guardianes.
         entrance = { mapID = 2482, x = 70.0, y = 62.0 }, -- Monte Hyjal
@@ -59,62 +60,63 @@ ns.Raids = {
         -- Los tres ultimos jefes, tras la puerta de la Prision de Vord'anaar: se abre con el Broche
         -- de los Guardianes (los cinco fragmentos de los primeros jefes + Intricate Filigree de la
         -- intendente de The Watchers, en Honorable). Guias de skycoach, gamingcy y method.gg (11-12) y
-        -- ForeverDungeonJournal 3.0.7; los pasos pueden cambiar. Fragmentos comprobados en Wowhead Forever.
+        -- otra guía; los pasos pueden cambiar. Fragmentos comprobados en Wowhead Forever.
         gate = { faction = 2819, standing = 6, friendly = 5, bosses = { 4, 7, 8, 9 },
             shards = { 277172, 277174, 277179, 277175, 277178 }, statuette = 275985, quest = 97267,
-            brooch = 277136, broochQuest = 97252 }, -- el Broche y su mision (Wowhead Forever; FDJ 3.0.12)
+            brooch = 277136, broochQuest = 97252 }, -- el Broche y su mision (Wowhead Forever; otra guía)
         bosses = {
             { name = "Chillhowl", npcID = 259867, display = 141938, loot = {
-                { 277172, 90.3 }, { 278666, 11.82 }, { 278611, 12.56 }, { 278657, 11.4 }, { 278616, 11.4 },
-                { 278555, 12.88 }, { 278656, 10.62 }, { 278615, 12.65 }, { 278607, 5.31 }, { 279493, 2.95 },
+                { 277172, 91.11 }, { 278666, 11.94 }, { 278611, 12.49 }, { 278657, 11.63 }, { 278616, 11.54 },
+                { 278555, 12.27 }, { 278656, 11.08 }, { 278615, 12.43 }, { 278607, 5.53 }, { 279493, 2.81 },
                 { 18204 },
             } },
             { name = "Khalith the Dreadspinner", npcID = 259902, display = 144154, loot = {
-                { 277174, 89.86 }, { 278942, 11.97 }, { 278939, 11.91 }, { 278936, 11.38 }, { 278660, 11.08 },
-                { 278659, 10.43 }, { 278664, 11.86 }, { 278934, 10.49 }, { 278938, 10.85 }, { 278935, 6.34 },
-                { 279496, 2.49 },
+                { 277174, 90.38 }, { 278942, 11.46 }, { 278939, 11.99 }, { 278936, 10.47 }, { 278660, 11.11 },
+                { 278659, 10.86 }, { 278664, 11.67 }, { 278934, 11 }, { 278938, 11.04 }, { 278935, 6.71 },
+                { 279496, 2.56 },
             } },
             { name = "Amethrax", npcID = 259907, display = 144670, loot = {
-                { 277179, 90.82 }, { 278614, 12.54 }, { 278918, 12.47 }, { 278662, 12.83 }, { 278919, 11.9 },
-                { 278658, 12.83 }, { 278663, 10.32 }, { 278920, 12.11 }, { 278921, 5.3 }, { 278914, 6.31 },
-                { 279494, 2.65 },
+                { 277179, 90.63 }, { 278614, 12.71 }, { 278918, 12.36 }, { 278662, 12.22 }, { 278919, 11.37 },
+                { 278658, 12.44 }, { 278663, 11.33 }, { 278920, 12.49 }, { 278921, 5.17 }, { 278914, 5.98 },
+                { 279494, 2.72 },
             } },
             { name = "Ravus and Darlissa", display = 105317, encounter = "Torment of the Sayaad", loot = {
-                { 279034, 31.9 }, { 279035, 33.19 }, { 279036, 34.91 }, { 278916, 14.69 }, { 278966, 15.51 },
-                { 278965, 14.29 }, { 278556, 12.65 }, { 278969, 10.2 }, { 278964, 9.39 }, { 278967, 8.16 },
-                { 278670, 7.35 }, { 278968, 4.49 }, { 279498, 3.27 },
+                { 279034, 30.98 }, { 279035, 32.78 }, { 279036, 36.24 }, { 278916, 12 }, { 278966, 14.22 },
+                { 278965, 12.35 }, { 278556, 12.59 }, { 278969, 9.21 }, { 278964, 12.12 }, { 278967, 9.79 },
+                { 278670, 9.79 }, { 278968, 5.36 }, { 279498, 2.56 },
             } },
             { name = "Elder Tangleclaw", npcID = 259904, display = 145087, loot = {
-                { 277175, 90.61 }, { 278668, 13.31 }, { 278669, 12.36 }, { 278958, 11.11 }, { 278960, 11.05 },
-                { 278961, 12.24 }, { 278963, 12.36 }, { 278962, 12.06 }, { 278947, 6.42 }, { 278959, 5.35 },
-                { 279497, 2.55 },
+                { 277175, 90.62 }, { 278668, 13.47 }, { 278669, 13.12 }, { 278958, 10.52 }, { 278960, 11.87 },
+                { 278961, 12.12 }, { 278963, 12.26 }, { 278962, 11.09 }, { 278947, 6.29 }, { 278959, 5.3 },
+                { 279497, 2.74 },
             } },
             { name = "Well of Sorrow", npcID = 259866, display = 144287, loot = {
-                { 277178, 80.62 }, { 278661, 13.47 }, { 278933, 11.28 }, { 278929, 13.01 }, { 278930, 10.83 },
-                { 278928, 12.1 }, { 278927, 11.28 }, { 278931, 11.46 }, { 278932, 6.73 }, { 278667, 5.55 },
-                { 279495, 1.91 },
+                { 277178, 79.18 }, { 278661, 13.32 }, { 278933, 12.11 }, { 278929, 11.96 }, { 278930, 12.32 },
+                { 278928, 11.85 }, { 278927, 10.54 }, { 278931, 11.48 }, { 278932, 6.03 }, { 278667, 5.56 },
+                { 279495, 2.57 },
             } },
-            { name = "Del'lynar Songwood", npcID = 259911, display = 142070, loot = { -- solo ForeverDungeonJournal 3.0.13
+            { name = "Del'lynar Songwood", npcID = 259911, display = 142070, loot = { -- solo otra guía
                 { 278943, probable = true }, { 278937, probable = true }, { 278975, probable = true }, { 278941, probable = true }, { 278671, probable = true },
                 { 278940, probable = true }, { 278945, probable = true }, { 278665, probable = true }, { 279499, probable = true },
                 { 278971, probable = true },
             } },
-            { name = "Sonya Darkhallow", npcID = 278397, display = 142071, loot = { -- solo ForeverDungeonJournal 3.0.13
+            { name = "Sonya Darkhallow", npcID = 278397, display = 142071, loot = { -- solo otra guía
                 { 279037, probable = true }, { 279038, probable = true }, { 279039, probable = true }, { 269027, probable = true }, { 278957, probable = true },
                 { 278977, probable = true }, { 278981, probable = true }, { 278976, probable = true }, { 278944, probable = true }, { 278979, probable = true },
                 { 278980, probable = true }, { 278978, probable = true }, { 279503, probable = true }, -- los dos ultimos, 21-12-2026
+                { 278987, probable = true }, -- 26-12-2026 (4.0.2)
             } },
-            -- Opcional, tras Sonya: muerta, se la resucita con un hechizo normal y abre el paso (ForeverDungeonJournal
+            -- Opcional, tras Sonya: muerta, se la resucita con un hechizo normal y abre el paso (otra guía
             -- 3.0.12; PNJ 259913 en Wowhead Forever, demonio). No cuenta para el modo aventura ni para acabar la partida
             { name = "Umbrinoth", npcID = 259913, display = 144614, optional = true, loot = {
-                { 278988, 33.33 }, { 278951, 33.33 }, { 278926, 33.33 }, { 278913, probable = true }, { 278985, probable = true },
-                { 278946, probable = true }, { 278924, probable = true }, { 278923, probable = true }, { 278608, probable = true },
+                { 278988, 23.08 }, { 278951, 15.38 }, { 278926, 15.38 }, { 278913, 15.38 }, { 278985, 7.69 },
+                { 278946, 7.69 }, { 278924, 23.08 }, { 278923, 15.38 }, { 278608, 7.69 },
                 -- 21-12-2026: % de Wowhead Forever; los probables, sin atribuir alli aun
-                { 278970, 66.67 }, { 278973, 66.67 }, { 278986, 33.33 },
+                { 278970, 23.08 }, { 278973, 30.77 }, { 278986, 15.38 },
                 -- 23-12-2026 (% de Wowhead Forever)
-                { 278685, 22.22 }, { 278915, 11.11 }, { 278989, probable = true },
-                { 278922, probable = true }, { 278613, probable = true }, { 278925, probable = true }, { 278917, probable = true },
-                { 278956, probable = true }, { 278655, probable = true }, { 278990, probable = true }, { 280573, probable = true }, { 278678, probable = true },
+                { 278685, 15.38 }, { 278915, 7.69 }, { 278989, 7.69 },
+                { 278922, 15.38 }, { 278613, 15.38 }, { 278925, 15.38 }, { 278917, probable = true },
+                { 278956, probable = true }, { 278655, probable = true }, { 278990, probable = true }, { 280573, probable = true }, { 278678, 7.69 },
             } },
             { name = "Trash", kind = "trash", loot = {
                 { 279311 }, { 279319 }, { 278992 }, { 279511 }, { 279512 },
@@ -137,90 +139,90 @@ ns.Raids = {
             ptBR = "Pico Hyjal", ruRU = "Вершина Хиджала", koKR = "하이잘 정상", zhCN = "海加尔峰", zhTW = "海加爾山之巔" },
         quests = { 93314, 99600, 99602, 98979, 98981, 99004, 99020, 99025, 99019, 99036, 99039, 99042 },
         -- Orden de los encuentros en el guardado de banda del juego (para el progreso de la semana, si un
-        -- nombre no casa) y los encuentros con otro nombre (boss.encounter): ForeverDungeonJournal 3.0.13
+        -- nombre no casa) y los encuentros con otro nombre (boss.encounter): otra guía
         encounterOrder = { "Bandalar", "Old Gloomlurker", "Time-Lost Battalion", "Sylvestris Dusksong", "Anara Chillwind",
             "Elder Minderel", "Tracker Stillwind", "Ancient of Decay", "Gharalis the Abyssal", "Kathris the Haunted",
             "Council of Thorns", "Nythus the Dreambound", "The Wild King" },
-        -- Portal: guia de Wowhead (11-12), cerca de Nordrassil; ForeverDungeonJournal 3.0.6 lo ponia en 85, 33
+        -- Portal: guia de Wowhead (11-12), cerca de Nordrassil; otra guía lo ponia en 85, 33
         entrance = { mapID = 2482, x = 89.0, y = 32.0 }, -- Monte Hyjal
         zone = "hyjal", bossSource = "beta",
         bosses = {
             { name = "Bandalar", npcID = 249790, display = 136071, loot = {
-                { 278214, 12.13 }, { 278204, 12.04 }, { 278207, 11.85 }, { 278208, 11.94 }, { 278206, 12.18 },
-                { 278212, 10.74 }, { 278202, 12.31 }, { 278215, 11.02 }, { 278509, 13.01 }, { 278213, 11.67 },
-                { 278203, 12.27 }, { 278513, 10.32 }, { 278519, 10.74 }, { 278210, 10.79 }, { 278209, 10.65 },
-                { 278211, 6.76 }, { 278205, 6.67 }, { 278496, 2.64 }, { 18202 },
+                { 278214, 11.98 }, { 278204, 11.88 }, { 278207, 11.98 }, { 278208, 12.14 }, { 278206, 12.01 },
+                { 278212, 10.56 }, { 278202, 12.66 }, { 278215, 11.2 }, { 278509, 12.95 }, { 278213, 11.98 },
+                { 278203, 12.01 }, { 278513, 10.98 }, { 278519, 10.43 }, { 278210, 10.95 }, { 278209, 10.46 },
+                { 278211, 6.35 }, { 278205, 6.7 }, { 278496, 2.72 }, { 18202 },
             } },
             { name = "Time-Lost Battalion", display = 136165, loot = {
-                { 278498, 2.26 },
-                { 278264, 12.39 }, { 278267, 11.31 }, { 278269, 9.7 }, { 278260, 10.88 }, { 278258, 11.1 },
-                { 278526, 9.7 }, { 279489, 10.78 }, { 278218, 12.28 }, { 278256, 11.21 }, { 278257, 10.34 },
-                { 278255, 12.82 }, { 278539, 9.59 }, { 278263, 12.07 }, { 278259, 5.5 }, { 278268, 6.03 },
+                { 278498, 2.56 },
+                { 278264, 10.31 }, { 278267, 11.07 }, { 278269, 10.08 }, { 278260, 12 }, { 278258, 10.6 },
+                { 278526, 10.19 }, { 279489, 11.18 }, { 278218, 12.23 }, { 278256, 11.94 }, { 278257, 10.08 },
+                { 278255, 11.36 }, { 278539, 11.24 }, { 278263, 10.95 }, { 278259, 5.65 }, { 278268, 5.94 },
                 { 278254 }, { 278266 }, { 278520 },
             } },
             { name = "Old Gloomlurker", npcID = 250070, display = 140148, loot = {
-                { 278425, 13.82 }, { 278421, 13.7 }, { 278419, 13.01 }, { 278510, 11.46 }, { 278227, 12.14 },
-                { 278418, 11.89 }, { 278514, 13.14 }, { 278420, 12.14 }, { 278417, 11.58 }, { 278413, 11.83 },
-                { 278508, 11.46 }, { 278226, 11.21 }, { 278424, 11.77 }, { 278426, 12.02 }, { 278416, 10.27 },
-                { 278422, 7.04 }, { 278414, 5.6 }, { 278503, 2.86 },
+                { 278425, 14.15 }, { 278421, 13.38 }, { 278419, 12.33 }, { 278510, 12.13 }, { 278227, 12.01 },
+                { 278418, 11.89 }, { 278514, 13.14 }, { 278420, 12.78 }, { 278417, 10.92 }, { 278413, 12.17 },
+                { 278508, 11.29 }, { 278226, 11.49 }, { 278424, 11.53 }, { 278426, 11.89 }, { 278416, 10.72 },
+                { 278422, 6.81 }, { 278414, 5.76 }, { 278503, 3.02 },
             } },
             { name = "Kathris the Haunted", npcID = 250077, display = 136184, loot = {
-                { 279030, 55.12 }, { 279029, 56.16 }, { 279028, 53.96 }, { 278449, 15.18 }, { 278229, 12.19 },
-                { 278474, 14.27 }, { 278453, 15.56 }, { 278450, 14.92 }, { 278445, 15.18 }, { 278505, 3.37 },
-                { 278463, 5.97 },
+                { 279030, 54.62 }, { 279029, 54.08 }, { 279028, 55.03 }, { 278449, 15.25 }, { 278229, 12.39 },
+                { 278474, 15.49 }, { 278453, 15.6 }, { 278450, 13.76 }, { 278445, 14.89 }, { 278505, 3.1 },
+                { 278463, 6.19 },
             } },
             { name = "Elder Minderel", npcID = 253861, display = 138023, encounter = "The Restoration of Ala'ro", loot = {
-                { 278542, 12.54 }, { 278317, 11.62 }, { 278318, 14.07 }, { 278320, 8.87 }, { 278321, 14.98 },
-                { 278322, 9.48 }, { 278541, 10.4 }, { 278312, 15.29 }, { 278319, 10.09 }, { 278480, 10.4 },
-                { 278222, 10.09 }, { 278501, 5.2 }, { 278313, 8.56 }, { 278314, 7.03 }, { 278315, 11.01 },
-                { 278544, 11.01 }, { 278316, 11.01 }, { 278323, 4.89 },
-                { 278223, 9.79 },
+                { 278542, 12.75 }, { 278317, 11.43 }, { 278318, 12.58 }, { 278320, 10.2 }, { 278321, 13.28 },
+                { 278322, 9.76 }, { 278541, 9.59 }, { 278312, 13.81 }, { 278319, 10.11 }, { 278480, 11.87 },
+                { 278222, 10.29 }, { 278501, 3.25 }, { 278313, 10.11 }, { 278314, 5.54 }, { 278315, 10.64 },
+                { 278544, 11.43 }, { 278316, 11.87 }, { 278323, 5.89 },
+                { 278223, 11.43 },
             } },
             { name = "Council of Thorns", display = 136170, loot = { -- display: Mave Whisperwind (250085), Wowhead Forever
-                { 278506, 2.15 }, { 279490, 7.53 },
-                { 278407, 13.98 }, { 279488, 20.22 }, { 278454, 16.85 }, { 278457, 7.87 }, { 278409, 18.28 },
-                { 278447, 11.83 }, { 278443 }, { 278456 }, { 278455, 15.73 }, { 278408, probable = true },
-                { 278411, 11.83 }, { 278458, 13.48 }, { 278460, 10.11 }, { 278522, 10.75 }, { 278392, 9.68 },
-                { 278446, 7.53 }, { 278459, 5.62 },
+                { 278506, 2.83 }, { 279490, 10.2 },
+                { 278407, 9.92 }, { 279488, 18.29 }, { 278454, 15.24 }, { 278457, 10.98 }, { 278409, 14.45 },
+                { 278447, 10.48 }, { 278443 }, { 278456 }, { 278455, 16.46 },
+                { 278411, 11.61 }, { 278458, 12.5 }, { 278460, 10.37 }, { 278522, 13.31 }, { 278392, 10.2 },
+                { 278446, 6.8 }, { 278459, 5.18 },
             } },
             { name = "The Wild King", npcID = 256409, display = 139553, loot = {
-                { 278488, 3.12 },
-                { 291869, 43.75 }, { 278427, 14.06 }, { 278481, 19.53 }, { 279482, 14.06 }, { 280207, 8.59 },
-                { 279026 }, { 279025 }, { 279024 }, { 280213 }, { 278477 }, { 278487, 46.88 },
-                { 278478, 18.75 }, { 280210, 16.41 }, { 280208, 14.84 }, { 280211, 10.94 }, { 280209, 9.38 },
-                { 278486, 9.38 }, { 280205, 5.47 }, { 278495, 3.91 }, { 280212, 3.91 }, { 280603, 0.78 },
+                { 278488, 3.31 },
+                { 291869, 47.41 }, { 278427, 13.25 }, { 278481, 15.11 }, { 279482, 17.39 }, { 280207, 13.25 },
+                { 279026 }, { 279025 }, { 279024 }, { 280213 }, { 278477 }, { 278487, 46.38 },
+                { 278478, 16.56 }, { 280210, 13.46 }, { 280208, 12.84 }, { 280211, 11.18 }, { 280209, 10.14 },
+                { 278486, 10.35 }, { 280205, 12.01 }, { 278495, 5.59 }, { 280212, 4.35 }, { 280603, 0.62 },
             } },
             { name = "Ancient of Decay", npcID = 250076, display = 137771, loot = {
-                { 279486, 12.91 }, { 278216, 11.49 }, { 278240, 11.29 }, { 278511, 11.16 }, { 278253, 11.1 },
-                { 278236, 11.68 }, { 279484, 10.25 }, { 278237, 12.52 }, { 278238, 10.71 }, { 278247, 10.45 },
-                { 278250, 9.99 }, { 278217, 10.58 }, { 278270, 10.77 }, { 278271, 10.64 }, { 279485, 11.23 },
-                { 278239, 6.94 }, { 278248, 5.84 }, { 278251, 11.62 }, { 278497, 2.99 }, { 272403 },
+                { 279486, 12.03 }, { 278216, 12.27 }, { 278240, 11.21 }, { 278511, 11.17 }, { 278253, 10.76 },
+                { 278236, 12.11 }, { 279484, 9.58 }, { 278237, 12.19 }, { 278238, 10.8 }, { 278247, 10.93 },
+                { 278250, 10.76 }, { 278217, 11.09 }, { 278270, 10.76 }, { 278271, 11.09 }, { 279485, 12.07 },
+                { 278239, 6.32 }, { 278248, 5.58 }, { 278251, 11.5 }, { 278497, 2.73 },
             } },
             { name = "Sylvestris Dusksong", npcID = 257638, display = 140306, encounter = "Sylvestris and Stormwraith", loot = {
-                { 278499, 3.69 },
-                { 278546, 12.79 }, { 278274, 11.29 }, { 278547, 11.41 }, { 278278, 14.86 }, { 278296, 10.71 },
-                { 278275, 12.56 }, { 278280, 13.02 }, { 278298, 9.45 }, { 278272, 13.02 }, { 278277, 10.48 },
-                { 278294, 10.48 }, { 278537, 10.48 }, { 278295, 11.75 }, { 278220, 10.83 }, { 278297, 4.95 },
-                { 278273, 6.45 }, { 278219, 12.21 }, { 18203 },
+                { 278499, 3.11 },
+                { 278546, 12.08 }, { 278274, 10.7 }, { 278547, 11.27 }, { 278278, 13.92 }, { 278296, 9.72 },
+                { 278275, 12.19 }, { 278280, 13.8 }, { 278298, 9.37 }, { 278272, 13.74 }, { 278277, 10.93 },
+                { 278294, 11.39 }, { 278537, 10.06 }, { 278295, 11.96 }, { 278220, 11.16 }, { 278297, 5.58 },
+                { 278273, 6.73 }, { 278219, 12.13 }, { 18203 },
             } },
             { name = "Gharalis the Abyssal", npcID = 250075, display = 138177, loot = {
-                { 279492, 12.46 }, { 278435, 14.95 }, { 280206, 17.08 }, { 278438, 11.39 }, { 278442, 12.1 },
-                { 278433, 8.19 }, { 278430, 8.9 }, { 278439, 9.61 }, { 278440, 9.25 }, { 278228, 8.54 },
-                { 278434, 9.25 }, { 278428, 9.25 }, { 278545, 11.74 }, { 279491, 12.1 }, { 278432, 11.74 },
-                { 278431, 16.73 }, { 278436, 5.69 }, { 278504, 3.2 }, { 278441 },
+                { 279492, 11.86 }, { 278435, 12.71 }, { 280206, 14.62 }, { 278438, 12.08 }, { 278442, 13.77 },
+                { 278433, 6.99 }, { 278430, 10.59 }, { 278439, 9.75 }, { 278440, 7.63 }, { 278228, 8.05 },
+                { 278434, 11.65 }, { 278428, 10.17 }, { 278545, 12.5 }, { 279491, 13.35 }, { 278432, 14.41 },
+                { 278431, 15.04 }, { 278436, 4.87 }, { 278504, 3.6 },
             } },
             { name = "Anara Chillwind", npcID = 249787, display = 136065, encounter = "Priestess of the Eclipse", loot = {
-                { 278304, 15.35 }, { 278303, 12.39 }, { 278221, 10.42 }, { 278309, 11.27 }, { 278305, 11.13 },
-                { 278300, 12.68 }, { 278310, 12.11 }, { 278306, 10.85 }, { 278299, 11.27 }, { 278311, 11.97 },
-                { 278538, 11.13 }, { 278307, 9.58 }, { 278302, 10.99 }, { 279487, 9.86 }, { 278524, 12.82 },
-                { 278301, 5.63 }, { 278500, 2.54 }, { 278308, 5.92 },
-                { 278540, 6.34 },
+                { 278304, 13.9 }, { 278303, 11.6 }, { 278221, 11.27 }, { 278309, 11.08 }, { 278305, 11.08 },
+                { 278300, 11.34 }, { 278310, 11.6 }, { 278306, 11.85 }, { 278299, 12.56 }, { 278311, 11.72 },
+                { 278538, 11.27 }, { 278307, 10.19 }, { 278302, 11.85 }, { 279487, 9.8 }, { 278524, 13.26 },
+                { 278301, 5.7 }, { 278500, 2.63 }, { 278308, 6.02 },
+                { 278540, 5.57 },
             } },
             { name = "Tracker Stillwind", npcID = 250074, display = 136167, loot = {
-                { 278502, 2.96 },
-                { 279042, 53.7 }, { 278412, 14.44 }, { 279041, 49.63 }, { 279040, 55.56 }, { 278390, 11.85 },
-                { 278389, 18.89 }, { 278410, 14.44 }, { 278224, 10.37 }, { 278451, 12.22 }, { 16665, probable = true },
-                { 278393, 8.52 },
+                { 278502, 2.13 },
+                { 279042, 54.44 }, { 278412, 14.79 }, { 279041, 52.4 }, { 279040, 52.59 }, { 278390, 13.96 },
+                { 278389, 16.45 }, { 278410, 15.34 }, { 278224, 11.83 }, { 278451, 13.86 }, { 16665, probable = true },
+                { 278393, 6.01 },
             } },
             -- modelZoom: el cliente lo escala x8,5 y su caja deja el encuadre pequeno
             { name = "Nythus the Dreambound", npcID = 250078, display = 137726, modelZoom = 0.6, modelShift = { 0.35, 0.3 }, loot = {
@@ -228,6 +230,9 @@ ns.Raids = {
                 { 278405 }, { 278429 }, { 278475 }, { 278473 }, { 278394 },
                 { 278464 }, { 278395 }, { 278461 }, { 266151, probable = true }, -- la rama de Taldramir
                 { 278444, probable = true }, { 278476, probable = true }, { 278448, probable = true },
+                -- 26-12-2026. Los dos ultimos estaban en el Consejo y en Gharalis: con
+                -- cientos de muertes suyas en Wowhead Forever, si los soltaran ya tendrian %
+                { 278452, probable = true }, { 278408, probable = true }, { 278441, probable = true },
             } },
             { name = "Trash", kind = "trash", loot = {
                 { 279516, probable = true }, { 279514, probable = true }, { 266436, probable = true },
@@ -248,11 +253,11 @@ ns.Raids = {
         -- Portal: AreaTrigger 2848 (wago.tools, wow_classic_era) pasado a la zona con UiMapAssignment
         entrance = { mapID = 1445, x = 52.9, y = 78.2 },
         bosses = { { name = "Onyxia", npcID = 10184, display = 8570, level = 63, loot = {
-                { 17966, 72.57 }, { 279032, 61.97 }, { 279033, 57.16 }, { 279031, 57.81 }, { 18422, 42.84 },
-                { 18423, 38.8 }, { 18705, 23.5 }, { 228165, 9.4 }, { 278549, 10.82 }, { 278551, 9.73 },
-                { 278550, 9.29 }, { 228162, 8.63 }, { 18205, 9.51 }, { 17067, 9.62 }, { 278548, 7.98 },
-                { 228166, 10.16 }, { 278552, 9.4 }, { 17064, 11.15 }, { 278553, 8.52 }, { 17078, 7.65 },
-                { 18813, 8.52 }, { 17068, 4.15 }, { 279047, 2.84 }, { 17075, 5.36 }, { 15410, 0.44 },
+                { 17966, 74.68 }, { 279032, 61.1 }, { 279033, 58.32 }, { 279031, 58.39 }, { 18422, 44.17 },
+                { 18423, 38.26 }, { 18705, 23.5 }, { 228165, 9.82 }, { 278549, 10.38 }, { 278551, 9.46 },
+                { 278550, 9.17 }, { 228162, 9.25 }, { 18205, 9.39 }, { 17067, 10.03 }, { 278548, 9.17 },
+                { 228166, 10.31 }, { 278552, 10.03 }, { 17064, 10.03 }, { 278553, 8.25 }, { 17078, 8.32 },
+                { 18813, 8.82 }, { 17068, 4.27 }, { 279047, 3.06 }, { 17075, 4.69 }, { 15410, 0.71 },
                 { 21106 }, { 22891 }, { 22890 }, { 21108 },
             } } },
         -- Cadena de Classic (guia de Wowhead Classic); las 30 misiones existen en
@@ -285,15 +290,6 @@ ns.Legendaries = {
 ns.Upcoming = {
     { season = "spring2027", raids = { 10, 20 }, dungeons = 2 },
     { season = "summer2027", raids = { "revamp", "new" }, dungeons = 2 },
-}
-
--- Novedades de Viajes: lo destacado en la aplicacion de Battle.net (07-11-2026).
--- title / text: claves de L; article: noticia de news.blizzard.com (clic: su direccion
--- para copiarla); ends: dia en que deja de salir (y %s de text, si lo lleva).
-ns.News = {
-    { title = "NEWS_DROP", text = "NEWS_DROP_TEXT", article = 24317678, ends = "2026-11-13" },
-    { title = "NEWS_GUIDE", text = "NEWS_GUIDE_TEXT", article = 24315821 },
-    { title = "NEWS_ARMORY", text = "NEWS_ARMORY_TEXT" },
 }
 
 -- Misiones de la cadena de Onyxia y sus PNJ de inicio: Wowhead Forever (12-10-2026,
@@ -331,19 +327,19 @@ local attuneQuests = {
     [6601] = { name = "Ascension...", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10321" } },
     [6602] = { name = "Blood of the Black Dragon Champion", level = 60, minLevel = 55, faction = "Horde", starts = { "npc:10182" } },
     -- Barrow Deeps: la estatuilla que sueltan sus bichos (Wowhead Forever: empieza la mision; entrega,
-    -- ForeverDungeonJournal 3.0.7). +1500 con The Watchers, una vez.
+    -- otra guía). +1500 con The Watchers, una vez.
     [97267] = { name = "Unsullied Owl Statuette", level = 60, minLevel = 60, faction = "Both", starts = { "item:275985" },
         ends = { "name:Thera Duskwhisper" }, repGain = { 2819, 1500 } },
     [97235] = { name = "A Ring of Gems", level = 60, minLevel = 60, faction = "Both", rep = { 2819, 5 }, need = { { 12655, 8 } },
         choice = { 275968, 275969, 275970, 275971 }, starts = { "name:Nelanna Keeneye" }, ends = { "name:Nelanna Keeneye" } },
     -- Cima Hyjal: Jereman, dentro (tras Bandalar; la ultima, junto a Nythus)
     [93314] = { name = "The Gods of the Summit", level = 60, minLevel = 60, faction = "Both", chain = { 93314, 99600, 99602 },
-        starts = { "name:Jereman" }, repGain = { 2765, 200 } },
+        starts = { "name:Jereman" }, ends = { "name:Jereman" }, repGain = { 2765, 200 } },
     [99600] = { name = "The Darkness Below", level = 60, minLevel = 60, faction = "Both", chain = { 93314, 99600, 99602 },
-        starts = { "name:Jereman" } },
+        starts = { "name:Jereman" }, ends = { "name:Jereman" } },
     [99602] = { name = "The Wild King Must Die", level = 60, minLevel = 60, faction = "Both", chain = { 93314, 99600, 99602 },
-        starts = { "name:Jereman" }, rewards = { 294110 }, repGain = { 2765, 200 } }, -- Big Bauble Bag (FDJ 3.0.12; Wowhead Forever)
-    -- Cabeza de Onyxia (Wowhead Forever; recompensas de ForeverDungeonJournal 3.0.10)
+        starts = { "name:Jereman" }, ends = { "name:Jereman" }, rewards = { 294110 }, repGain = { 2765, 200 } }, -- Big Bauble Bag (Wowhead Forever)
+    -- Cabeza de Onyxia (Wowhead Forever; recompensas de otra guía)
     [7495] = { name = "Victory for the Alliance", level = 60, minLevel = 60, faction = "Alliance", starts = { "item:18423" },
         ends = { "npc:1748" }, choice = { 18406, 18403, 18404 }, repGain = { 72, 200 } },
     [7490] = { name = "Victory for the Horde", level = 60, minLevel = 60, faction = "Horde", starts = { "item:18422" },
@@ -373,7 +369,7 @@ local attuneQuests = {
         need = { { 279041, 1 }, { 285960, 1 }, { 285962, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
     [99036] = { name = "The Path of Frost", level = 60, minLevel = 60, faction = "Both", classes = { "WARRIOR", "SHAMAN", "WARLOCK" },
         need = { { 279042, 1 }, { 285960, 1 }, { 285962, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
-    -- Wowhead Forever (20-12) da una sola mision por grupo de clases: las otras ID de ForeverDungeonJournal
+    -- Wowhead Forever (20-12) da una sola mision por grupo de clases: las otras ID de otra guía
     -- 3.0.12 (una por clase) dan 404 alli y no se ponen.
     [99019] = { name = "Heart of Flesh, Heart of Stone", level = 60, minLevel = 60, faction = "Both", classes = { "WARRIOR", "SHAMAN", "WARLOCK" },
         need = { { 279026, 1 }, { 285951, 1 }, { 285952, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
@@ -390,11 +386,11 @@ local attuneQuests = {
     [99027] = { name = "A Kingly Tribute", level = 60, minLevel = 60, faction = "Both", classes = { "WARRIOR", "SHAMAN", "WARLOCK" },
         need = { { 279039, 1 }, { 285953, 1 } }, starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
     -- Barrow Deeps: el Broche de los Guardianes (abre la puerta de Vord'anaar) y la guja de Sonya mejorada
-    -- (Wowhead Forever; quien las da y la recompensa, ForeverDungeonJournal 3.0.12; la entrega de la guja aun no se sabe)
+    -- (Wowhead Forever; quien las da y la recompensa, otra guía; la entrega de la guja aun no se sabe)
     [97252] = { name = "Secret of the Barrow Deeps", level = 60, minLevel = 60, faction = "Both", rewards = { 277136 },
         starts = { "name:Thera Duskwhisper" }, ends = { "name:Thera Duskwhisper" } },
     [97273] = { name = "The Darkened Glaive", level = 60, minLevel = 60, faction = "Both", need = { { 269027, 1 } },
-        rewards = { 276786 }, warn = "QUEST_WARN_GLAIVE", warnArgs = { "item:269027" }, starts = { "name:Maerion Thaelemaches" } },
+        rewards = { 276786 }, warn = "QUEST_WARN_GLAIVE", warnArgs = { "item:269027" }, starts = { "name:Maerion Thaelemaches" }, ends = { "name:Maerion Thaelemaches" } },
     -- El cuerno invoca a Loren contra Umbrinoth (Wowhead Forever); PNJ, recompensa y Tier 1 entero, sin confirmar
     [92545] = { name = "Ravenlock's Quest", level = 60, minLevel = 60, faction = "Both", rewards = { 286014 },
         warn = "QUEST_WARN_FULL_TIER1", starts = { "name:Loren Ravenlock" }, ends = { "name:Loren Ravenlock" } },
@@ -422,13 +418,13 @@ local attuneQuests = {
     [5511] = { name = "The Key to Scholomance", level = 60, minLevel = 55, faction = "Horde", rewards = { 13704 }, starts = { "npc:11057" }, ends = { "npc:11057" } },
 }
 local attunePlaces = {
-    ["item:275985"] = { itemID = 275985 },
-    ["item:18423"] = { itemID = 18423 },
-    ["item:18422"] = { itemID = 18422 },
+    ["item:275985"] = { itemID = 275985, inside = true, dungeon = "BARROW" },
+    ["item:18423"] = { itemID = 18423, inside = true, dungeon = "ONYXIA" },
+    ["item:18422"] = { itemID = 18422, inside = true, dungeon = "ONYXIA" },
     ["name:Nelanna Keeneye"] = { npcID = 266861, name = "Nelanna Keeneye", mapID = 1452, x = 52.8, y = 40.4 },
     ["name:Loren Ravenlock"] = { npcID = 268044, name = "Loren Ravenlock", mapID = 2482, x = 68.6, y = 47.6 },
-    ["name:Jereman"] = { name = "Jereman", inside = true },
-    ["name:Maerion Thaelemaches"] = { name = "Maerion Thaelemaches", mapID = 2482, x = 63.3, y = 25.9 }, -- Dae'gun (FDJ 3.0.12)
+    ["name:Jereman"] = { name = "Jereman", inside = true, dungeon = "HYJAL" },
+    ["name:Maerion Thaelemaches"] = { name = "Maerion Thaelemaches", mapID = 2482, x = 63.3, y = 25.9 }, -- Dae'gun
     ["name:Thera Duskwhisper"] = { npcID = 268606, name = "Thera Duskwhisper", mapID = 1452, x = 52.9, y = 40.4 },
     -- Scholomance: aparicion de AzerothCore (creature.sql) pasada a la zona con UiMapAssignment
     ["npc:10837"] = { npcID = 10837, name = "High Executor Derrington", mapID = 1422, x = 26.5, y = 56.0 },

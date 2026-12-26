@@ -1,838 +1,282 @@
 local ADDON_NAME, ns = ...
-local L = ns.L
+local L, K = ns.L, ns.Kit
 
 -- ==========================================
 -- OPCIONES
 -- ==========================================
--- Raiz "Acerca de" (UI/About.lua) y, colgando de ella, "General": panel propio
--- con la plantilla de todos los addons de Pirson.
+-- Siete páginas. Cada opción es una placa: cómo se llama, qué hace y su casilla; marcada es que se ve o que lo hace, así
+-- que a las que se guardan al revés (hideCompleted, trackerNever...) se les da la vuelta aquí. Se escriben una vez
+-- (PAGES) y salen en dos sitios:
+--   en la ventana, la sección Opciones: también en combate y con mando, cuando el juego no deja abrir las suyas;
+--   en Opciones > AddOns del juego, colgadas de "Acerca de" (UI/About.lua), con la plantilla de los addons de Pirson.
 
 local HEADER = "|cffC47FF3"
-local X = 16
-local general, tracker, adventure
+local floor, max, min = math.floor, math.max, math.min
 
-local function Header(panel, y, text)
-    local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    fs:SetPoint("TOPLEFT", X, y)
-    fs:SetText(HEADER .. text .. "|r")
+local hosts = {}   -- los lienzos de las Opciones del juego
+local category = {} -- y su subcategoría: [página]
+local function Changed()
+    ns.RefreshUI()
+    for _, h in ipairs(hosts) do if h:IsVisible() then h:Paint() end end
 end
 
-local function Separator(panel, y)
-    local line = panel:CreateTexture(nil, "ARTWORK")
-    line:SetColorTexture(1, 1, 1, 0.1)
-    line:SetSize(580, 1)
-    line:SetPoint("TOPLEFT", X, y)
+-- Lo que hay que repintar al cambiar cada una
+local AFTER = { scale = "ApplyScale", pinSize = "ApplyPinSize", mapEntrances = "RefreshMapPins", mapEntrancesContinent = "RefreshMapPins",
+    entranceSize = "RefreshMapPins", worldMapPlan = "ApplyWorldMapPlan", mapQuests = "RefreshPlans", mapBossScale = "RefreshPlans",
+    trackerNever = "RefreshRunTracker", trackerSolo = "RefreshRunTracker", trackerHideTime = "RefreshRunTracker",
+    trackerHideXP = "RefreshRunTracker", trackerHideGold = "RefreshRunTracker", trackerHideBosses = "RefreshRunTracker",
+    rareGlow = "RefreshRunTracker", threatPlates = "UpdateThreat", threatList = "UpdateThreat", threatListScale = "UpdateThreat",
+    threatPlateAt = "UpdateThreat", threatListAt = "UpdateThreat" }
+local function Put(key, value)
+    ns.db[key] = value
+    if AFTER[key] then ns[AFTER[key]]() end
+    Changed()
 end
 
-local function TomTomLoaded()
-    return C_AddOns.IsAddOnLoaded("TomTom") and true or false
+-- ------------------------------------------
+-- Tipos de fila
+-- ------------------------------------------
+-- { kind = "opt", key, title, text, on (casilla: nil si no lleva), radio, go (lleva a algo: flecha), run, off (depende de otra
+-- que está apagada), lit (la que se buscó), sample = { textura, tamaño, atlas } }
+-- control: lo que va debajo del texto = { h, new(f), set(f, r) }. dx: sangría de las que dependen de la de arriba
+local function Option(control, dx)
+    dx = dx or 0
+    local function Left(r) return dx + (r.on ~= nil and 40 or 14) end
+    local function Room(r, w) return w - Left(r) - (r.sample and 68 or r.pick and 200 or r.go and 36 or 12) end
+    return { button = true, gap = K.GAP, h = function(r, w)
+        local text = K.TextHeight(r.title, 13, Room(r, w)) + (r.text and 3 + K.TextHeight(r.text, 12, Room(r, w)) or 0) + 18
+        return max(r.sample and 66 or 38, text) + (control and control.h + 6 or 0)
+    end, new = function(f)
+        K.RowSkin(f, dx)
+        f.box, f.tick = K.Atlas(f, "checkbox-minimal", 24, 23), K.Atlas(f, "checkmark-minimal", 24, 23, "ARTWORK", 2)
+        f.box:SetPoint("TOPLEFT", dx + 9, -7)
+        f.tick:SetPoint("CENTER", f.box)
+        f.title, f.text = K.Text(f, 13, "gold"), K.Text(f, 12, "soft")
+        f.text:SetPoint("TOPLEFT", f.title, "BOTTOMLEFT", 0, -3)
+        f.go = K.Icon(f, "right", 20, 20)
+        f.go:SetPoint("RIGHT", -9, 0)
+        f.sample = f:CreateTexture(nil, "ARTWORK")
+        f.sample:SetPoint("CENTER", f, "TOPRIGHT", -36, -33)
+        if control then control.new(f, dx) end
+        f:SetScript("OnClick", function(self) K.Click(); self.row.run() end)
+    end, set = function(f, r)
+        f:SetOn(r.lit)
+        f:SetEnabled(r.run ~= nil and not r.off)
+        -- Apagada porque depende de otra: se atenúa lo de dentro y no la placa, que sobre el papel claro dejaría de leerse
+        for _, part in ipairs({ f.box, f.tick, f.sample, f:GetChildren() }) do part:SetAlpha(r.off and 0.4 or 1) end
+        f.text:SetAlpha(r.off and 0.7 or 1)
+        f.box:SetShown(r.on ~= nil)
+        f.tick:SetShown(r.on or false)
+        if r.on ~= nil then
+            f.box:SetAtlas(r.radio and "common-radiobutton-circle" or "checkbox-minimal")
+            f.tick:SetAtlas(r.radio and "common-radiobutton-dot" or "checkmark-minimal")
+            local size = r.radio and 18 or 24
+            f.box:SetSize(size, size - (r.radio and 0 or 1))
+            f.tick:SetSize(r.radio and 10 or 24, r.radio and 10 or 23)
+            f.box:SetPoint("TOPLEFT", dx + (r.radio and 12 or 9), r.radio and -9 or -6)
+        end
+        K.Ink(f.title, r.off and "Q0" or r.on == false and "soft" or "gold")
+        f.title:SetPoint("TOPLEFT", Left(r), -9)
+        f.title:SetWidth(Room(r, f:GetWidth()))
+        f.title:SetText(r.title)
+        f.text:SetWidth(Room(r, f:GetWidth()))
+        f.text:SetText(r.text or "")
+        f.go:SetShown(r.go or false)
+        f.sample:SetShown(r.sample ~= nil)
+        if r.sample then
+            if r.sample[3] then f.sample:SetAtlas(r.sample[1]) else f.sample:SetTexture(r.sample[1]); f.sample:SetTexCoord(0, 1, 0, 1) end
+            f.sample:SetSize(r.sample[2], r.sample[2])
+        end
+        if control then control.set(f, r) end
+    end }
 end
 
-local function CreateGeneral()
-    local db = ns.db
-    local panel = CreateFrame("Frame")
-    panel:Hide() -- nace oculto: si no, el Show() al abrir la categoria no dispara OnShow
-    local widgets = {}
-
-    -- get/set opcionales para las opciones que no son un booleano de db
-    local function Checkbox(key, label, tooltip, y, onChange, get, set)
-        local cb = CreateFrame("CheckButton", "DungeonQuestAtlas_" .. key, panel, "InterfaceOptionsCheckButtonTemplate")
-        cb:SetPoint("TOPLEFT", X, y)
-        _G[cb:GetName() .. "Text"]:SetText(label)
-        get = get or function() return db[key] end
-        set = set or function(v) db[key] = v end
-        cb:SetScript("OnClick", function(self)
-            set(self:GetChecked() and true or false)
-            if onChange then onChange() end
-        end)
-        ns.AddTooltip(cb, tooltip)
-        cb.Refresh = function(self) self:SetChecked(get()) end
-        widgets[#widgets + 1] = cb
-        return cb
+-- Deslizador con flechas: { value, min, max, step, format(valor), put(valor), late = se aplica al soltarlo }
+local SLIDER = { h = 22, new = function(f, dx)
+    local s = CreateFrame("Slider", nil, f, "MinimalSliderTemplate")
+    s:SetPoint("BOTTOMLEFT", dx + 30, 9)
+    s:SetSize(170, 19)
+    s:SetObeyStepOnDrag(true)
+    f.slider = s
+    f.value = K.Line1(f, 13, "white")
+    f.value:SetPoint("LEFT", s, "RIGHT", 26, 0)
+    local function Snap(v) return floor(max(f.row.min, min(f.row.max, v)) / f.row.step + 0.5) * f.row.step end
+    local function Apply(v) if math.abs(v - f.row.value) > 1e-6 then f.row.put(v) end end
+    for i, dir in ipairs({ -1, 1 }) do
+        local b = K.IconButton(f, i == 1 and "Minimal_SliderBar_Button_Left" or "Minimal_SliderBar_Button_Right", 11, 19, nil, function() Apply(Snap(f.row.value + dir * f.row.step)) end)
+        b:SetPoint(i == 1 and "RIGHT" or "LEFT", s, i == 1 and "LEFT" or "RIGHT", 5 * dir, 0)
+        b.padSkip = true -- con mando, izquierda y derecha mueven el deslizador
+        f[i] = b
     end
-
-    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", X, -16)
-    title:SetText(L.OPTIONS_TITLE)
-
-    local logo = panel:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(110, 110)
-    logo:SetPoint("TOPRIGHT", -38, -5)
-    logo:SetTexture(ns.LOGO)
-
-    local version = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    version:SetPoint("TOP", logo, "BOTTOM", 0, -2)
-    version:SetText("v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
-
-    -- Ventana -----------------------------------------------------------------
-    Header(panel, -56, L.HEADER_WINDOW)
-    Checkbox("hideCompleted", L.HIDE_COMPLETED, L.HIDE_COMPLETED_TOOLTIP, -78, ns.RefreshUI)
-    Checkbox("autoFaction", L.AUTO_FACTION, L.AUTO_FACTION_TOOLTIP, -104)
-    Checkbox("hideOtherClasses", L.HIDE_OTHER_CLASSES, L.HIDE_OTHER_CLASSES_TOOLTIP, -130, ns.RefreshUI)
-    -- A la derecha, arriba: el tema de la ventana (UI/Theme.lua); el boton de la barra del titulo hace lo mismo
-    Checkbox("theme", L.THEME_DARK, L.THEME_TOOLTIP, -78, nil,
-        function() return ns.IsDarkTheme() end, function(v) ns.SetTheme(v and "dark" or "light") end)
-        :SetPoint("TOPLEFT", X + 300, -78)
-    Checkbox("completedLast", L.COMPLETED_LAST, L.COMPLETED_LAST_TOOLTIP, -104, ns.RefreshUI)
-        :SetPoint("TOPLEFT", X + 300, -104)
-    -- Por personaje (UI/JournalMode.lua); a la derecha, bajo el logo
-    Checkbox("journalMode", L.RPG_OPTION, L.RPG_OPTION_TOOLTIP, -130, nil,
-        function() return ns.IsRPGMode() end, function(v) ns.SetJournalMode(v and "rpg" or "full") end)
-        :SetPoint("TOPLEFT", X + 300, -130)
-
-    -- "Etiqueta: valor", con el minimo y el maximo debajo
-    local function Slider(key, label, tooltip, y, min, max, step, format, onChange)
-        local name = "DungeonQuestAtlas_" .. key
-        local slider = CreateFrame("Slider", name, panel, "OptionsSliderTemplate")
-        slider:SetPoint("TOPLEFT", X + 10, y)
-        slider:SetWidth(400)
-        slider:SetMinMaxValues(min, max)
-        slider:SetValueStep(step)
-        slider:SetObeyStepOnDrag(true)
-        _G[name .. "Low"]:SetText(format(min))
-        _G[name .. "High"]:SetText(format(max))
-        local function Label() _G[name .. "Text"]:SetText(label .. ": " .. format(db[key])) end
-        slider:SetScript("OnValueChanged", function(_, value)
-            value = math.floor(value / step + 0.5) * step
-            if value == db[key] then return end
-            db[key] = value
-            Label()
-            onChange()
-        end)
-        ns.AddTooltip(slider, tooltip)
-        slider.Refresh = function(self)
-            self:SetValue(db[key])
-            Label()
-        end
-        widgets[#widgets + 1] = slider
-        return slider
-    end
-
-    Slider("scale", L.SCALE, L.SCALE_TOOLTIP .. "\n" .. L.RESIZE_HINT, -179, ns.SCALE_MIN, ns.SCALE_MAX, 0.05,
-        function(v) return ("%d%%"):format(math.floor(v * 100 + 0.5)) end, ns.ApplyScale):SetWidth(270)
-    -- A su derecha: comparar con lo equipado sin pulsar Mayus (UI/Items.lua)
-    Checkbox("autoCompare", L.AUTO_COMPARE, L.AUTO_COMPARE_TOOLTIP, -168):SetPoint("TOPLEFT", X + 300, -168)
-    Checkbox("pickupGlow", L.PICKUP_GLOW, L.PICKUP_GLOW_TOOLTIP, -190, ns.RefreshUI):SetPoint("TOPLEFT", X + 300, -190)
-    Separator(panel, -214)
-
-    -- Mapa y enlaces ------------------------------------------------------------
-    Header(panel, -229, L.HEADER_MAP)
-    Checkbox("minimap", L.SHOW_MINIMAP, L.SHOW_MINIMAP_TOOLTIP, -251, ns.UpdateMinimapButton,
-        function() return not db.minimap.hide end, function(v) db.minimap.hide = not v end)
-    Checkbox("chainGuide", L.CHAIN_GUIDE, L.CHAIN_GUIDE_TOOLTIP, -277)
-    -- Debajo, en la izquierda: a la derecha pisaba el logo
-    Checkbox("worldMapPlan", L.WORLD_MAP_PLAN, L.WORLD_MAP_PLAN_TOOLTIP, -303, ns.ApplyWorldMapPlan)
-    -- A su derecha, bajo las entradas: el origen en el tooltip de los objetos (UI/ItemSource.lua)
-    Checkbox("itemSourceTip", L.ITEM_SOURCE_TIP, L.ITEM_SOURCE_TIP_TOOLTIP, -303):SetPoint("TOPLEFT", X + 300, -303)
-    -- Debajo del idioma de la ventana: misiones de mazmorra en morado (UI/DungeonQuestMarks.lua)
-    Checkbox("dungeonQuestMarks", L.DUNGEON_QUEST_MARKS, L.DUNGEON_QUEST_MARKS_TOOLTIP, -369):SetPoint("TOPLEFT", X + 300, -369)
-    -- Entradas en zonas y en continentes, a la derecha: abajo ya no cabe nada.
-    -- Las mismas que el boton del mapa del mundo (clic derecho y clic).
-    local entranceSize -- atenuado si no hay entradas en ningun mapa
-    local function EntrancesChanged()
-        ns.RefreshMapPins()
-        entranceSize:Refresh()
-    end
-    Checkbox("mapEntrances", L.MAP_ENTRANCES, L.MAP_ENTRANCES_TOOLTIP, -251, EntrancesChanged)
-        :SetPoint("TOPLEFT", X + 300, -251)
-    Checkbox("mapEntrancesContinent", L.MAP_ENTRANCES_CONTINENT, L.MAP_ENTRANCES_CONTINENT_TOOLTIP, -277,
-        EntrancesChanged):SetPoint("TOPLEFT", X + 300, -277)
-    -- Desplegable con etiqueta a la izquierda: options = { { valor, texto }, ... }
-    local function Dropdown(key, label, tooltip, y, options, onChange)
-        local fs = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        fs:SetPoint("TOPLEFT", X + 4, y)
-        fs:SetText(label)
-        local dd = CreateFrame("Frame", "DungeonQuestAtlas_" .. key, panel, "UIDropDownMenuTemplate")
-        dd:SetPoint("LEFT", fs, "RIGHT", 0, -2)
-        UIDropDownMenu_SetWidth(dd, 200)
-        ns.AddTooltip(dd, tooltip)
-        local function Text()
-            for _, o in ipairs(options) do if o[1] == db[key] then return o[2] end end
-        end
-        UIDropDownMenu_Initialize(dd, function()
-            for _, o in ipairs(options) do
-                local info = UIDropDownMenu_CreateInfo()
-                info.text = o[2]
-                info.checked = db[key] == o[1]
-                info.disabled = o.disabled and o.disabled()
-                info.func = function()
-                    db[key] = o[1]
-                    UIDropDownMenu_SetText(dd, o[2])
-                    if onChange then onChange(o[1]) end
-                end
-                UIDropDownMenu_AddButton(info)
-            end
-        end)
-        dd.Refresh = function(self) UIDropDownMenu_SetText(self, Text()) end
-        widgets[#widgets + 1] = dd
-        return dd
-    end
-
-    -- Sin TomTom cargado, su opcion sale desactivada en la lista
-    Dropdown("waypointMode", L.GUIDE, L.GUIDE_TOOLTIP, -337, {
-        { "own", L.GUIDE_OWN },
-        { "native", L.GUIDE_NATIVE },
-        { "tomtom", L.GUIDE_TOMTOM, disabled = function() return not TomTomLoaded() end },
-    })
-    Dropdown("wowheadLang", L.WOWHEAD_LANG, L.WOWHEAD_LANG_TOOLTIP, -369, {
-        { "auto", L.LANG_AUTO },
-        { "en", L.LANG_ENGLISH },
-    })
-    -- Idioma de la ventana, a la derecha de la guia (antes en la barra de la ventana)
-    local languages = { { "auto", L.LANG_AUTO } }
-    for _, lang in ipairs(ns.LANGUAGES) do languages[#languages + 1] = { lang[1], lang[2] } end
-    local language = Dropdown("language", L.WINDOW_LANGUAGE, L.LANGUAGE_TOOLTIP, -337, languages, ns.SetLanguage)
-    UIDropDownMenu_SetWidth(language, 130)
-    local languageRefresh = language.Refresh
-    language.Refresh = function(self)
-        if not db.language then db.language = "auto" end
-        languageRefresh(self)
-    end
-    for _, region in ipairs({ panel:GetRegions() }) do
-        if region.GetText and region:GetText() == L.WINDOW_LANGUAGE then
-            region:ClearAllPoints()
-            region:SetPoint("TOPLEFT", X + 300, -337)
-        end
-    end
-    -- Los dos tamanos lado a lado: abajo ya no cabe nada
-    local function Px(v) return tostring(math.floor(v + 0.5)) end
-    Slider("pinSize", L.PIN_SIZE, L.PIN_SIZE_TOOLTIP, -422, 10, 32, 1, Px, ns.ApplyPinSize):SetWidth(190)
-    entranceSize = Slider("entranceSize", L.ENTRANCE_SIZE, L.ENTRANCE_SIZE_TOOLTIP, -422, 16, 56, 1, Px, ns.RefreshMapPins)
-    entranceSize:SetWidth(190)
-    entranceSize:SetPoint("TOPLEFT", X + 310, -422)
-    local refreshSize = entranceSize.Refresh
-    entranceSize.Refresh = function(self)
-        refreshSize(self)
-        local on = db.mapEntrances or db.mapEntrancesContinent
-        self:SetEnabled(on)
-        self:SetAlpha(on and 1 or 0.5)
-    end
-    Separator(panel, -455)
-
-    -- Recolector ----------------------------------------------------------------
-    Header(panel, -470, L.HEADER_COLLECTOR)
-    Checkbox("collect", L.COLLECT, L.COLLECT_TOOLTIP, -492)
-    Checkbox("debug", L.DEBUG, L.DEBUG_TOOLTIP, -518)
-    -- A la derecha: tu posicion y la del grupo en el plano (Core/Locator.lua); arriba no caben
-    Checkbox("mapLocate", L.MAP_LOCATE, L.MAP_LOCATE_TOOLTIP, -492):SetPoint("TOPLEFT", X + 300, -492)
-    Checkbox("mapParty", L.MAP_PARTY, L.MAP_PARTY_TOOLTIP, -518):SetPoint("TOPLEFT", X + 300, -518)
-    Separator(panel, -552)
-
-    local function Refresh()
-        for _, widget in ipairs(widgets) do widget:Refresh() end
-    end
-    panel:SetScript("OnShow", Refresh)
-
-    local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    reset:SetSize(180, 26)
-    reset:SetPoint("TOPLEFT", X, -565) -- todo dentro del alto que da el juego
-    reset:SetText(L.DEFAULTS)
-    reset:SetScript("OnClick", function()
-        ns.ResetOptions()
-        ns.ApplyScale()
-        ns.ApplyPinSize()
-        ns.RefreshMapPins()
-        ns.ApplyWorldMapPlan()
-        ns.SetMapBossScale(ns.db.mapBossScale)
-        ns.UpdateMinimapButton()
-        ns.SetLanguage(ns.db.language) -- vuelve al idioma del juego
-        ns.RefreshUI()
-        Refresh()
+    s:SetScript("OnValueChanged", function(self, v)
+        if f.syncing then return end
+        v = Snap(v)
+        f.value:SetText(f.row.format(v))
+        if f.row.late and IsMouseButtonDown("LeftButton") then self.wait = v else Apply(v) end
     end)
+    s:HookScript("OnMouseUp", function(self)
+        local v = self.wait
+        self.wait = nil
+        if v then Apply(v) end
+    end)
+end, set = function(f, r)
+    f.syncing = true
+    f.slider:SetMinMaxValues(r.min, r.max)
+    f.slider:SetValueStep(r.step)
+    f.slider:SetValue(r.value)
+    f.syncing = false
+    f.value:SetText(r.format(r.value))
+    for _, part in ipairs({ f.slider, f[1], f[2] }) do part:SetEnabled(not r.off) end
+end }
 
-    return panel
-end
-
--- Subcategoria "Seguimiento de mazmorras" (UI/RunTracker.lua)
-local function CreateTrackerPanel()
-    local db = ns.db
-    local panel = CreateFrame("Frame")
-    panel:Hide()
-    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", X, -16)
-    title:SetText(L.OPT_TRACKER)
-    local logo = panel:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(110, 110)
-    logo:SetPoint("TOPRIGHT", -38, -5)
-    logo:SetTexture(ns.LOGO)
-    local version = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    version:SetPoint("TOP", logo, "BOTTOM", 0, -2)
-    version:SetText("v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
-
-    local boxes, pickers = {}, {}
-    local function Refresh()
-        for _, cb in ipairs(boxes) do
-            cb:SetChecked(db[cb.key])
-            if cb.dependent then
-                cb:SetEnabled(not db.trackerNever)
-                cb:SetAlpha(db.trackerNever and 0.5 or 1)
-            end
+-- Desplegable: { value, list = { { valor, texto }, ... }, put(valor) }
+local MENU = { h = 28, new = function(f, dx)
+    f.menu = K.Dropdown(f, 220, function(_, root)
+        for _, o in ipairs(f.row and f.row.list or {}) do
+            root:CreateRadio(o[2], function() return f.row.value == o[1] end, function() f.row.put(o[1]) end)
         end
-        -- Sitio del % y de la lista: atenuados con su casilla apagada
-        for _, p in ipairs(pickers) do
-            p:Refresh()
-            p:SetActive(db[p.toggle])
-            p.label:SetAlpha(db[p.toggle] and 1 or 0.5)
+    end)
+    f.menu:SetPoint("BOTTOMLEFT", dx + 14, 9)
+end, set = function(f, r)
+    for _, o in ipairs(r.list) do if o[1] == r.value then f.menu:SetLabel(o[2]) end end
+end }
+
+-- Varias casillas en la misma placa: { checks = { { texto, clave guardada al revés }, ... } }
+local CHECKS = { h = 24, new = function(f) f.checks = {} end, set = function(f, r)
+    local x = 12
+    for i, c in ipairs(r.checks) do
+        local b = f.checks[i]
+        if not b then
+            b = K.Toggle(f, "", function() return not ns.db[f.row.checks[i][2]] end, function(on) Put(f.row.checks[i][2], not on) end, "white")
+            f.checks[i] = b
         end
-        if panel.listSize then panel.listSize:Refresh() end
+        b:SetLabel(c[1])
+        b:Sync()
+        b:SetPoint("BOTTOMLEFT", x, 7)
+        x = x + b:GetWidth() + 10
     end
-    local function Box(key, label, tooltip, y, dependent, x)
-        local cb = CreateFrame("CheckButton", "DungeonQuestAtlas_" .. key, panel, "InterfaceOptionsCheckButtonTemplate")
-        cb:SetPoint("TOPLEFT", X + (x or 0) + (dependent and 20 or 0), y)
-        _G[cb:GetName() .. "Text"]:SetText(label)
-        cb.key, cb.dependent = key, dependent
-        cb:SetScript("OnClick", function(self)
-            db[key] = self:GetChecked() and true or false
-            Refresh()
-            ns.RefreshRunTracker()
-            if ns.UpdateRunHistoryButton then ns.UpdateRunHistoryButton() end
-            if ns.UpdateThreat then ns.UpdateThreat() end
+end }
+
+-- Dónde sale la amenaza: a la derecha, una muestra con un punto en cada esquina y lado (UI/Threat.lua)
+local PICK = { h = 44, new = function(f) f.picks = {} end, set = function(f, r)
+    for _, p in pairs(f.picks) do p:Hide() end
+    local p = f.picks[r.pick]
+    if not p then
+        p = ns.CreateThreatPicker(f, r.pick, 140, r.pick == "plate" and 14 or 26)
+        p:SetPoint("RIGHT", -36, 0)
+        f.picks[r.pick] = p
+    end
+    p:Show()
+    p:Refresh()
+    p:SetActive(not r.off)
+end }
+
+-- Los dos huecos de un atajo: { binding }
+local Capture
+local KEYS = { h = 28, new = function(f)
+    f.slots = {}
+    for i = 1, 2 do
+        local b = K.Button(f, nil, "", function(self, button)
+            if InCombatLockdown() then return ns.Print(L.ROLL_MOVE_COMBAT) end
+            if button ~= "RightButton" then return Capture(f.row.binding, i) end
+            local key = select(i, GetBindingKey(f.row.binding))
+            if key then SetBinding(key); SaveBindings(GetCurrentBindingSet()) end
+            Changed()
         end)
-        ns.AddTooltip(cb, tooltip)
-        boxes[#boxes + 1] = cb
+        b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        b.padAlt = "KEY_REMOVE"
+        K.Tip(b, L.KEY_SLOT_TOOLTIP)
+        f.slots[i] = b
     end
-
-    Header(panel, -56, L.OPT_TRACKER)
-    Box("trackerNever", L.OPT_TRACKER_NEVER, L.OPT_TRACKER_NEVER_TOOLTIP, -78)
-    Box("trackerSolo", L.OPT_TRACKER_SOLO, L.OPT_TRACKER_SOLO_TOOLTIP, -104, true)
-    Box("rareChime", L.OPT_RARE_SOUND, L.OPT_RARE_SOUND_TOOLTIP, -130)
-    Box("rareGlow", L.OPT_RARE_GLOW, L.OPT_RARE_GLOW_TOOLTIP, -156)
-    Box("rareToast", L.OPT_RARE_TOAST, L.OPT_RARE_TOAST_TOOLTIP, -130, nil, 340)
-    Box("runHistoryButton", L.OPT_HISTORY_BUTTON, L.OPT_HISTORY_BUTTON_TOOLTIP, -182)
-    Box("questAlert", L.OPT_QUEST_ALERT, L.OPT_QUEST_ALERT_TOOLTIP, -208)
-    Box("rollAdvisor", L.OPT_ROLL_ADVISOR, L.OPT_ROLL_ADVISOR_TOOLTIP, -234)
-    -- Amenaza de cada enemigo (UI/Threat.lua), en la columna derecha
-    Box("threatPlates", L.OPT_THREAT_PLATES, L.OPT_THREAT_PLATES_TOOLTIP, -156, nil, 340)
-    Box("threatList", L.OPT_THREAT_LIST, L.OPT_THREAT_LIST_TOOLTIP, -182, nil, 340)
-    -- Las tiradas del juego, donde quieras (UI/RollAdvisor.lua)
-    local moveRolls = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    moveRolls:SetSize(170, 22)
-    moveRolls:SetPoint("TOPLEFT", X + 340, -236)
-    moveRolls:SetText(L.ROLL_MOVE)
-    moveRolls:SetScript("OnClick", function() ns.ToggleLootRollMover() end)
-    ns.AddTooltip(moveRolls, L.ROLL_MOVE_TOOLTIP)
-    Separator(panel, -268)
-    Header(panel, -283, L.OPT_TRACKER_SHOW)
-    Box("trackerHideTime", L.OPT_HIDE_TIME, L.OPT_HIDE_TOOLTIP, -305, true)
-    Box("trackerHideXP", L.OPT_HIDE_XP, L.OPT_HIDE_TOOLTIP, -331, true)
-    Box("trackerHideGold", L.OPT_HIDE_GOLD, L.OPT_HIDE_TOOLTIP, -357, true)
-    Box("trackerHideBosses", L.OPT_HIDE_BOSSES, L.OPT_HIDE_TOOLTIP, -383, true)
-    -- Donde van el % y la lista (UI/Threat.lua): muestra con un punto en cada esquina y lado,
-    -- como en DR Tracker Forever; en la columna derecha, bajo "Mover tiradas de botin"
-    local function Picker(kind, toggle, label, y, height, gap)
-        local text = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-        text:SetPoint("TOPLEFT", X + 344, y)
-        text:SetText(label)
-        local picker = ns.CreateThreatPicker(panel, kind, 140, height)
-        picker:SetPoint("TOPLEFT", X + 380, y - gap) -- hueco para la muestra si va encima
-        picker.toggle, picker.label = toggle, text
-        pickers[#pickers + 1] = picker
+end, set = function(f, r)
+    local w = min(170, (f:GetWidth() - 34) / 2)
+    for i, b in ipairs(f.slots) do
+        local key = select(i, GetBindingKey(r.binding))
+        b:SetLabel(key and GetBindingText(key) or K.X("Q0", NOT_BOUND or "-"))
+        b:SetWidth(w)
+        b:SetPoint("BOTTOMLEFT", 14 + (i - 1) * (w + 8), 9)
     end
-    Picker("plate", "threatPlates", L.THREAT_POS_PLATE, -263, 14, 35)
-    Picker("list", "threatList", L.THREAT_POS_LIST, -338, 26, 28)
-    -- Tamano de la lista de amenaza (toda: barras, letras y titulo; el ancho sigue a la ventana)
-    local size = CreateFrame("Slider", "DungeonQuestAtlas_threatListScale", panel, "OptionsSliderTemplate")
-    size:SetPoint("TOPLEFT", X + 10, -444)
-    size:SetWidth(270)
-    size:SetMinMaxValues(0.7, 1.6)
-    size:SetValueStep(0.05)
-    size:SetObeyStepOnDrag(true)
-    local function Pct(v) return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
-    _G[size:GetName() .. "Low"]:SetText(Pct(0.7))
-    _G[size:GetName() .. "High"]:SetText(Pct(1.6))
-    local function SizeLabel() _G[size:GetName() .. "Text"]:SetText(L.THREAT_LIST_SIZE .. ": " .. Pct(db.threatListScale)) end
-    size:SetScript("OnValueChanged", function(_, value)
-        value = math.floor(value / 0.05 + 0.5) * 0.05
-        if value == db.threatListScale then return end
-        db.threatListScale = value
-        SizeLabel()
-        if ns.UpdateThreat then ns.UpdateThreat() end
-    end)
-    ns.AddTooltip(size, L.THREAT_LIST_SIZE_TOOLTIP)
-    function size:Refresh()
-        self:SetValue(db.threatListScale)
-        SizeLabel()
-        self:SetEnabled(db.threatList) -- atenuado con la lista apagada
-        self:SetAlpha(db.threatList and 1 or 0.5)
-    end
-    panel.listSize = size
-    Separator(panel, -484)
+end }
 
-    panel:SetScript("OnShow", Refresh)
-    local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    reset:SetSize(180, 26)
-    reset:SetPoint("TOPLEFT", X, -497)
-    reset:SetText(L.DEFAULTS)
-    reset:SetScript("OnClick", function()
-        for _, cb in ipairs(boxes) do db[cb.key] = ns.DEFAULTS[cb.key] end
-        db.threatPlateAt, db.threatListAt = ns.DEFAULTS.threatPlateAt, ns.DEFAULTS.threatListAt
-        db.threatListScale = ns.DEFAULTS.threatListScale
-        Refresh()
-        if ns.UpdateThreat then ns.UpdateThreat() end
-        ns.RefreshRunTracker()
-        if ns.UpdateRunHistoryButton then ns.UpdateRunHistoryButton() end
-    end)
-    return panel
-end
-
--- Subcategoria "Modo aventura" (UI/JournalMode.lua) y el icono de Onyxia de la portada
-local function CreateAdventurePanel()
-    local db = ns.db
-    local panel = CreateFrame("Frame")
-    panel:Hide()
-    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", X, -16)
-    title:SetText(L.MODE_RPG)
-    local logo = panel:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(110, 110)
-    logo:SetPoint("TOPRIGHT", -38, -5)
-    logo:SetTexture(ns.LOGO)
-    local version = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    version:SetPoint("TOP", logo, "BOTTOM", 0, -2)
-    version:SetText("v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
-
-    local widgets = {}
-    local function Refresh()
-        local rpg = ns.IsRPGMode()
-        for _, w in ipairs(widgets) do
-            if w.Refresh then w:Refresh() end
-            if w.dependent then
-                w:SetEnabled(rpg)
-                w:SetAlpha(rpg and 1 or 0.5)
-            end
-        end
-    end
-    local function Box(label, tooltip, y, dependent, get, set)
-        local name = "DungeonQuestAtlas_Adventure" .. (#widgets + 1)
-        local cb = CreateFrame("CheckButton", name, panel, "InterfaceOptionsCheckButtonTemplate")
-        cb:SetPoint("TOPLEFT", X + (dependent and 20 or 0), y)
-        _G[name .. "Text"]:SetText(label)
-        cb.dependent = dependent
-        cb:SetScript("OnClick", function(self)
-            set(self:GetChecked() and true or false)
-            Refresh()
-            ns.RefreshUI()
-        end)
-        cb.Refresh = function(self) self:SetChecked(get()) end
-        ns.AddTooltip(cb, tooltip)
-        widgets[#widgets + 1] = cb
-        return cb
-    end
-    local function Flag(key) return function() return db[key] end, function(v) db[key] = v end end
-    local function Button(label, tooltip, x, y, onClick)
-        local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        b:SetSize(180, 24)
-        b:SetPoint("TOPLEFT", X + x, y)
-        b:SetText(label)
-        b:SetScript("OnClick", onClick)
-        ns.AddTooltip(b, tooltip)
-        b.dependent = true
-        widgets[#widgets + 1] = b
-    end
-
-    Header(panel, -56, L.MODE_RPG)
-    Box(L.RPG_OPTION, L.RPG_OPTION_TOOLTIP, -78, false,
-        function() return ns.IsRPGMode() end, function(v) ns.SetJournalMode(v and "rpg" or "full") end)
-    Box(L.RPG_ACCOUNT, L.RPG_ACCOUNT_TOOLTIP, -104, true, Flag("rpgAccount"))
-    Box(L.RPG_SHOW_QUESTS, L.RPG_SHOW_QUESTS_TOOLTIP, -130, true, Flag("rpgShowQuests"))
-    Button(L.RPG_EXPORT, L.RPG_EXPORT_TOOLTIP, 24, -164, ns.ShowExportProgress)
-    Button(L.RPG_IMPORT, L.RPG_IMPORT_TOOLTIP, 214, -164, ns.ShowImportProgress)
-    Separator(panel, -200)
-
-    Header(panel, -215, L.HEADER_HOME)
-    Box(L.ONYXIA_OPTION, L.ONYXIA_OPTION_TOOLTIP, -237, false,
-        function() return ns.OnyxiaIconShown() end, function(v) db.onyxiaIcon = v and "show" or "hide" end)
-    Box(L.TIER_OPTION, L.TIER_OPTION_TOOLTIP, -263, false,
-        function() return ns.TierIconShown() end, function(v) db.tierIcon = v and "show" or "hide" end)
-    local legacy = Box(L.LEGACY_OPTION, L.LEGACY_OPTION_TOOLTIP, -237, false, Flag("legacyShield"))
-    legacy:ClearAllPoints()
-    legacy:SetPoint("TOPLEFT", X + 300, -237) -- columna derecha: abajo no cabe
-    -- Tarjetas por fila de cada cuadricula (ns.GridLayout): una fila por pestana con un boton por
-    -- opcion que dibuja la cuadricula en pequeno; la elegida, en dorado. Textos fijados al crear:
-    -- el panel va en el idioma del cliente y L puede cambiar luego al idioma de la ventana.
-    local gridTitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    gridTitle:SetPoint("TOPLEFT", X, -300)
-    gridTitle:SetText(L.GRID_MENU_TITLE)
-    local GOLD, GREY = { 1, 0.82, 0 }, { 0.45, 0.45, 0.45 }
-    local itemText = L.GRID_MENU_ITEM
-    local tipText = L.GRID_COLS_TOOLTIP
-    local function Columns(key, section, y)
-        local label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        label:SetPoint("TOPLEFT", X + 20, y - 9)
-        label:SetWidth(170)
-        label:SetJustifyH("LEFT")
-        label:SetText(section)
-        local row = { buttons = {} }
-        for cols = ns.GRID_COLS_MIN, ns.GRID_COLS_MAX do
-            local b = CreateFrame("Button", nil, panel, "BackdropTemplate")
-            b:SetSize(62, 32)
-            b:SetPoint("TOPLEFT", X + 200 + (cols - ns.GRID_COLS_MIN) * 70, y)
-            b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-            b:SetBackdropColor(0, 0, 0, 0.55)
-            -- La cuadricula en pequeno: cols tarjetas por fila, dos filas (con 2, tres de banners)
-            b.cells = {}
-            local areaW, areaH, gap = 46, 20, 2
-            local rows = cols == 2 and 3 or 2
-            local w = (areaW - (cols - 1) * gap) / cols
-            local h = (areaH - (rows - 1) * gap) / rows
-            for r = 0, rows - 1 do
-                for c = 0, cols - 1 do
-                    local cell = b:CreateTexture(nil, "ARTWORK")
-                    cell:SetSize(w, h)
-                    cell:SetPoint("TOPLEFT", 8 + c * (w + gap), -6 - r * (h + gap))
-                    b.cells[#b.cells + 1] = cell
-                end
-            end
-            local hl = b:CreateTexture(nil, "HIGHLIGHT")
-            hl:SetAllPoints()
-            hl:SetColorTexture(1, 1, 1, 0.08)
-            b:SetScript("OnClick", function()
-                if db[key] == cols then return end
-                db[key] = cols
-                if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
-                row:Refresh()
-                ns.RebuildMainFrame()
-            end)
-            b:SetScript("OnEnter", function(self)
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetText(itemText:format(cols))
-                GameTooltip:AddLine(tipText, 1, 1, 1, true)
-                GameTooltip:Show()
-            end)
-            b:SetScript("OnLeave", GameTooltip_Hide)
-            row.buttons[cols] = b
-        end
-        function row:Refresh()
-            for cols, b in pairs(self.buttons) do
-                local on = db[key] == cols
-                local c = on and GOLD or GREY
-                b:SetBackdropBorderColor(c[1], c[2], c[3], on and 1 or 0.6)
-                for _, cell in ipairs(b.cells) do cell:SetColorTexture(c[1], c[2], c[3], on and 0.9 or 0.5) end
-            end
-        end
-        widgets[#widgets + 1] = row
-    end
-    Columns("gridDungeons", L.TAB_DUNGEONS, -320)
-    Columns("gridRaids", L.TAB_RAIDS, -360)
-    Columns("gridEvents", L.TAB_EVENTS, -400)
-    Columns("gridPvP", L.TAB_PVP, -440)
-    Separator(panel, -480)
-
-    panel:SetScript("OnShow", Refresh)
-    local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    reset:SetSize(180, 26)
-    reset:SetPoint("TOPLEFT", X, -493)
-    reset:SetText(L.DEFAULTS)
-    reset:SetScript("OnClick", function()
-        local grids = db.gridDungeons ~= ns.DEFAULTS.gridDungeons or db.gridRaids ~= ns.DEFAULTS.gridRaids
-            or db.gridEvents ~= ns.DEFAULTS.gridEvents or db.gridPvP ~= ns.DEFAULTS.gridPvP
-        for _, key in ipairs({ "rpgAccount", "rpgShowQuests", "onyxiaIcon", "tierIcon", "legacyShield", "gridDungeons", "gridRaids", "gridEvents", "gridPvP" }) do
-            db[key] = ns.DEFAULTS[key]
-        end
-        Refresh()
-        if grids then ns.RebuildMainFrame() else ns.RefreshUI() end
-    end)
-    return panel
-end
-
--- Subcategoria "Puntos de mejora" (Core/Upgrades.lua): cuanto vale cada estadistica en cada
--- especializacion de tu clase. Lo cambiado va a db.upgradePoints y solo cuenta para tus consejos.
--- Nombre de cada estadistica: el del juego (las claves de GetItemStats son cadenas globales)
-local STATS = { { "str", "STRENGTH" }, { "agi", "AGILITY" }, { "sta", "STAMINA" }, { "int", "INTELLECT" },
-    { "spi", "SPIRIT" }, { "ap", "ATTACK_POWER" }, { "rap", "RANGED_ATTACK_POWER" },
-    { "fap", "FERAL_ATTACK_POWER" }, { "sp", "SPELL_DAMAGE_DONE" }, { "heal", "SPELL_HEALING_DONE" },
-    { "crit", "CRIT_MELEE_RATING" }, { "scrit", "CRIT_SPELL_RATING" }, { "hit", "HIT_MELEE_RATING" },
-    { "shit", "HIT_SPELL_RATING" }, { "def", "DEFENSE_SKILL_RATING" }, { "dodge", "DODGE_RATING" },
-    { "parry", "PARRY_RATING" }, { "block", "BLOCK_RATING" }, { "blockv", "BLOCK_VALUE" },
-    { "mp5", "MANA_REGENERATION" }, { "hp5", "HEALTH_REGEN" }, { "dps", "DAMAGE_PER_SECOND" },
-    { "armor", "RESISTANCE0_NAME" } }
-local function StatLabel(id, gameKey)
-    local text = _G["ITEM_MOD_" .. gameKey .. "_SHORT"] or _G[gameKey]
-    return (type(text) == "string" and text ~= "" and not text:find("%%")) and text or id
-end
 local function Num(v) return ("%g"):format(v) end
 
-local function CreatePointsPanel()
-    local db = ns.db
-    local panel = CreateFrame("Frame")
-    panel:Hide()
-    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", X, -16)
-    title:SetText(L.OPT_POINTS)
-    local logo = panel:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(110, 110)
-    logo:SetPoint("TOPRIGHT", -38, -5)
-    logo:SetTexture(ns.LOGO)
-    local version = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    version:SetPoint("TOP", logo, "BOTTOM", 0, -2)
-    version:SetText("v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
-
-    local help = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    help:SetPoint("TOPLEFT", X, -40)
-    help:SetWidth(440)
-    help:SetJustifyH("LEFT")
-    help:SetText(L.OPT_POINTS_HELP)
-
-    -- Tu clase: su icono y su nombre en el color de la clase
-    local className, class, classID
-    if UnitClass then className, class, classID = UnitClass("player") end
-    class = type(class) == "string" and class or ""
-    local classIcon = panel:CreateTexture(nil, "ARTWORK")
-    classIcon:SetSize(36, 36)
-    classIcon:SetPoint("TOPLEFT", X, -94)
-    if not (GetClassAtlas and class ~= "" and pcall(classIcon.SetAtlas, classIcon, GetClassAtlas(class:lower()))) then
-        classIcon:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
-        if CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class] then classIcon:SetTexCoord(unpack(CLASS_ICON_TCOORDS[class])) end
-    end
-    local classText = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    classText:SetPoint("LEFT", classIcon, "RIGHT", 12, 0)
-    local color = (C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(class))
-        or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[class])
-    classText:SetText(className or class)
-    if color then classText:SetTextColor(color.r, color.g, color.b) end
-
-    -- Especializaciones de tu clase (el druida feral, gato y oso por separado), en botones con
-    -- su icono; el de tanque lleva el icono de su rol
-    -- Nombre e icono de cada arbol: los de la ventana de talentos de Forever (los grupos del arbol
-    -- de la clase, C_Traits, en su orden: Sagrado, Proteccion, Reprension). La API de
-    -- especializaciones de Retail no los da aqui (salia "Paladin" e interrogaciones).
-    local function TalentTrees()
-        local trees = {}
-        if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and C_Traits.GetConfigInfo
-            and C_Traits.GetGroupDisplayInfoByTreeID) then return trees end
-        local ok, configID = pcall(C_ClassTalents.GetActiveConfigID)
-        local info = ok and configID and select(2, pcall(C_Traits.GetConfigInfo, configID))
-        local treeID = type(info) == "table" and info.treeIDs and info.treeIDs[1]
-        local groups = treeID and select(2, pcall(C_Traits.GetGroupDisplayInfoByTreeID, treeID))
-        if type(groups) ~= "table" then return trees end
-        for _, g in ipairs(groups) do trees[#trees + 1] = g end
-        table.sort(trees, function(a, b) return (a.orderIndex or 0) < (b.orderIndex or 0) end)
-        return trees
-    end
-    local choices, selected
-    local function Choices()
-        if choices then return choices end
-        choices = {}
-        local trees = TalentTrees()
-        for i, s in ipairs(ns.UPGRADE_SPECS[class] or {}) do
-            local name, icon = s.name, nil
-            local tree = trees[i]
-            if tree and type(tree.displayName) == "string" and tree.displayName ~= "" then
-                name, icon = tree.displayName, tree.icon
-            end
-            if s.tank then
-                choices[#choices + 1] = { profile = s, text = name, sub = _G[s.role] or s.role, icon = icon }
-                choices[#choices + 1] = { profile = s.tank, text = name, sub = _G.TANK or "TANK", icon = icon, tank = true }
-            else
-                choices[#choices + 1] = { profile = s, text = name, icon = icon }
-            end
+-- El título de un grupo: tinta sobre el papel y, en las Opciones del juego, el morado de los addons de Pirson
+local KINDS = ns.NewKinds({ opt = Option(), sub = Option(nil, 24), slider = Option(SLIDER), subslider = Option(SLIDER, 24), menu = Option(MENU),
+    checks = Option(CHECKS), subpick = Option(PICK, 24), keys = Option(KEYS),
+    head = { h = 36, new = function(f)
+        f.text = K.Line1(f, 16, "head")
+        f.text:SetPoint("BOTTOMLEFT", 2, 8)
+    end, set = function(f, r) f.text:SetText(r.dark and HEADER .. r.text .. "|r" or r.text) end },
+    -- La cabecera de las páginas en las Opciones del juego: título, logo con la versión y para qué es la página
+    cover = { h = 138, new = function(f)
+        f.title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+        f.title:SetPoint("TOPLEFT", 2, -10)
+        f.text = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        f.text:SetPoint("TOPLEFT", 2, -38)
+        f.text:SetJustifyH("LEFT")
+        f.text:SetSpacing(2)
+        local logo = f:CreateTexture(nil, "ARTWORK")
+        logo:SetSize(110, 110)
+        logo:SetPoint("TOPRIGHT", -14, 0)
+        logo:SetTexture(ns.LOGO)
+        local version = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        version:SetPoint("TOP", logo, "BOTTOM", 0, -2)
+        version:SetText("v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
+    end, set = function(f, r)
+        f.title:SetText(r.title)
+        f.text:SetWidth(f:GetWidth() - 150)
+        f.text:SetText(r.text)
+    end },
+    -- Cuánto vale una estadística: { name, value, def (la de serie), put(valor o nada: la de serie) }
+    stat = { h = 34, gap = 5, new = function(f)
+        K.Plate(f)
+        f.name = K.Line1(f, 13, "white")
+        f.name:SetPoint("LEFT", 14, 0)
+        f.undo = CreateFrame("Button", nil, f)
+        f.undo:SetSize(16, 16)
+        f.undo:SetPoint("RIGHT", -10, 0)
+        f.undo:SetNormalTexture("Interface\\Buttons\\UI-RefreshButton")
+        f.undo:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+        f.undo:SetScript("OnClick", function() K.Click(); f.row.put() end)
+        K.Tip(f.undo, function() return L.OPT_POINTS_DEFAULT:format(Num(f.row.def)) end)
+        local function Step(dir) -- una décima parte de su orden: 14 va de uno en uno; 0,35, de centésima en centésima
+            local one = 10 ^ (floor(math.log(f.row.def) / math.log(10) + 1e-9) - 1)
+            f.row.put(max(0, floor(f.row.value / one + dir + 0.5) * one))
         end
-        return choices
-    end
-
-    local Refresh
-    local specButtons = {}
-    local SPEC_W, SPEC_H = 136, 40
-    local function SpecButton(i)
-        local b = CreateFrame("Button", nil, panel, "BackdropTemplate")
-        b:SetSize(SPEC_W, SPEC_H)
-        b:SetPoint("TOPLEFT", X + (i - 1) * (SPEC_W + 6), -142)
-        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-            edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-        b.icon = b:CreateTexture(nil, "ARTWORK")
-        b.icon:SetSize(28, 28)
-        b.icon:SetPoint("LEFT", 7, 0)
-        b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-        b.role = b:CreateTexture(nil, "OVERLAY")
-        b.role:SetSize(14, 14)
-        b.role:SetPoint("BOTTOMRIGHT", b.icon, "BOTTOMRIGHT", 4, -4)
-        b.name = b:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        b.name:SetPoint("TOPLEFT", b.icon, "TOPRIGHT", 7, -1)
-        b.name:SetPoint("RIGHT", -6, 0)
-        b.name:SetJustifyH("LEFT")
-        b.name:SetWordWrap(false)
-        b.sub = b:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-        b.sub:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -2)
-        local hl = b:CreateTexture(nil, "HIGHLIGHT")
-        hl:SetPoint("TOPLEFT", 3, -3)
-        hl:SetPoint("BOTTOMRIGHT", -3, 3)
-        hl:SetColorTexture(1, 1, 1, 0.08)
-        b:SetScript("OnClick", function(self)
-            selected = self.choice
-            PlaySound(SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or 856)
-            Refresh()
+        local more = K.IconButton(f, "Minimal_SliderBar_Button_Right", 11, 19, nil, function() Step(1) end)
+        more:SetPoint("RIGHT", -38, 0)
+        local box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+        box:SetSize(50, 18)
+        box:SetPoint("RIGHT", more, "LEFT", -8, 0)
+        box:SetJustifyH("CENTER")
+        box:SetAutoFocus(false)
+        box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+        box:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end) -- sin número no cambia nada
+        box:SetScript("OnEditFocusLost", function(self)
+            local v = tonumber((self:GetText():gsub(",", ".")))
+            if v and v >= 0 and v <= 100 then f.row.put(v) else self:SetText(Num(f.row.value)) end
         end)
-        return b
-    end
+        f.box = box
+        local less = K.IconButton(f, "Minimal_SliderBar_Button_Left", 11, 19, nil, function() Step(-1) end)
+        less:SetPoint("RIGHT", box, "LEFT", -12, 0)
+        f.name:SetPoint("RIGHT", less, "LEFT", -8, 0)
+    end, set = function(f, r)
+        local changed = r.value ~= r.def
+        K.Ink(f.name, changed and "gold" or "white")
+        f.name:SetText(r.name)
+        f.undo:SetShown(changed)
+        if not f.box:HasFocus() then f.box:SetText(Num(r.value)); f.box:SetCursorPosition(0) end
+    end },
+})
 
-    -- Estadisticas en secciones (cabecera morada); a la izquierda atributos y cuerpo a cuerpo,
-    -- a la derecha hechizos y defensa. Nombre del juego con mayuscula inicial.
-    local GROUPS = {
-        { name = _G.STAT_CATEGORY_ATTRIBUTES or "Attributes", col = 1, stats = { str = 1, agi = 1, sta = 1, int = 1, spi = 1 } },
-        { name = _G.MELEE or "Melee", col = 1, stats = { ap = 1, rap = 1, fap = 1, crit = 1, hit = 1, dps = 1 } },
-        { name = _G.SPELLS or "Spells", col = 2, stats = { sp = 1, heal = 1, scrit = 1, shit = 1, mp5 = 1 } },
-        { name = _G.DEFENSE or "Defense", col = 2, stats = { def = 1, dodge = 1, parry = 1, block = 1, blockv = 1, armor = 1, hp5 = 1 } },
-    }
-    local COL_W, ROW_H, TOP = 284, 24, -198
-    local function Over(create)
-        local key = selected.profile.key
-        if create and not db.upgradePoints[key] then db.upgradePoints[key] = {} end
-        return db.upgradePoints[key] or {}
-    end
-    local function Commit(row, box)
-        local value = tonumber((box:GetText():gsub(",", ".")))
-        if not box.cancel and value and value >= 0 and value <= 100 then
-            local over = Over(true)
-            over[row.id] = value ~= selected.profile[row.id] and value or nil
-            if not next(over) then db.upgradePoints[selected.profile.key] = nil end
-        end
-        box.cancel = nil
-        Refresh()
-    end
-    local function Capital(text) return (text:gsub("^%l", string.upper)) end
-    local rows = {}
-    for _, stat in ipairs(STATS) do
-        local row = CreateFrame("Frame", nil, panel)
-        row:SetSize(COL_W - 12, ROW_H - 2)
-        row.id = stat[1]
-        row.band = row:CreateTexture(nil, "BACKGROUND")
-        row.band:SetAllPoints()
-        row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        row.label:SetPoint("LEFT", 8, 0)
-        row.label:SetPoint("RIGHT", -118, 0)
-        row.label:SetJustifyH("LEFT")
-        row.label:SetWordWrap(false)
-        row.label:SetText(Capital(StatLabel(stat[1], stat[2])))
-        row.box = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
-        row.box:SetSize(52, 18)
-        row.box:SetPoint("RIGHT", -58, 0)
-        row.box:SetJustifyH("CENTER")
-        row.box:SetAutoFocus(false)
-        row.box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-        row.box:SetScript("OnEscapePressed", function(self) self.cancel = true; self:ClearFocus() end)
-        row.box:SetScript("OnEditFocusLost", function(self) Commit(row, self) end)
-        ns.AddTooltip(row.box, function() return L.OPT_POINTS_DEFAULT:format(Num(selected.profile[row.id])) end)
-        -- Cambiado: el de serie en gris y un boton para volver a el
-        row.default = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-        row.default:SetPoint("LEFT", row.box, "RIGHT", 6, 0)
-        row.undo = CreateFrame("Button", nil, row)
-        row.undo:SetSize(16, 16)
-        row.undo:SetPoint("RIGHT", -2, 0)
-        row.undo:SetNormalTexture("Interface\\Buttons\\UI-RefreshButton")
-        row.undo:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-        row.undo:SetScript("OnClick", function()
-            local over = Over()
-            over[row.id] = nil
-            if not next(over) then db.upgradePoints[selected.profile.key] = nil end
-            Refresh()
-        end)
-        ns.AddTooltip(row.undo, function() return L.OPT_POINTS_DEFAULT:format(Num(selected.profile[row.id])) end)
-        for _, g in ipairs(GROUPS) do if g.stats[row.id] then row.group = g end end
-        rows[#rows + 1] = row
-    end
-    local headers = {}
-    for i, g in ipairs(GROUPS) do
-        headers[i] = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-        headers[i]:SetText(HEADER .. g.name .. "|r")
-    end
-    local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    reset:SetSize(180, 26)
-    reset:SetText(L.DEFAULTS)
-    ns.AddTooltip(reset, L.OPT_POINTS_RESET_TOOLTIP)
-    reset:SetScript("OnClick", function()
-        if selected then db.upgradePoints[selected.profile.key] = nil end
-        Refresh()
-    end)
-    local separator = panel:CreateTexture(nil, "ARTWORK")
-    separator:SetColorTexture(1, 1, 1, 0.1)
-    separator:SetSize(580, 1)
-
-    Refresh = function()
-        if not selected then
-            local mine = ns.MyUpgradeInfo().profile.key
-            for _, c in ipairs(Choices()) do if c.profile.key == mine then selected = c end end
-            selected = selected or Choices()[1]
-        end
-        if not selected then return end
-        -- Botones de especializacion: el elegido con borde dorado y fondo claro
-        for i, c in ipairs(Choices()) do
-            local b = specButtons[i] or SpecButton(i)
-            specButtons[i] = b
-            b.choice = c
-            b.icon:SetTexture(c.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
-            b.name:SetText(c.text)
-            b.sub:SetText(c.sub or "")
-            b.role:SetShown(c.tank == true)
-            if c.tank then
-                if not pcall(b.role.SetAtlas, b.role, "roleicon-tiny-tank") then
-                    b.role:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-ROLES")
-                    if GetTexCoordsForRoleSmallCircle then b.role:SetTexCoord(GetTexCoordsForRoleSmallCircle("TANK")) end
-                end
-            end
-            local on = c == selected
-            b:SetBackdropColor(on and 0.22 or 0.05, on and 0.17 or 0.04, on and 0.08 or 0.03, 0.92)
-            b:SetBackdropBorderColor(on and 1 or 0.45, on and 0.82 or 0.36, on and 0.35 or 0.2)
-            b.name:SetTextColor(on and 1 or 0.85, on and 0.82 or 0.85, on and 0 or 0.85)
-            b.icon:SetDesaturated(not on)
-            b:Show()
-        end
-        for i = #Choices() + 1, #specButtons do specButtons[i]:Hide() end
-        -- Secciones con las estadisticas que usa la especializacion
-        local over, y = Over(), { TOP, TOP }
-        for i, g in ipairs(GROUPS) do
-            local n = 0
-            for _, row in ipairs(rows) do
-                if row.group == g and type(selected.profile[row.id]) == "number" then n = n + 1 end
-            end
-            headers[i]:SetShown(n > 0)
-            if n > 0 then
-                local x = X + (g.col - 1) * (COL_W + 12)
-                headers[i]:ClearAllPoints()
-                headers[i]:SetPoint("TOPLEFT", x, y[g.col])
-                y[g.col] = y[g.col] - 20
-                local k = 0
-                for _, row in ipairs(rows) do
-                    local def = selected.profile[row.id]
-                    if row.group == g and type(def) == "number" then
-                        row:ClearAllPoints()
-                        row:SetPoint("TOPLEFT", x + 6, y[g.col])
-                        local changed = over[row.id] ~= nil
-                        row.band:SetColorTexture(1, 1, 1, k % 2 == 0 and 0.05 or 0.02)
-                        row.box:SetText(Num(over[row.id] or def))
-                        row.box:SetCursorPosition(0)
-                        row.label:SetTextColor(1, changed and 0.82 or 1, changed and 0 or 1)
-                        row.default:SetText(changed and Num(def) or "")
-                        row.undo:SetShown(changed)
-                        row:Show()
-                        y[g.col] = y[g.col] - ROW_H
-                        k = k + 1
-                    end
-                end
-                y[g.col] = y[g.col] - 10
-            end
-        end
-        for _, row in ipairs(rows) do
-            if row.group == nil or type(selected.profile[row.id]) ~= "number" then row:Hide() end
-        end
-        local bottom = math.min(y[1], y[2])
-        separator:ClearAllPoints()
-        separator:SetPoint("TOPLEFT", X, bottom)
-        reset:ClearAllPoints()
-        reset:SetPoint("TOPLEFT", X, bottom - 13)
-    end
-    panel:SetScript("OnShow", Refresh)
-    return panel
-end
-
--- Subcategoria "Teclas y mando": los atajos de Bindings.xml con dos huecos cada uno, como
--- Opciones > Atajos de teclado del juego. Se guardan como atajos normales (SetBinding), asi
--- que tambien salen alli. Con mando vale cualquier boton y sus combinaciones (los botones
--- que el juego usa como Mayus/Ctrl/Alt: cvars GamePadEmulate*).
-local BINDINGS = { "DUNGEONQUESTATLAS_TOGGLE", "DUNGEONQUESTATLAS_ITEM", "DUNGEONQUESTATLAS_ROLLS",
-    "DUNGEONQUESTATLAS_TRACKER" }
+-- ------------------------------------------
+-- Atajos
+-- ------------------------------------------
+-- Los de Bindings.xml, con dos huecos cada uno como en Opciones > Atajos de teclado del juego: son atajos normales
+-- (SetBinding) y también salen allí. Con mando vale cualquier botón y sus combinaciones (los que el juego usa como Mayús,
+-- Ctrl y Alt: cvars GamePadEmulate*).
 local KEY_MODIFIERS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true, UNKNOWN = true }
 local MOUSE_KEYS = { MiddleButton = "BUTTON3", Button4 = "BUTTON4", Button5 = "BUTTON5" }
-
 local function IsPadModifier(button)
     for _, cvar in ipairs({ "GamePadEmulateShift", "GamePadEmulateCtrl", "GamePadEmulateAlt" }) do
         if GetCVar(cvar) == button then return true end
@@ -845,8 +289,7 @@ function ns.KeyCombo(key)
 end
 
 local capture
-local function Capture(binding, slot, onDone)
-    if InCombatLockdown() then ns.Print(L.ROLL_MOVE_COMBAT) return end
+function Capture(binding, slot)
     if not capture then
         capture = CreateFrame("Frame", nil, UIParent, "TooltipBackdropTemplate")
         capture:SetSize(420, 84)
@@ -871,7 +314,7 @@ local function Capture(binding, slot, onDone)
             if previous ~= "" and previous ~= capture.binding then
                 ns.Print(L.KEY_REPLACED:format(GetBindingText(combo), _G["BINDING_NAME_" .. previous] or previous))
             end
-            if capture.onDone then capture.onDone() end
+            Changed()
         end
         capture:SetScript("OnKeyDown", function(_, key) if not KEY_MODIFIERS[key] then Bind(key) end end)
         capture:SetScript("OnMouseDown", function(_, button)
@@ -885,91 +328,355 @@ local function Capture(binding, slot, onDone)
             end)
         end
     end
-    capture.binding, capture.slot, capture.onDone = binding, slot, onDone
+    capture.binding, capture.slot = binding, slot
     capture.text:SetText(L.KEY_CAPTURE:format(_G["BINDING_NAME_" .. binding] or binding))
     capture:Show()
 end
 
-local function CreateKeysPanel()
-    local panel = CreateFrame("Frame")
-    panel:Hide()
-    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", X, -16)
-    title:SetText(L.OPT_KEYS)
-    local logo = panel:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(110, 110)
-    logo:SetPoint("TOPRIGHT", -38, -5)
-    logo:SetTexture(ns.LOGO)
-    local version = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    version:SetPoint("TOP", logo, "BOTTOM", 0, -2)
-    version:SetText("v" .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "?"))
-    local hint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    hint:SetPoint("TOPLEFT", X, -44)
-    hint:SetWidth(440)
-    hint:SetJustifyH("LEFT")
-    hint:SetText(L.KEYS_HINT)
+-- ------------------------------------------
+-- Puntos de mejora (Core/Upgrades.lua)
+-- ------------------------------------------
+-- Nombre de cada estadística: el del juego (las claves de GetItemStats son cadenas globales)
+local STATS = { { "STAT_CATEGORY_ATTRIBUTES", { "str", "STRENGTH" }, { "agi", "AGILITY" }, { "sta", "STAMINA" }, { "int", "INTELLECT" }, { "spi", "SPIRIT" } },
+    { "MELEE", { "ap", "ATTACK_POWER" }, { "rap", "RANGED_ATTACK_POWER" }, { "fap", "FERAL_ATTACK_POWER" }, { "crit", "CRIT_MELEE_RATING" },
+        { "hit", "HIT_MELEE_RATING" }, { "dps", "DAMAGE_PER_SECOND" } },
+    { "SPELLS", { "sp", "SPELL_DAMAGE_DONE" }, { "heal", "SPELL_HEALING_DONE" }, { "scrit", "CRIT_SPELL_RATING" }, { "shit", "HIT_SPELL_RATING" },
+        { "mp5", "MANA_REGENERATION" } },
+    { "DEFENSE", { "def", "DEFENSE_SKILL_RATING" }, { "dodge", "DODGE_RATING" }, { "parry", "PARRY_RATING" }, { "block", "BLOCK_RATING" },
+        { "blockv", "BLOCK_VALUE" }, { "armor", "RESISTANCE0_NAME" }, { "hp5", "HEALTH_REGEN" } } }
+local function StatLabel(stat)
+    local text = _G["ITEM_MOD_" .. stat[2] .. "_SHORT"] or _G[stat[2]]
+    text = type(text) == "string" and text ~= "" and not text:find("%%") and text or stat[1]
+    return (text:gsub("^%l", string.upper))
+end
 
-    Header(panel, -128, L.OPT_KEYS)
-    local slots = {}
-    local function Refresh()
-        for _, b in ipairs(slots) do
-            local key = select(b.slot, GetBindingKey(b.binding))
-            b:SetText(key and GetBindingText(key) or ("|cff808080" .. (NOT_BOUND or "-") .. "|r"))
+-- Nombre e icono de cada rama: los de la ventana de talentos de Forever (los grupos del árbol de la clase, C_Traits, en su
+-- orden). La API de especializaciones de Retail no los da aquí
+local function TalentTrees()
+    local trees = {}
+    if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and C_Traits.GetConfigInfo and C_Traits.GetGroupDisplayInfoByTreeID) then return trees end
+    local ok, configID = pcall(C_ClassTalents.GetActiveConfigID)
+    local info = ok and configID and select(2, pcall(C_Traits.GetConfigInfo, configID))
+    local treeID = type(info) == "table" and info.treeIDs and info.treeIDs[1]
+    local groups = treeID and select(2, pcall(C_Traits.GetGroupDisplayInfoByTreeID, treeID))
+    if type(groups) ~= "table" then return trees end
+    for _, g in ipairs(groups) do trees[#trees + 1] = g end
+    table.sort(trees, function(a, b) return (a.orderIndex or 0) < (b.orderIndex or 0) end)
+    return trees
+end
+
+-- Las ramas de tu clase; el druida feral, gato y oso por separado
+local chosen
+local function Specs()
+    local class = select(2, UnitClass("player"))
+    local list, trees, mine = {}, TalentTrees(), ns.MyUpgradeInfo().profile.key
+    for i, s in ipairs(ns.UPGRADE_SPECS[class] or {}) do
+        local tree = trees[i]
+        local name = tree and type(tree.displayName) == "string" and tree.displayName ~= "" and tree.displayName or s.name
+        for _, p in ipairs({ s, s.tank }) do
+            list[#list + 1] = { profile = p, name = name, icon = tree and tree.icon or "Interface\\Icons\\ClassIcon_" .. class, role = _G[p.role] or p.role }
+            if p.key == (chosen or mine) then list.on = list[#list] end
         end
     end
-    for i, binding in ipairs(BINDINGS) do
-        local y = -150 - (i - 1) * 32
-        local label = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        label:SetPoint("TOPLEFT", X, y - 6)
-        label:SetWidth(200)
-        label:SetJustifyH("LEFT")
-        label:SetText(_G["BINDING_NAME_" .. binding] or binding)
-        for slot = 1, 2 do
-            local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-            b:SetSize(170, 26)
-            b:SetPoint("TOPLEFT", X + 210 + (slot - 1) * 180, y)
-            b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            b.binding, b.slot = binding, slot
-            b:SetScript("OnClick", function(self, button)
-                if button == "RightButton" then
-                    if InCombatLockdown() then ns.Print(L.ROLL_MOVE_COMBAT) return end
-                    local key = select(self.slot, GetBindingKey(self.binding))
-                    if key then SetBinding(key); SaveBindings(GetCurrentBindingSet()) end
-                    Refresh()
-                else
-                    Capture(self.binding, self.slot, Refresh)
+    list.on = list.on or list[1]
+    return list
+end
+
+local function PutPoint(profile, id, value)
+    local all = ns.db.upgradePoints
+    local over = all[profile.key] or {}
+    over[id] = value ~= profile[id] and value or nil
+    all[profile.key] = next(over) and over or nil
+    ns.ForgetGains()
+    Changed()
+end
+
+-- ------------------------------------------
+-- Las páginas
+-- ------------------------------------------
+-- Una casilla: Check(filas, clave, título, texto, extra). not_: se guarda al revés
+local function Add(rows, row, extra)
+    for k, v in pairs(extra or {}) do row[k] = v end
+    rows[#rows + 1] = row
+    return row
+end
+local function Check(rows, key, title, text, extra)
+    local flip = extra and extra.not_
+    local on = ns.db[key] and true or false
+    if flip then on = not on end
+    return Add(rows, { kind = "opt", key = key, title = title, text = text, on = on, run = function()
+        if flip then Put(key, on) else Put(key, not on) end
+    end }, extra)
+end
+local function Slide(rows, key, title, text, lo, hi, step, format, extra)
+    return Add(rows, { kind = "slider", key = key, title = title, text = text, value = ns.db[key], min = lo, max = hi, step = step, format = format,
+        put = function(v) Put(key, v) end }, extra)
+end
+local function Percent(v) return ("%d%%"):format(floor(v * 100 + 0.5)) end
+local function Whole(v) return tostring(floor(v + 0.5)) end
+
+-- key, nombre, icono, para qué es, lo que devuelve "Valores por defecto" y rows(izquierda, derecha, Head)
+local PAGES = {
+    { key = "general", name = "GENERAL", icon = "Interface\\Icons\\Trade_Engineering", intro = "SET_GENERAL_INTRO",
+        keys = { "scale", "autoFaction", "hideCompleted", "hideOtherClasses", "wowheadLang", "collect", "debug" },
+        reset = function()
+            ns.db.minimap.hide = false -- en su sitio: LibDBIcon guarda la referencia a db.minimap
+            ns.UpdateMinimapButton()
+            if ns.db.look ~= ns.DEFAULTS.look then ns.SetLook(ns.DEFAULTS.look) end
+            if ns.db.language ~= "auto" then ns.SetLanguage("auto") end
+        end,
+        rows = function(a, b, Head)
+            Head(a, L.HEADER_WINDOW)
+            local dark = ns.IsDarkTheme()
+            Add(a, { kind = "opt", key = "look", title = L.THEME_DARK, text = L.THEME_TOOLTIP, on = dark, run = function() ns.SetLook(dark and "parchment" or "dark"); Changed() end })
+            local languages = { { "auto", L.LANG_AUTO } }
+            for _, lang in ipairs(ns.LANGUAGES) do languages[#languages + 1] = lang end
+            Add(a, { kind = "menu", key = "language", title = L.WINDOW_LANGUAGE, text = L.LANGUAGE_TOOLTIP, list = languages, value = ns.db.language or "auto",
+                put = function(v) ns.SetLanguage(v); Changed() end })
+            Slide(a, "scale", L.SCALE, L.RESIZE_HINT, ns.SCALE_MIN, ns.SCALE_MAX, 0.05, Percent, { late = true })
+            local shown = not ns.db.minimap.hide
+            Add(a, { kind = "opt", key = "minimap", title = L.SHOW_MINIMAP, text = L.SHOW_MINIMAP_TOOLTIP, on = shown, run = function()
+                ns.db.minimap.hide = shown
+                ns.UpdateMinimapButton()
+                Changed()
+            end })
+            Head(b, L.SET_LISTS)
+            Check(b, "autoFaction", L.AUTO_FACTION, L.AUTO_FACTION_TOOLTIP)
+            Check(b, "hideCompleted", L.SET_DONE, L.SET_DONE_TEXT, { not_ = true })
+            Check(b, "hideOtherClasses", L.SET_OTHERS, L.SET_OTHERS_TEXT, { not_ = true })
+            Add(b, { kind = "menu", key = "wowheadLang", title = L.WOWHEAD_LANG, text = L.WOWHEAD_LANG_TOOLTIP, value = ns.db.wowheadLang,
+                list = { { "auto", L.LANG_AUTO }, { "en", L.LANG_ENGLISH } }, put = function(v) Put("wowheadLang", v) end })
+            Head(b, L.HEADER_COLLECTOR)
+            Check(b, "collect", L.COLLECT, L.COLLECT_TOOLTIP)
+            Check(b, "debug", L.DEBUG, L.DEBUG_TOOLTIP)
+        end },
+    { key = "map", name = "HEADER_MAP", icon = "Interface\\Icons\\INV_Misc_Map02", intro = "SET_MAP_INTRO",
+        keys = { "waypointMode", "chainGuide", "pinSize", "mapEntrances", "mapEntrancesContinent", "entranceSize", "dungeonQuestMarks", "questAlert" },
+        rows = function(a, b, Head)
+            Head(a, L.GUIDE)
+            local tomtom = C_AddOns.IsAddOnLoaded("TomTom") and true or false
+            for _, m in ipairs({ { "own", L.GUIDE_OWN, L.SET_OWN_TEXT }, { "native", L.GUIDE_NATIVE, L.SET_NATIVE_TEXT },
+                { "tomtom", L.GUIDE_TOMTOM, tomtom and L.SET_TOMTOM_TEXT or L.SET_TOMTOM_OFF, not tomtom } }) do
+                Add(a, { kind = "opt", key = "guide_" .. m[1], title = m[2], text = m[3], radio = true, on = ns.db.waypointMode == m[1], off = m[4],
+                    run = function() Put("waypointMode", m[1]) end })
+            end
+            Check(a, "chainGuide", L.CHAIN_GUIDE, L.CHAIN_GUIDE_TOOLTIP)
+            Slide(a, "pinSize", L.PIN_SIZE, L.PIN_SIZE_TOOLTIP, 10, 32, 1, Whole, { sample = { ns.IMG .. "pin_dqa", ns.db.pinSize } })
+            Head(b, L.SET_WORLDMAP)
+            Check(b, "mapEntrances", L.MAP_ENTRANCES, L.MAP_ENTRANCES_TOOLTIP)
+            Check(b, "mapEntrancesContinent", L.MAP_ENTRANCES_CONTINENT, L.MAP_ENTRANCES_CONTINENT_TOOLTIP)
+            Slide(b, "entranceSize", L.ENTRANCE_SIZE, L.ENTRANCE_SIZE_TOOLTIP, 16, 56, 1, Whole,
+                { sample = { "dungeon", ns.db.entranceSize, true }, off = not (ns.db.mapEntrances or ns.db.mapEntrancesContinent) })
+            Head(b, L.SET_TALK)
+            Check(b, "dungeonQuestMarks", L.DUNGEON_QUEST_MARKS, L.DUNGEON_QUEST_MARKS_TOOLTIP)
+            Check(b, "questAlert", L.OPT_QUEST_ALERT, L.OPT_QUEST_ALERT_TOOLTIP)
+        end },
+    { key = "dungeon", name = "SET_DUNGEON", icon = "Interface\\Icons\\INV_Misc_Key_14", intro = "SET_DUNGEON_INTRO",
+        keys = { "worldMapPlan", "mapLocate", "mapParty", "mapQuests", "mapBossScale", "trackerNever", "trackerSolo", "trackerHideTime", "trackerHideXP",
+            "trackerHideGold", "trackerHideBosses", "rareToast", "rareChime", "rareGlow", "threatPlates", "threatPlateAt", "threatList", "threatListAt", "threatListScale" },
+        rows = function(a, b, Head)
+            Head(a, L.SET_PLAN)
+            Check(a, "worldMapPlan", L.WORLD_MAP_PLAN, L.WORLD_MAP_PLAN_TOOLTIP)
+            Check(a, "mapLocate", L.MAP_LOCATE, L.MAP_LOCATE_TOOLTIP)
+            Check(a, "mapParty", L.MAP_PARTY, L.MAP_PARTY_TOOLTIP)
+            Check(a, "mapQuests", L.MAP_QUESTS, L.MAP_QUESTS_TOOLTIP)
+            Slide(a, "mapBossScale", L.SET_FACES, L.MAP_BOSS_ICONS_TOOLTIP, 0, 1.5, 0.1, Percent)
+            Head(a, L.SET_RARES)
+            Check(a, "rareToast", L.OPT_RARE_TOAST, L.OPT_RARE_TOAST_TOOLTIP)
+            Add(a, { kind = "sub", key = "rareTry", title = L.SET_TRY, go = true, run = ns.TestRareAlert })
+            Check(a, "rareChime", L.OPT_RARE_SOUND, L.OPT_RARE_SOUND_TOOLTIP)
+            Check(a, "rareGlow", L.OPT_RARE_GLOW, L.OPT_RARE_GLOW_TOOLTIP)
+            Head(b, L.OPT_TRACKER)
+            Check(b, "trackerNever", L.SET_TRACKER, L.SET_TRACKER_TEXT, { not_ = true })
+            Check(b, "trackerSolo", L.OPT_TRACKER_SOLO, L.OPT_TRACKER_SOLO_TOOLTIP, { kind = "sub", off = ns.db.trackerNever })
+            Add(b, { kind = "checks", key = "shows", title = L.SET_SHOWS, checks = { { L.RUN_TIME, "trackerHideTime" }, { L.RUN_XP, "trackerHideXP" },
+                { L.RUN_GOLD, "trackerHideGold" }, { L.TAB_BOSSES, "trackerHideBosses" } } })
+            Head(b, L.THREAT_TITLE)
+            Check(b, "threatPlates", L.OPT_THREAT_PLATES, L.OPT_THREAT_PLATES_TOOLTIP)
+            Add(b, { kind = "subpick", key = "plateAt", title = L.THREAT_POS_PLATE, pick = "plate", off = not ns.db.threatPlates })
+            Check(b, "threatList", L.OPT_THREAT_LIST, L.OPT_THREAT_LIST_TOOLTIP)
+            Add(b, { kind = "subpick", key = "listAt", title = L.THREAT_POS_LIST, pick = "list", off = not ns.db.threatList })
+            Slide(b, "threatListScale", L.THREAT_LIST_SIZE, nil, 0.7, 1.6, 0.05, Percent, { kind = "subslider", off = not ns.db.threatList })
+        end },
+    { key = "loot", name = "LOOT", icon = "Interface\\Icons\\INV_Box_02", intro = "SET_LOOT_INTRO", keys = { "itemSourceTip", "autoCompare", "rollAdvisor" },
+        rows = function(a, b, Head)
+            Head(a, L.SET_TIPS)
+            Check(a, "itemSourceTip", L.ITEM_SOURCE_TIP, L.ITEM_SOURCE_TIP_TOOLTIP)
+            Check(a, "autoCompare", L.AUTO_COMPARE, L.AUTO_COMPARE_TOOLTIP)
+            Head(b, L.ROLL_MOVE_TITLE)
+            Check(b, "rollAdvisor", L.OPT_ROLL_ADVISOR, L.OPT_ROLL_ADVISOR_TOOLTIP)
+            Add(b, { kind = "opt", key = "rollMove", title = L.ROLL_MOVE, text = L.ROLL_MOVE_TOOLTIP, go = true, run = ns.ToggleLootRollMover })
+        end },
+    { key = "points", name = "OPT_POINTS", icon = "Stats", intro = "OPT_POINTS_HELP", keys = {},
+        reset = function() ns.db.upgradePoints[Specs().on.profile.key] = nil; ns.ForgetGains() end,
+        rows = function(a, b, Head)
+            local specs = Specs()
+            Head(a, (UnitClass("player")))
+            for _, s in ipairs(specs) do
+                a[#a + 1] = { kind = "thing", key = s.profile.key, icon = s.icon, title = s.name, sub = s.role, on = s == specs.on,
+                    open = function() chosen = s.profile.key; Changed() end }
+            end
+            local profile = specs.on.profile
+            local over = ns.db.upgradePoints[profile.key] or {}
+            for _, group in ipairs(STATS) do
+                local first = true
+                for i = 2, #group do
+                    local id = group[i][1]
+                    if type(profile[id]) == "number" then
+                        if first then Head(b, _G[group[1]] or group[1]) end
+                        first = false
+                        b[#b + 1] = { kind = "stat", key = id, name = StatLabel(group[i]), def = profile[id], value = over[id] or profile[id],
+                            put = function(v) PutPoint(profile, id, v) end }
+                    end
                 end
-            end)
-            ns.AddTooltip(b, L.KEY_SLOT_TOOLTIP)
-            slots[#slots + 1] = b
+            end
+        end },
+    { key = "adventure", name = "MODE_RPG", icon = "Interface\\Icons\\INV_Misc_Book_11", intro = "SET_MODE_INTRO", keys = { "rpgAccount", "rpgShowQuests", "legacyShield" },
+        rows = function(a, b, Head)
+            local rpg = ns.IsRPGMode()
+            Head(a, L.MODE_TITLE)
+            for mode, m in ipairs({ { L.MODE_FULL, L.MODE_FULL_DESC, "full" }, { L.MODE_RPG, L.MODE_RPG_DESC, "rpg" } }) do
+                Add(a, { kind = "opt", key = "mode_" .. m[3], title = m[1], text = m[2], radio = true, on = rpg == (mode == 2),
+                    run = function() ns.SetJournalMode(m[3]); Changed() end })
+            end
+            Check(a, "rpgAccount", L.RPG_ACCOUNT, L.RPG_ACCOUNT_TOOLTIP, { kind = "sub", off = not rpg })
+            Check(a, "rpgShowQuests", L.RPG_SHOW_QUESTS, L.RPG_SHOW_QUESTS_TOOLTIP, { kind = "sub", off = not rpg })
+            Head(b, L.SET_CARRY)
+            Add(b, { kind = "opt", key = "export", title = L.RPG_EXPORT, text = L.RPG_EXPORT_TOOLTIP, go = true, run = ns.ShowExportProgress })
+            Add(b, { kind = "opt", key = "import", title = L.RPG_IMPORT, text = L.RPG_IMPORT_TOOLTIP, go = true, run = ns.ShowImportProgress })
+            Head(b, L.TAB_DUNGEONS)
+            Check(b, "legacyShield", L.LEGACY_OPTION, L.LEGACY_OPTION_TOOLTIP)
+        end },
+    { key = "keys", name = "OPT_KEYS", icon = "Interface\\Icons\\INV_Misc_PunchCards_Blue", intro = "KEYS_HINT", clear = true,
+        rows = function(a, b, Head)
+            Head(a, L.OPT_KEYS)
+            for _, binding in ipairs({ "TOGGLE", "ITEM", "ROLLS", "TRACKER" }) do
+                Add(a, { kind = "keys", key = binding, title = _G["BINDING_NAME_DUNGEONQUESTATLAS_" .. binding] or binding, binding = "DUNGEONQUESTATLAS_" .. binding })
+            end
+            if not C_GamePad then return end
+            Head(b, L.SET_PAD)
+            local function Glyph(key) return GetBindingText and GetBindingText(key, "KEY_", true) or key end
+            for _, p in ipairs({ { "PADDUP", L.PAD_MOVE }, { GAMEPAD_FACE_BOTTOM or "PAD1", L.PAD_SELECT }, { GAMEPAD_FACE_LEFT or "PAD3", L.SET_PAD_ALT },
+                { GAMEPAD_FACE_RIGHT or "PAD2", L.PAD_BACK }, { "PADLSHOULDER", L.SET_PAD_TABS, "PADRSHOULDER" }, { "PADLTRIGGER", L.SET_PAD_PAGES, "PADRTRIGGER" },
+                { "PADRSTICKUP", L.PAD_SCROLL } }) do
+                b[#b + 1] = { kind = "pad", glyph = Glyph(p[1]) .. (p[3] and " " .. Glyph(p[3]) or ""), text = p[2] }
+            end
+        end },
+}
+KINDS.pad = { h = 31, new = function(f)
+    f.glyph, f.text = K.Text(f, 15, "white"), K.Line1(f, 13)
+    f.glyph:SetPoint("CENTER", f, "LEFT", 34, 0)
+    f.text:SetPoint("LEFT", 76, 0)
+    f.text:SetPoint("RIGHT")
+end, set = function(f, r)
+    f.glyph:SetText(r.glyph)
+    K.Ink(f.text, r.dark and "white" or "text")
+    f.text:SetText(r.text)
+end }
+
+function ns.ResetOptions(page)
+    for _, def in ipairs(PAGES) do
+        if def.key == page then
+            for _, key in ipairs(def.keys or {}) do
+                ns.db[key] = ns.DEFAULTS[key]
+                if AFTER[key] then ns[AFTER[key]]() end
+            end
+            if def.reset then def.reset() end
         end
     end
-    local bottom = -150 - #BINDINGS * 32 - 6
-    Separator(panel, bottom)
+    Changed()
+end
 
-    panel:SetScript("OnShow", Refresh)
-    panel:RegisterEvent("UPDATE_BINDINGS") -- cambiadas en la ventana del juego
-    panel:SetScript("OnEvent", function() if panel:IsShown() then Refresh() end end)
-    local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    reset:SetSize(180, 26)
-    reset:SetPoint("TOPLEFT", X, bottom - 13)
-    reset:SetText(L.KEYS_CLEAR)
-    ns.AddTooltip(reset, L.KEYS_CLEAR_TOOLTIP)
-    reset:SetScript("OnClick", function()
-        if InCombatLockdown() then ns.Print(L.ROLL_MOVE_COMBAT) return end
-        for _, binding in ipairs(BINDINGS) do
-            for _, key in ipairs({ GetBindingKey(binding) }) do SetBinding(key) end
+local function ClearKeys()
+    if InCombatLockdown() then return ns.Print(L.ROLL_MOVE_COMBAT) end
+    for _, binding in ipairs({ "TOGGLE", "ITEM", "ROLLS", "TRACKER" }) do
+        for _, key in ipairs({ GetBindingKey("DUNGEONQUESTATLAS_" .. binding) }) do SetBinding(key) end
+    end
+    SaveBindings(GetCurrentBindingSet())
+    Changed()
+end
+
+-- Las filas de una página: las de la izquierda y las de la derecha. dark: van sobre el fondo oscuro del juego
+local function Rows(def, dark)
+    local a, b = {}, {}
+    def.rows(a, b, function(rows, text) rows[#rows + 1] = { kind = "head", text = text } end)
+    b[#b + 1] = { kind = "gap", height0 = 6 }
+    b[#b + 1] = { kind = "buttons", list = { def.clear and { L.KEYS_CLEAR, ClearKeys, "red" } or { L.DEFAULTS, function() ns.ResetOptions(def.key) end, "red" } } }
+    if dark then for _, rows in ipairs({ a, b }) do for _, r in ipairs(rows) do r.dark = true end end end
+    return a, b
+end
+local function Page(key)
+    for _, def in ipairs(PAGES) do if def.key == key then return def end end
+    return PAGES[1]
+end
+
+-- Para el buscador: { título, para qué es, página, clave de la fila }
+function ns.OptionList()
+    local list = {}
+    for _, def in ipairs(PAGES) do
+        local a, b = {}, {}
+        if def.key ~= "points" then a, b = Rows(def) end -- ahí no hay opciones: son las estadísticas de tu clase
+        for _, rows in ipairs({ a, b }) do
+            for _, r in ipairs(rows) do
+                if r.title then list[#list + 1] = { r.title, r.text, def.key, r.key, L[def.name] } end
+            end
         end
-        SaveBindings(GetCurrentBindingSet())
-        Refresh()
-    end)
+    end
+    return list
+end
+
+-- En la ventana: el libro, con los marcapáginas de siempre
+ns.Pages.options = { section = "options", marks = function(s)
+    local list = {}
+    for i, def in ipairs(PAGES) do list[i] = { def.key, L[def.name], def.icon } end
+    return list, s.tab or "general"
+end, pick = function(key) ns.Change({ tab = key, key = ns.NONE }) end, create = function(host)
+    local page = { frame = CreateFrame("Frame", nil, host) }
+    page.list, page.sheet = K.Split(page.frame, KINDS)
+    function page:Set(s, fresh)
+        local def = Page(s.tab)
+        local a, b = Rows(def)
+        for _, rows in ipairs({ a, b }) do for _, r in ipairs(rows) do r.lit = s.key ~= nil and r.key == s.key end end
+        table.insert(a, 1, { kind = "text", text = L[def.name], size = 22, face = "title", color = "head", top = 8, bottom = 4 })
+        table.insert(a, 2, { kind = "text", text = L[def.intro], color = "dim", bottom = 0 })
+        self.list:SetRows(a, not fresh)
+        self.sheet:SetRows(b, not fresh)
+        if s.key and fresh then self.list:Reveal(s.key); self.sheet:Reveal(s.key) end
+    end
+    return page
+end }
+
+-- En las Opciones del juego: una detrás de otra, con la cabecera de la plantilla
+local function Canvas(def)
+    local panel = CreateFrame("Frame")
+    panel.key = def.key
+    panel:Hide() -- nace oculto: si no, el Show() al abrir la categoría no dispara OnShow
+    function panel:Paint()
+        if self.lang ~= ns.UILANG then -- la letra depende del idioma: otra lista
+            if self.list then self.list:Hide() end
+            self.list, self.lang = K.List(self, KINDS), ns.UILANG
+            self.list:SetPoint("TOPLEFT", 12, -8)
+            self.list:SetPoint("BOTTOMRIGHT", -4, 4)
+        end
+        local rows, more = Rows(def, true)
+        table.insert(rows, 1, { kind = "cover", title = def.key == "general" and L.OPTIONS_TITLE or L[def.name], text = L[def.intro] })
+        for _, r in ipairs(more) do rows[#rows + 1] = r end
+        self.list:SetRows(rows, true)
+    end
+    panel:SetScript("OnShow", panel.Paint)
+    hosts[#hosts + 1] = panel
     return panel
 end
+ns.On("UPDATE_BINDINGS", function() -- cambiadas en la ventana del juego. También salta al moverse con mando: solo si se ven
+    local s = ns.State()
+    if s and s.p == "options" and s.tab == "keys" then ns.RequestRefresh() end
+    for _, h in ipairs(hosts) do if h.key == "keys" and h:IsVisible() then h:Paint() end end
+end)
 
 function ns.CreateOptions()
     local root = ns.CreateAbout({
         name = "Dungeon Quest Atlas Forever",
-        listName = "Dungeon Quest", -- "Dungeon Quest Atlas" no cabe en la lista de Opciones: se partia en dos lineas
+        listName = "Dungeon Quest", -- "Dungeon Quest Atlas" no cabe en la lista de Opciones: se partía en dos líneas
         logo = ns.LOGO,
         github = "https://github.com/Pirson-s-Addons/DungeonQuestAtlas",
         issues = ns.ISSUES_URL,
@@ -977,21 +684,13 @@ function ns.CreateOptions()
         curseforge = "https://www.curseforge.com/wow/addons/dungeon-quest-atlas",
         commands = ns.CommandList(),
     })
-    general = Settings.RegisterCanvasLayoutSubcategory(root, CreateGeneral(), L.GENERAL)
-    tracker = Settings.RegisterCanvasLayoutSubcategory(root, CreateTrackerPanel(), L.OPT_TRACKER)
-    adventure = Settings.RegisterCanvasLayoutSubcategory(root, CreateAdventurePanel(), L.MODE_RPG)
-    Settings.RegisterCanvasLayoutSubcategory(root, CreatePointsPanel(), L.OPT_POINTS)
-    Settings.RegisterCanvasLayoutSubcategory(root, CreateKeysPanel(), L.OPT_KEYS)
+    for _, def in ipairs(PAGES) do category[def.key] = Settings.RegisterCanvasLayoutSubcategory(root, Canvas(def), L[def.name]) end
 end
 
-function ns.OpenTrackerOptions()
-    if tracker and not InCombatLockdown() then Settings.OpenToCategory(tracker:GetID()) end
-end
-
-function ns.OpenOptions()
-    -- en combate o con la interfaz de mando, abrir un panel del juego desde un addon esta bloqueado (ns.GamepadUI)
-    if InCombatLockdown() or ns.GamepadUI() then
-        return ns.Print((GAMEMENU_OPTIONS or "Options") .. " > " .. (ADDONS or "AddOns") .. " > Dungeon Quest Atlas")
-    end
-    if general then Settings.OpenToCategory(general:GetID()) end
+-- inside: en la ventana. Desde fuera, en las Opciones del juego, salvo en combate o con la interfaz de mando: ahí un addon no
+-- puede abrirlas
+function ns.OpenOptions(page, inside, key)
+    page = page or "general"
+    if inside or not category[page] or InCombatLockdown() or ns.GamepadUI() then return ns.Go("options", { tab = page, key = key }) end
+    Settings.OpenToCategory(category[page]:GetID())
 end

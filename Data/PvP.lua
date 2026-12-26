@@ -19,7 +19,7 @@ local _, ns = ...
 ns.PvP = {
     battlegrounds = {
         { key = "WSG", name = "Warsong Gulch", uiMap = 1460, art = 131883, crop = { 0.02, 0.98, 0.24, 0.82 }, minLevel = 10, levels = "10-60", size = "10v10",
-            Alliance = { faction = 890, vendor = { mapID = 1440, x = 0.615, y = 0.839, name = "Illiyana Moonblaze" },
+            Alliance = { faction = 890, vendor = { mapID = 1440, x = 61.5, y = 83.9, name = "Illiyana Moonblaze" },
                 [5] = {
                     { 21566, 20, 21565, 40 },
                     { 21568, 20, 21567, 40 },
@@ -62,7 +62,7 @@ ns.PvP = {
                     { 19068, 25 },
                 },
             },
-            Horde = { faction = 889, vendor = { mapID = 1413, x = 0.467, y = 0.084, name = "Kelm Hargunth" },
+            Horde = { faction = 889, vendor = { mapID = 1413, x = 46.7, y = 8.4, name = "Kelm Hargunth" },
                 [5] = {
                     { 21566, 20, 21565, 40 },
                     { 21568, 20, 21567, 40 },
@@ -107,7 +107,7 @@ ns.PvP = {
             },
         },
         { key = "AB", name = "Arathi Basin", uiMap = 1461, art = 131820, crop = { 0.02, 0.98, 0.19, 0.77 }, minLevel = 20, levels = "20-60", size = "15v15",
-            Alliance = { faction = 509, vendor = { mapID = 1417, x = 0.460, y = 0.452, name = "Samuel Hawke" },
+            Alliance = { faction = 509, vendor = { mapID = 1417, x = 46.0, y = 45.2, name = "Samuel Hawke" },
                 [5] = {
                     { 21119, 28, 21118, 38, 21117, 48, 20071, 58 },
                 },
@@ -151,7 +151,7 @@ ns.PvP = {
                     { 20244, 25 },
                 },
             },
-            Horde = { faction = 510, vendor = { mapID = 1417, x = 0.734, y = 0.297, name = "Rutherford Twing" },
+            Horde = { faction = 510, vendor = { mapID = 1417, x = 73.4, y = 29.7, name = "Rutherford Twing" },
                 [5] = {
                     { 21120, 28, 21116, 38, 21115, 48, 20072, 58 },
                 },
@@ -197,7 +197,7 @@ ns.PvP = {
             },
         },
         { key = "DI", name = "Darkspear Islands", uiMap = nil, art = 8423398, crop = { 0.066, 0.934, 0.17, 0.83 }, minLevel = 30, levels = "30-60", size = "15v15",
-            Alliance = { faction = 2799, vendor = { mapID = 1413, x = 0.634, y = 0.588, name = "Bryanna Embreeze" },
+            Alliance = { faction = 2799, vendor = { mapID = 1413, x = 63.4, y = 58.8, name = "Bryanna Embreeze" },
                 [5] = {
                     { 271905, 33, 271903, 48 },
                     { 271904, 33, 271906, 48 },
@@ -241,7 +241,7 @@ ns.PvP = {
                     { 272058, 45 },
                 },
             },
-            Horde = { faction = 2798, vendor = { mapID = 1413, x = 0.651, y = 0.346, name = "Creeg Bothunk" },
+            Horde = { faction = 2798, vendor = { mapID = 1413, x = 65.1, y = 34.6, name = "Creeg Bothunk" },
                 [5] = {
                     { 272059, 33, 272061, 48 },
                     { 272062, 33, 272060, 48 },
@@ -287,7 +287,7 @@ ns.PvP = {
             },
         },
         { key = "AV", name = "Alterac Valley", uiMap = 1459, art = 131861, crop = { 0.02, 0.98, 0.24, 0.82 }, minLevel = 51, levels = "51-60", size = "40v40",
-            Alliance = { faction = 730, vendor = { mapID = 1416, x = 0.395, y = 0.816, name = "Thanthaldis Snowgleam" },
+            Alliance = { faction = 730, vendor = { mapID = 1416, x = 39.5, y = 81.6, name = "Thanthaldis Snowgleam" },
                 [5] = {
                     { 19032, 0 },
                 },
@@ -335,7 +335,7 @@ ns.PvP = {
                     { 19318, 55 },
                 },
             },
-            Horde = { faction = 729, vendor = { mapID = 1416, x = 0.628, y = 0.593, name = "Jekyll Flandring" },
+            Horde = { faction = 729, vendor = { mapID = 1416, x = 62.8, y = 59.3, name = "Jekyll Flandring" },
                 [5] = {
                     { 19031, 0 },
                 },
@@ -470,8 +470,8 @@ ns.PvP = {
         },
         marks = { 20558, 20559, 274895, 20560 },
         vendors = {
-            Alliance = { mapID = 1453, x = 0.760, y = 0.667, name = "Captain Dirgehammer" },
-            Horde = { mapID = 1454, x = 0.371, y = 0.646, name = "Lady Palanseer" },
+            Alliance = { mapID = 1453, x = 76.0, y = 66.7, name = "Captain Dirgehammer" },
+            Horde = { mapID = 1454, x = 37.1, y = 64.6, name = "Lady Palanseer" },
         },
     },
 }

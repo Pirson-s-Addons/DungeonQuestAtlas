@@ -5,11 +5,11 @@ local L = ns.L
 -- MAPAS DE MAZMORRA
 -- ==========================================
 -- Los planos de Data/Maps.lua (mapas de Blizzard de WoW Classic; WoW Forever
--- no trae mapas de mazmorra), en la ventana principal (boton "Ver mapa": vista
--- "Principal > Mazmorra > Mapa", UI/MainFrame.lua) y, dentro de la mazmorra, en
--- el mapa del mundo (M). Cada jefe es una chincheta con su cara: al pulsarla se
--- abre su pestana de Jefes. La entrada y las escaleras llevan los iconos del
--- mapa del juego; pulsar una escalera lleva a su planta.
+-- no trae mapas de mazmorra), en la pestana Mapa de cada mazmorra (UI/PlacePage.lua,
+-- con su leyenda) y, dentro de la mazmorra, en el mapa del
+-- mundo (M), con la cara de cada jefe. Al pulsar un jefe se abre su botin. La entrada
+-- y las escaleras llevan los iconos del mapa del juego; pulsar una escalera lleva a su
+-- planta.
 
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Art\\Maps\\"
 ns.MAP_CREDIT_URL = "https://sreyesmaps.com/"
@@ -73,6 +73,9 @@ local function CreatePin(canvas, onClick)
     ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
     ring:SetSize(53 * k, 53 * k)
     ring:SetPoint("TOPLEFT", -7 * k, 5 * k)
+    pin.ring = ring
+    pin.flame = ns.CreateSummonFlame(pin, 12) -- hay que invocarlo
+    pin.flame:SetPoint("TOPRIGHT", 4, 4)
     pin.cross = ns.CreateSlainMark(pin, PIN + 6) -- jefe muerto (sin placa: no cabe)
     pin.cross:SetPoint("CENTER")
     -- Brillo al pasar el raton: del tamano del boton del minimapa (31 con el aro de
@@ -106,9 +109,14 @@ local function CreatePin(canvas, onClick)
         ns.ShowBoss(self.dungeon, self.index)
         if onClick then onClick() end
     end)
-    ns.AddTooltip(pin, function()
-        return ns.BossName(pin.boss, pin.dungeon) .. "\n|cffffffff" .. L.MAP_PIN_TOOLTIP .. "|r"
+    pin:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(ns.BossName(self.boss, self.dungeon), nil, nil, nil, nil, true)
+        ns.AddBossKind(GameTooltip, self.boss)
+        GameTooltip:AddLine(L.MAP_PIN_TOOLTIP, 1, 1, 1, true)
+        GameTooltip:Show()
     end)
+    pin:SetScript("OnLeave", GameTooltip_Hide)
     return pin
 end
 
@@ -302,11 +310,64 @@ end
 -- Tamano de las caras de jefe (ns.db.mapBossScale), de 0 (escondidas) a 150 %
 local BOSS_SCALE_MAX, BOSS_SCALE_STEP = 1.5, 0.1
 local plans = {}
-local function SetBossScale(value) -- tambien ns.SetMapBossScale (Valores por defecto)
+function ns.RefreshPlans() -- al cambiar las caras o las misiones, aquí o en Opciones
+    for _, plan in ipairs(plans) do
+        plan:UpdateBossScale()
+        if plan.dungeon and plan.index then plan:ShowFloor(plan.index) end
+    end
+end
+local function SetBossScale(value)
     ns.db.mapBossScale = math.floor(math.max(0, math.min(BOSS_SCALE_MAX, value)) * 10 + 0.5) / 10
     for _, plan in ipairs(plans) do plan:UpdateBossScale() end
 end
-ns.SetMapBossScale = SetBossScale
+
+-- Los jefes de una mazmorra o banda, numerados: 1, 2, 3... y "R" los raros (orden de la leyenda del
+-- plano). Y cuántos son, como en ns.BossKillProgress: los del
+-- Anillo de la Ley comparten número (sale uno de seis) y los de la otra facción no cuentan
+function ns.BossNumbers(d)
+    local list, n, total, group = {}, 0, 0, {}
+    for i, boss in ipairs(ns.BossesOf(d)) do
+        if boss.kind == "rare" then
+            list[i] = "R"
+        elseif boss.kind == nil then
+            list[i] = group[boss.oneOf or 0]
+            if not list[i] then
+                n = n + 1
+                list[i] = n
+                if boss.oneOf then group[boss.oneOf] = n end
+                local mine = not boss.faction or boss.faction == UnitFactionGroup("player")
+                if mine and not (d.size and boss.optional) then total = total + 1 end
+            end
+        end
+    end
+    return list, total
+end
+
+-- En la ventana, las marcas de una misma sala se apartan lo justo para que se lean todas; con zoom vuelven a su
+-- sitio. keep = { ancho, alto }: la esquina de abajo a la izquierda, del crédito del mapa
+local APART = 31
+local function Spread(list, mw, mh, keep)
+    for _ = 1, 16 do
+        local moved = false
+        for i, a in ipairs(list) do
+            for j = i + 1, #list do
+                local b = list[j]
+                local dx, dy = b.px - a.px, b.py - a.py
+                local gap = math.sqrt(dx * dx + dy * dy)
+                if gap < APART - 0.5 then
+                    local push = (APART - gap) / 2
+                    if gap < 1 then dx, dy = math.cos(j), math.sin(j); gap = 1 end -- en el mismo punto: cada una hacia un lado
+                    dx, dy = dx / gap * push, dy / gap * push
+                    a.px, a.py, b.px, b.py = a.px - dx, a.py - dy, b.px + dx, b.py + dy
+                    moved = true
+                end
+            end
+            a.px, a.py = math.max(15, math.min(mw - 15, a.px)), math.max(15, math.min(mh - 15, a.py))
+            if keep and a.px < keep[1] + 15 and a.py > mh - keep[2] - 15 then a.py = mh - keep[2] - 15 end
+        end
+        if not moved then return end
+    end
+end
 
 -- Plano: viewport que recorta y, dentro, el plano a escala con sus 12 piezas
 -- (la ultima columna y la ultima fila se recortan) y las chinchetas. El plano
@@ -349,6 +410,24 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         -- Caras de jefe al tamano elegido (SetScale: su punto va en su propia escala)
         -- plan.pinScale: caras y marcas mas pequenas en el plano en pantalla (compacto)
         local bossScale = ns.db and ns.db.mapBossScale or 1
+        if plan.apart then
+            local list = {}
+            for _, from in ipairs({ pins, marks }) do
+                for _, pin in ipairs(from) do
+                    if pin.x then
+                        list[#list + 1] = pin
+                        pin.px, pin.py = pin.x * mw, pin.y * mh
+                    end
+                end
+            end
+            Spread(list, mw, mh, zoom == 1 and plan.keepOut or nil)
+            for _, pin in ipairs(list) do
+                pin:Show()
+                pin:ClearAllPoints()
+                pin:SetPoint("CENTER", canvas, "TOPLEFT", pin.px, -pin.py)
+            end
+            return
+        end
         for _, list in ipairs({ pins, marks }) do
             for _, pin in ipairs(list) do
                 if pin.x then
@@ -462,9 +541,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     questText:SetPoint("LEFT", questCheck, "RIGHT", 0, 0)
     questCheck:SetScript("OnClick", function(self)
         ns.db.mapQuests = self:GetChecked() and true or false
-        for _, other in ipairs(plans) do
-            if other.dungeon and other.index then other:ShowFloor(other.index) end
-        end
+        ns.RefreshPlans()
     end)
     ns.AddTooltip(questCheck, L.MAP_QUESTS_TOOLTIP)
     plan.questCheck = questCheck
@@ -535,6 +612,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             local killed = ns.IsBossKilled(self.dungeon, boss)
             pin.portrait:SetDesaturated(killed)
             pin.cross:SetShown(killed)
+            pin.flame:SetShown(boss.summon ~= nil)
             pin.x, pin.y = p[2], p[3]
             pin.focus:SetShown(p[1] == self.focus)
             pin:Show()
@@ -575,7 +653,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         -- Misiones: con la casilla apagada, solo la que se acaba de marcar
         local spots = {}
         for _, spot in ipairs(QuestSpots(self.dungeon, index)) do
-            if ns.db.mapQuests or (self.focusQuest and HasQuest(spot.entries, self.focusQuest)) then
+            if ns.db.mapQuests or self.apart or (self.focusQuest and HasQuest(spot.entries, self.focusQuest)) then
                 spots[#spots + 1] = spot
             end
         end
@@ -597,6 +675,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         end
         self:UpdateBossScale()
         UpdateFloorButtons()
+        if self.onFloor then self.onFloor(index) end -- la ventana: su leyenda
     end
 
     -- "Ver en el mapa": va a la planta del jefe y lo resalta 3 s, para ver cual es
@@ -612,6 +691,18 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
             self.focus = nil
             for _, pin in ipairs(pins) do pin.focus:Hide() end
         end)
+    end
+
+    -- El raton encima de un jefe en la leyenda: se ilumina en el plano (nil: se apaga)
+    function plan:Point(bossIndex)
+        for _, pin in ipairs(pins) do
+            local on = pin.x ~= nil and pin:IsShown() and pin.index == bossIndex
+            pin.focus:SetShown(on)
+            if on and zoom > 1 then -- con zoom, al centro: con mando no se arrastra el plano
+                ox, oy = pin.x * canvas:GetWidth() - viewport:GetWidth() / 2, pin.y * canvas:GetHeight() - viewport:GetHeight() / 2
+                Layout()
+            end
+        end
     end
 
     -- Hoja de una mision que se coge o se entrega dentro: su planta, con la marca latiendo 3 s
@@ -834,6 +925,7 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
         local scale = self:GetEffectiveScale()
         Zoom(delta, x / scale - self:GetLeft(), self:GetTop() - y / scale)
     end)
+    function viewport:padTurn(dx) ox = ox + dx * 120; Layout() end -- con mando y zoom, a los lados
     viewport:EnableMouse(true)
     viewport:RegisterForDrag("LeftButton")
     viewport:SetScript("OnDragStart", function(self)
@@ -874,7 +966,6 @@ local function CreatePlan(parent, onIdleDrag, onPinClick)
     end)
     return plan
 end
-ns.CreateDungeonPlan = CreatePlan
 
 -- ==========================================
 -- EN EL MAPA DEL MUNDO (M), DENTRO DE LA MAZMORRA
@@ -888,6 +979,9 @@ ns.CreateDungeonPlan = CreatePlan
 local overlay, toggle
 local wantWorld = false -- el mapa del mundo en vez del plano (opcion worldMapPlan apagada, o el boton)
 local shown -- mazmorra abierta desde su entrada en el mapa del mundo
+
+ns.CreatePlan = CreatePlan
+ns.MapQuestSpots, ns.QuestActText = QuestSpots, QuestActText
 
 local function CreateOverlay()
     local host = WorldMapFrame.ScrollContainer or WorldMapFrame
@@ -979,7 +1073,6 @@ function ns.ShowEntranceOnWorldMap(d, at)
     else
         ns.SetWaypoint(point, ns.DungeonName(d), "entrance")
     end
-    if DungeonQuestAtlasFrame then DungeonQuestAtlasFrame:Hide() end -- que no tape el mapa
     wantWorld, shown = true, nil
     ns.UpdateWorldMapOverlay()
     ns.OpenMapAt(point.mapID)

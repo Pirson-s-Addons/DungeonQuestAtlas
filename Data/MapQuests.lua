@@ -21,7 +21,7 @@ ns.MapQuests = {
             { 0.501, 0.331, "The Discs of Norgannon", { 2278, "start", "end" }, { 2279, "start" }, { 2280, "start" } },
         },
     },
-    -- Totems de The Twin Bears (FDJ 2.1.7, marcados por un jugador).
+    -- Totems de The Twin Bears (marcados por un jugador).
     BLACKMAW = {
         [4] = { { 0.431, 0.448, "Totem of Ursol", { 92066, "loot", item = 249693 } } },
         [5] = { { 0.461, 0.507, "Totem of Ursoc", { 92066, "loot", item = 249694 } },
@@ -109,8 +109,8 @@ ns.MapQuests = {
         },
     },
     -- Excavacion: Ardin en la torre de madera junto al Relic Guardian; el cuerpo de Daewyn en una tienda
-    -- del Lost Dig Site (sitios de FDJ sobre este mismo dibujo).
-    -- Puntos de Mapping the Way Forward (FDJ 2.1.9; su dibujo casa con el nuestro: la puerta
+    -- del Lost Dig Site (sitios de otra guía sobre este mismo dibujo).
+    -- Puntos de Mapping the Way Forward (su dibujo casa con el nuestro: la puerta
     -- oeste cae a 0,01 de nuestra entrada)
     SHAPERS = {
         [1] = {
@@ -123,7 +123,7 @@ ns.MapQuests = {
     },
     KROLDOK = {
         [1] = {
-            { 0.692, 0.494, "Tunk", { 94980, "loot", item = 267138 }, { 94973, "loot", item = 267137 } },
+            { 0.692, 0.494, "Tunk", { 94980, "start" }, { 94973, "start" } },
             { 0.432, 0.496, "Zalfan Moonshadow", { 96771 } },
         },
     },

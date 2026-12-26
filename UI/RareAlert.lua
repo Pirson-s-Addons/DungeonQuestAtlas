@@ -4,7 +4,7 @@ local L = ns.L
 -- ==========================================
 -- AVISO GRANDE AL ENCONTRAR UN RARO
 -- ==========================================
--- Idea de los avisos de RareScanner (sin su codigo: All Rights Reserved): al ver vivo un raro
+-- Al ver vivo un raro
 -- de la mazmorra (Core/RunLog.lua, RareFound) sale arriba en el centro una tira pequena con su
 -- cara, el dragon plateado, "Raro encontrado" y su nombre; suena el aviso de banda del juego y
 -- su icono parpadea si estas en otra ventana. (Mas grande, con nivel, mazmorra y el texto de

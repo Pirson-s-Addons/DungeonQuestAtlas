@@ -9,7 +9,7 @@ local _, ns = ...
 --   "item": sitio posible de un objeto { "item", x, y, itemID, clave de L con la pista };
 --   "spawn": otro sitio donde puede estar un jefe { "spawn", x, y, indice del jefe, clave de L con %s = su nombre }.
 --   "note": como llegar a un jefe { "note", x, y, indice del jefe, clave de L con %s = su nombre }.
---   Horado Rajacieno: liana hasta Roogug (el salto por la pared ya no funciona, FDJ 2.0.5).
+--   Horado Rajacieno: liana hasta Roogug (el salto por la pared ya no funciona, otra guía).
 --   "statue": estatua { "statue", x, y, orden, clave de L con su lado }. Templo Sumergido: las seis
 --   serpientes que traen a Atal'alarion, en el orden de activarlas (AzerothCore, gameobject
 --   148830-148835 de la 109, pasadas al plano con UiMapAssignment; el orden de sus ID es el del evento).
@@ -52,7 +52,7 @@ ns.MapMarks = {
     BFD = {
         { { "entrance", 0.455, 0.085 }, { "floor", 0.615, 0.700, 2 } },
         { { "floor", 0.470, 0.700, 3 }, { "floor", 0.389, 0.276, 1 },
-          { "spawn", 0.385, 0.194, 4, "MAP_NOTE_ALT_SPAWN" }, { "spawn", 0.442, 0.231, 4, "MAP_NOTE_ALT_SPAWN" } }, -- Lorgus Jett (FDJ 2.1.0)
+          { "spawn", 0.385, 0.194, 4, "MAP_NOTE_ALT_SPAWN" }, { "spawn", 0.442, 0.231, 4, "MAP_NOTE_ALT_SPAWN" } }, -- Lorgus Jett
         { { "floor", 0.407, 0.330, 2 } },
     },
     STOCKS = { { { "entrance", 0.500, 0.815 }, { "spawn", 0.499, 0.205, 3, "MAP_NOTE_ALT_SPAWN" },
@@ -92,7 +92,7 @@ ns.MapMarks = {
         { { "entrance", 0.842, 0.522 }, { "down", 0.575, 0.599, 2 }, { "down", 0.590, 0.837, 2 } },
         { { "up", 0.678, 0.116, 1 }, { "up", 0.265, 0.792, 1 } },
     },
-    -- Pasos de FDJ 2.1.7 en nuestro plano. De la II se vuelve a la I por otra cueva.
+    -- Pasos de otra guía en nuestro plano. De la II se vuelve a la I por otra cueva.
     BLACKMAW = {
         { { "entrance", 0.181, 0.734 }, { "down", 0.699, 0.333, 2 }, { "down", 0.775, 0.520, 3 } },
         { { "up", 0.571, 0.808, 1 } },
@@ -131,7 +131,7 @@ ns.MapMarks = {
         [2] = { { "up", 0.351, 0.451, 1 } },
     },
     DM_W = {
-        [1] = { { "down", 0.256, 0.755, 2 }, { "down", 0.264, 0.427, 3 } },
+        [1] = { { "down", 0.278, 0.745, 2 }, { "down", 0.264, 0.427, 3 } },
         [2] = { { "up", 0.417, 0.736, 1 }, { "down", 0.269, 0.657, 3 } },
         [3] = { { "up", 0.752, 0.399, 1 }, { "up", 0.65, 0.577, 2 } },
     },

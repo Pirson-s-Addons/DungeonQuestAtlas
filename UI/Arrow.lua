@@ -150,9 +150,10 @@ local function Update(self, elapsed)
 
     self.title:SetText(target.title or "")
     if not distance then
-        -- Dentro de una instancia o en otro continente
-        self.distance:SetText(L.NO_GUIDANCE)
-        self.dest:SetText("")
+        -- En otro continente, a dónde hay que ir; dentro de una instancia no hay guía
+        local inside = IsInInstance and IsInInstance()
+        self.distance:SetText(inside and L.NO_GUIDANCE or L.ARROW_GET_TO:format(ns.ZoneName(target.mapID)))
+        self.dest:SetText(inside and "" or ns.ZoneName(ns.ContinentOf(target.mapID)))
         Layout(self)
         self.image:SetAlpha(0.3)
         minimapPin:Hide()
@@ -293,4 +294,5 @@ function ns.OnMarkersChanged()
     if not target then minimapPin:Hide() end
     elapsedSum = INTERVAL -- que se actualice ya
     if ns.RefreshMapPins then ns.RefreshMapPins() end
+    ns.UpdateGuideBar() -- la barra al pie de la ventana
 end

@@ -457,7 +457,6 @@ local function UpdateAll()
         UpdatePanel(f)
     end
 end
-ns.UpdateRollAdvice = UpdateAll
 
 local queued = false
 local frame = CreateFrame("Frame")
@@ -499,7 +498,6 @@ local function ApplyRollPosition()
     container:SetPoint("BOTTOM", UIParent, "BOTTOMLEFT", pos.x, pos.y)
     applying = false
 end
-ns.ApplyLootRollPosition = ApplyRollPosition
 
 if GroupLootContainer and hooksecurefunc then
     hooksecurefunc(GroupLootContainer, "SetPoint", ApplyRollPosition)

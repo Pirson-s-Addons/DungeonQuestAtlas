@@ -18,7 +18,7 @@ local _, ns = ...
 -- (serie, inicio y final). Las de fuentes anteriores siguen aqui.
 -- verified = true: el cliente de Forever tiene la mision (foreverchanges).
 
--- Cadenas largas que comparten varias misiones (FDJ 2.1.0)
+-- Cadenas largas que comparten varias misiones
 local ROGUE_TALISMAN = { 78261, 78307, 78676, 78699, 80526, 80411, 80453, 80454, 80455 }
 -- Corcel de paladin de la Horda, Justice and Retribution (97185)
 local PALADIN_CHARGER_H = { 97174, 97175, 97177, 97176, 97178, 97179, 97180, 97186, 97182, 97183, 97184, 97185 }
@@ -32,7 +32,7 @@ ns.Quests = {
     [214] = { level = 17, minLevel = 14, faction = "Alliance", chain = { 65, 132, 135, 141, 142, 155, 214 }, choice = { 2074, 2089, 6094, 270005 }, need = { { 915, 10 } }, xp = 2950, starts = { "npc:820" }, ends = { "npc:820" }, verified = true },
     [373] = { level = 22, minLevel = 16, faction = "Alliance", chain = { 373, 389, 391, 392, 393, 350, 2745, 2746 }, ends = { "npc:1646" }, xp = 2050, starts = { "item:2874" }, verified = false },
     [377] = { level = 26, minLevel = 22, faction = "Alliance", choice = { 2033, 2906, 270029 }, need = { { 3628, 1 } }, xp = 4400, starts = { "npc:270" }, ends = { "npc:270" }, verified = true },
-    [378] = { level = 27, minLevel = 25, faction = "Alliance", chain = { 303, 378 }, choice = { 3562, 1264, 270036 }, need = { { 3640, 1 } }, xp = 2750, starts = { "npc:1074" }, ends = { "npc:1074" }, verified = true },
+    [378] = { level = 27, minLevel = 22, faction = "Alliance", chain = { 303, 378 }, choice = { 3562, 1264, 270036 }, need = { { 3640, 1 } }, xp = 2750, starts = { "npc:1074" }, ends = { "npc:1074" }, verified = true },
     [386] = { level = 25, minLevel = 22, faction = "Alliance", choice = { 3400, 1317, 270027 }, need = { { 3630, 1 } }, xp = 4200, starts = { "npc:859" }, ends = { "npc:859" }, verified = true },
     [387] = { level = 26, minLevel = 22, faction = "Alliance", xp = 5550, money = 6000, starts = { "npc:1719" }, ends = { "npc:1719" }, verified = true },
     [388] = { level = 26, minLevel = 22, faction = "Alliance", need = { { 2909, 10 } }, xp = 5550, money = 6000, starts = { "npc:1721" }, ends = { "npc:1721" }, verified = true },
@@ -183,7 +183,7 @@ ns.Quests = {
     [4862] = { level = 59, minLevel = 55, faction = "Both", rewards = { 12529 }, need = { { 12530, 15 } }, xp = 12500, money = 9000, starts = { "npc:10260" }, ends = { "npc:10260" }, verified = true },
     [4866] = { level = 60, minLevel = 55, faction = "Both", rewards = { 15873 }, xp = 18900, money = 18000, starts = { "npc:9563" }, ends = { "npc:9563" }, verified = true },
     [4867] = { level = 60, minLevel = 55, faction = "Both", rewards = { 15867 }, need = { { 12712, 1 } }, xp = 18900, starts = { "npc:10799" }, ends = { "npc:10799" }, verified = true },
-    [4903] = { level = 60, minLevel = 55, faction = "Horde", chain = { 98325, 4903, 4941, 4974 }, choice = { 13958, 13959, 13961, 13962, 13963 }, need = { { 12562, 1 } }, xp = 8550, money = 18000, starts = { "name:Warlord Goretooth's Command" }, ends = { "npc:9077" }, verified = true },
+    [4903] = { level = 60, minLevel = 55, faction = "Horde", chain = { 98325, 4903, 4941, 4974 }, choice = { 13958, 13959, 13961, 13962, 13963 }, need = { { 12562, 1 } }, xp = 8550, money = 18000, starts = { "npc:9077" }, ends = { "npc:9077" }, verified = true },
     [4974] = { level = 60, minLevel = 55, faction = "Horde", chain = { 98325, 4903, 4941, 4974 }, choice = { 13966, 13968, 13965 }, need = { { 12630, 1 } }, xp = 10900, money = 27000, starts = { "npc:4949" }, ends = { "npc:4949" }, verified = true },
     [4981] = { level = 59, minLevel = 55, faction = "Horde", chain = { 4981, 4982, 4983 }, xp = 11850, starts = { "npc:9080" }, ends = { "npc:10257" }, verified = false },
     [4982] = { level = 59, minLevel = 55, faction = "Horde", chain = { 4981, 4982, 4983 }, choice = { 15858, 15859 }, need = { { 12345, 1 } }, xp = 11850, starts = { "npc:10257" }, ends = { "npc:10257" }, verified = true },
@@ -278,7 +278,7 @@ ns.Quests = {
     [7506] = { level = 60, minLevel = 54, faction = "Both", rewards = { 18470 }, need = { { 18364, 1 } }, xp = 15700, starts = { "name:The Emerald Dream" }, ends = { "npc:14381" }, verified = true },
     [7507] = { level = 60, minLevel = 60, faction = "Both", classes = { "WARRIOR", "PALADIN" }, chain = { 7507, 7508, 7509 }, need = { { 18401, 1 } }, xp = 19900, starts = { "name:Foror's Compendium of Dragon Slaying" }, ends = { "npc:14368" }, verified = true },
     [7508] = { level = 60, minLevel = 60, faction = "Both", chain = { 7507, 7508, 7509 }, need = { { 18513, 1 } }, xp = 7050, starts = { "name:A Dull and Flat Elven Blade" }, ends = { "npc:14368" }, verified = true },
-    [7581] = { level = 60, minLevel = 60, faction = "Both", classes = { "WARLOCK" }, chain = { 7581, 7583 }, xp = 13200, starts = { "npc:14463" }, ends = { "npc:14463" }, verified = false }, -- brujo, Ritual de condena (Wowhead Forever y FDJ 3.0.13)
+    [7581] = { level = 60, minLevel = 60, faction = "Both", classes = { "WARLOCK" }, chain = { 7581, 7583 }, xp = 13200, starts = { "npc:14463" }, ends = { "npc:14463" }, verified = false }, -- brujo, Ritual de condena (Wowhead Forever y otra guía)
     [7604] = { level = 60, minLevel = 60, faction = "Both", profession = "BLACKSMITHING", rewards = { 18592 }, need = { { 18628, 1 }, { 17203, 1 } }, xp = 6600, starts = { "name:Thorium Brotherhood Contract" }, ends = { "npc:12944" }, verified = true },
     [7622] = { classes = { "PRIEST" }, chain = { 7621, 7622 }, level = 60, minLevel = 60, faction = "Both", choice = { 18659 }, starts = { "npc:14494" }, ends = { "npc:14494" }, verified = false },
     [7629] = { level = 60, minLevel = 60, faction = "Both", classes = { "WARLOCK" }, chain = { 7562, 7563, 7564, 7623, 7624, 7625, 7626, 7627, 7628, 7630, 7629, 7631 }, xp = 13200, starts = { "npc:14437" }, ends = { "npc:14437" }, verified = false },
@@ -318,9 +318,9 @@ ns.Quests = {
     [92415] = { level = 22, minLevel = 15, faction = "Alliance", chain = { 92415, 95161 }, rewards = { 279870 }, xp = 6200, starts = { "name:Blood-Stained Letter" }, ends = { "npc:14450" }, verified = true },
     [92421] = { level = 22, minLevel = 15, faction = "Horde", choice = { 279874, 279875 }, need = { { 268580, 25 } }, xp = 4600, money = 4500, starts = { "npc:266484" }, ends = { "npc:266484" }, verified = true },
     [92422] = { level = 22, minLevel = 15, faction = "Horde", chain = { 356, 99156, 92422 }, choice = { 251533, 251534 }, xp = 4600, starts = { "npc:251001" }, ends = { "npc:251001" }, verified = true },
-    [95189] = { level = 22, minLevel = 16, faction = "Alliance", rewards = { 280567 }, xp = 6200, starts = { "name:Crest of Lordaeron" }, ends = { "npc:15991" }, verified = true },
+    [95189] = { level = 22, minLevel = 16, faction = "Alliance", rewards = { 280567 }, xp = 6200, starts = { "item:268579" }, ends = { "npc:15991" }, verified = true },
     [95195] = { level = 22, minLevel = 16, faction = "Alliance", choice = { 279868, 279869 }, need = { { 268540, 10 } }, xp = 6200, money = 4500, starts = { "name:Bloodied Insignia" }, ends = { "npc:466" }, verified = true },
-    [95204] = { level = 22, minLevel = 16, faction = "Horde", rewards = { 280567 }, xp = 5450, starts = { "name:Crest of Lordaeron" }, ends = { "npc:7825" }, verified = true },
+    [95204] = { level = 22, minLevel = 16, faction = "Horde", rewards = { 280567 }, xp = 5450, starts = { "item:275521" }, ends = { "npc:7825" }, verified = true },
     [95216] = { level = 22, minLevel = 16, faction = "Horde", chain = { 447, 450, 451, 95216 }, choice = { 279876, 279877 }, need = { { 275443, 1 } }, xp = 5450, starts = { "npc:11835" }, ends = { "npc:11835" }, verified = true },
     [95250] = { level = 21, minLevel = 16, faction = "Alliance", choice = { 279864, 279865, 279867 }, need = { { 268518, 1 } }, xp = 3900, starts = { "name:Captain Truman" }, ends = { "name:Captain Truman" }, verified = true },
     [96393] = { level = 16, minLevel = 9, faction = "Alliance", chain = { 96408, 96391, 96393 }, choice = { 279894, 279895, 279896 }, need = { { 274286, 1 } }, xp = 3200, money = 800, starts = { "npc:264936" }, ends = { "npc:2784" }, verified = true },
@@ -332,13 +332,13 @@ ns.Quests = {
     -- Excavacion: Los Humedales (Wowhead Forever y foreverchanges.pro, 03-10-2026)
     [95646] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 463, 276, 277, 275, 95646 }, choice = { 271667, 271670, 271664 }, need = { { 270180, 1 } }, xp = 3150, starts = { "npc:1244" }, ends = { "npc:1244" }, verified = true },
     [95647] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 95737, 95647, 95809 }, xp = 2500, starts = { "npc:1480" }, ends = { "npc:262681" }, verified = false },
-    [95664] = { level = 31, minLevel = 24, faction = "Horde", chain = { 95664, 98823 }, need = { { 270866, 1 } }, xp = 630, starts = { "name:Titan Relic" }, ends = { "npc:9087" }, verified = true },
+    [95664] = { level = 31, minLevel = 24, faction = "Horde", chain = { 95664, 98823 }, need = { { 270866, 1 } }, xp = 630, starts = { "item:270866" }, ends = { "npc:9087" }, verified = true },
     [95682] = { level = 31, minLevel = 24, faction = "Horde", chain = { 95663, 95682 }, choice = { 271740, 271732 }, rewards = { 271745 }, need = { { 284844, 1 } }, xp = 3150, starts = { "npc:13155" }, ends = { "npc:13155" }, verified = true },
     [95697] = { level = 31, minLevel = 24, faction = "Horde", choice = { 280766, 280805 }, rewards = { 250185, 250077 }, counts = { [250077] = 5 }, need = { { 271100, 4 } }, xp = 3150, starts = { "npc:3368" }, ends = { "npc:3368" }, verified = true },
     [95772] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 95772, 95795 }, xp = 3150, starts = { "npc:956" }, ends = { "npc:262465" }, verified = false },
     [95795] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 95772, 95795 }, choice = { 271769, 271768 }, xp = 6150, ends = { "npc:956" }, starts = { "npc:262465" }, verified = true },
     [95809] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 95737, 95647, 95809 }, choice = { 1710, 3827 }, rewards = { 2459, 280766 }, counts = { [1710] = 4, [3827] = 4 }, xp = 3150, ends = { "npc:1480" }, starts = { "npc:262681" }, verified = false },
-    [95810] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 95810, 98824 }, need = { { 270865, 1 } }, xp = 630, starts = { "name:Titan Relic" }, ends = { "npc:1077" }, verified = true },
+    [95810] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 95810, 98824 }, need = { { 270865, 1 } }, xp = 630, starts = { "item:270865" }, ends = { "npc:1077" }, verified = true },
     [98815] = { level = 28, minLevel = 24, faction = "Alliance", chain = { 469, 484, 98815 }, need = { { 284845, 4 } }, xp = 1150, money = 1200, starts = { "npc:2094" }, ends = { "npc:2094" }, verified = false },
     [98823] = { level = 31, minLevel = 24, faction = "Horde", chain = { 95664, 98823 }, choice = { 271766, 271767, 271719 }, need = { { 270866, 1 } }, xp = 6950, money = 6000, starts = { "npc:9087" }, ends = { "npc:259118" }, verified = true },
     [98824] = { level = 31, minLevel = 24, faction = "Alliance", chain = { 95810, 98824 }, choice = { 271716, 271767, 271766 }, need = { { 270865, 1 } }, xp = 6150, money = 6000, starts = { "npc:1077" }, ends = { "npc:5387" }, verified = true },
@@ -692,7 +692,7 @@ ns.Quests = {
     [95263] = { name = "Somber News", level = 53, minLevel = 48, faction = "Alliance", chain = { 95194, 95196, 95198, 95262, 95263 }, xp = 2850, ends = { "npc:260271" }, verified = false },
     [96381] = { name = "A Bit of Wet Work", level = 53, minLevel = 48, faction = "Alliance", chain = { 95194, 95196, 95198, 96381 }, choice = { 279825, 279826, 279829 }, need = { { 273883, 1 } }, xp = 11550, starts = { "name:Sully McCleary" }, ends = { "name:Sully McCleary" }, verified = false },
     [96335] = { name = "The Man in the Iron Chains", level = 53, minLevel = 48, faction = "Both", chain = { 96335, 96337 }, xp = 2850, starts = { "name:Mason Connery" }, ends = { "name:Mason Connery" }, verified = false },
-    [96337] = { name = "More Valuable Than Gold", level = 53, minLevel = 48, faction = "Both", chain = { 96335, 96337 }, warn = "QUEST_WARN_QUESTIONER", rewards = { 274041 }, provided = { 274077 }, xp = 11550, starts = { "name:Mason Connery" }, ends = { "name:Loose Floorboard" }, verified = false },
+    [96337] = { name = "More Valuable Than Gold", level = 53, minLevel = 48, faction = "Both", chain = { 96335, 96337 }, warn = "QUEST_WARN_QUESTIONER", rewards = { 274041 }, provided = { 274077 }, xp = 11550, starts = { "name:Mason Connery" }, ends = { "object:611086" }, verified = false },
     -- Bastion Fauce Negra. Blackmaw Pouches repetible (96246, sin XP): fuera.
     [92070] = { name = "A Lost Memento", level = 55, minLevel = 47, faction = "Both", rep = { 576, 4 }, rewards = { 279893 }, xp = 11300, starts = { "item:249698" }, ends = { "npc:249855" }, verified = false },
     [92066] = { name = "The Twin Bears", level = 55, minLevel = 47, faction = "Both", rep = { 576, 4 }, choice = { 279891, 279892 }, xp = 11300, starts = { "npc:249853" }, ends = { "npc:249853" }, verified = false },
@@ -728,7 +728,7 @@ ns.Quests = {
     -- Guerrero: ultimo paso de Fire Hardened Mail (1701) y Brutal Armor (1838), con el Vial of Phlogiston de Roogug.
     [1782] = { name = "Furen's Armor", level = 28, minLevel = 20, faction = "Alliance", classes = { "WARRIOR" }, chain = { 1698, 1699, 1702, 1701, 1782 }, rewards = { 6972 }, xp = 3400, starts = { "npc:5413" }, ends = { "npc:5413" }, verified = false },
     [1848] = { name = "Brutal Hauberk", level = 30, minLevel = 20, faction = "Horde", classes = { "WARRIOR" }, chain = { 1823, 1824, 1825, 1838, 1848 }, rewards = { 7133 }, xp = 3050, starts = { "npc:5878" }, ends = { "npc:5878" }, verified = false },
-    -- Terraza del Modelador (FDJ 2.0.5; ID comprobados en Wowhead Forever). XP: la de la ventana del juego.
+    -- Terraza del Modelador (ID comprobados en Wowhead Forever). XP: la de la ventana del juego.
     [97049] = { name = "Essence of Seeping Slimes", level = 60, minLevel = 55, faction = "Horde", choice = { 279932, 279902 }, need = { { 276235, 8 } }, xp = 17650, starts = { "npc:10136" }, ends = { "npc:10136" }, verified = false },
     [95926] = { name = "The Dark Crystal", level = 60, minLevel = 55, faction = "Horde", choice = { 279908, 279910, 279912 }, need = { { 271771, 1 } }, xp = 17650, starts = { "npc:2055" }, ends = { "npc:2055" }, verified = false },
     [95924] = { name = "Panic at the Digsite", level = 60, minLevel = 55, faction = "Alliance", choice = { 279903, 279905 }, xp = 17650, starts = { "npc:8256" }, ends = { "npc:8256" }, verified = false },
@@ -746,11 +746,11 @@ ns.Quests = {
     [86798] = { name = "Timbermaw Reinforcements", level = 55, minLevel = 47, faction = "Both", chain = { 86746, 86752, 86791, 86777, 86792, 86796, 86797, 86798, 87346, 86814, 92065 }, xp = 550, starts = { "npc:236573" }, ends = { "npc:11555" } },
     [87346] = { name = "Chieftain Bloodmaw", level = 55, minLevel = 47, faction = "Both", chain = { 86746, 86752, 86791, 86777, 86792, 86796, 86797, 86798, 87346, 86814, 92065 }, need = { { 236631, 1 } }, xp = 5650, starts = { "npc:11555" }, ends = { "npc:11555" } },
     [86814] = { name = "Blackmaw Counter-Offensive", level = 55, minLevel = 47, faction = "Both", chain = { 86746, 86752, 86791, 86777, 86792, 86796, 86797, 86798, 87346, 86814, 92065 }, provided = { 235518 }, xp = 7050, starts = { "npc:11555" }, ends = { "npc:236573" } },
-    -- Antes de Horrors in the Highland (FDJ 2.0.5): la cadena de Rethiel. The Greenwarden (463) es solo de paso.
+    -- Antes de Horrors in the Highland: la cadena de Rethiel. The Greenwarden (463) es solo de paso.
     [276] = { name = "Tramping Paws", level = 21, minLevel = 20, faction = "Alliance", chain = { 463, 276, 277, 275, 95646 }, starts = { "npc:1244" }, ends = { "npc:1244" } },
     [277] = { name = "Fire Taboo", level = 23, minLevel = 20, faction = "Alliance", chain = { 463, 276, 277, 275, 95646 }, starts = { "npc:1244" }, ends = { "npc:1244" } },
     [275] = { name = "Blisters on The Land", level = 26, minLevel = 20, faction = "Alliance", chain = { 463, 276, 277, 275, 95646 }, starts = { "npc:1244" }, ends = { "npc:1244" } },
-    -- Krol'dok, Horda (FDJ 2.0.8, ID comprobados en Wowhead Forever): la cadena entera antes de Eye of Mugg y
+    -- Krol'dok, Horda (ID comprobados en Wowhead Forever): la cadena entera antes de Eye of Mugg y
     -- Tome of Twilight (con It Is Time, Brother...) y de A Token of Vengeance (sin ella). Quien da Show Them How It's Done, sin saber.
     [93786] = { name = "A Message in Blood", level = 36, minLevel = 35, faction = "Horde", chain = { 93786, 93787, 94483, 94672, 94680, 94727, 95417, 95601, 95602, 95427, 95418, 95420, 95424, 95425, 95428, 94744, 94748, 94745, 95431, 95432, 94768, 95278, 94968 }, starts = { "npc:256418" }, ends = { "npc:256418" } },
     [93787] = { name = "Food for the Taking", level = 36, minLevel = 36, faction = "Horde", chain = { 93786, 93787, 94483, 94672, 94680, 94727, 95417, 95601, 95602, 95427, 95418, 95420, 95424, 95425, 95428, 94744, 94748, 94745, 95431, 95432, 94768, 95278, 94968 }, starts = { "npc:256418" }, ends = { "npc:256418" } },
@@ -774,26 +774,26 @@ ns.Quests = {
     [95432] = { name = "Rise Up!", level = 43, minLevel = 36, faction = "Horde", chain = { 93786, 93787, 94483, 94672, 94680, 94727, 95417, 95601, 95602, 95427, 95418, 95420, 95424, 95425, 95428, 94744, 94748, 94745, 95431, 95432, 94768, 95278, 94968 }, starts = { "name:Crag'rog" }, ends = { "name:Crag'rog" } },
     [94768] = { name = "Bring Me His Head", level = 46, minLevel = 38, faction = "Horde", chain = { 93786, 93787, 94483, 94672, 94680, 94727, 95417, 95601, 95602, 95427, 95418, 95420, 95424, 95425, 95428, 94744, 94748, 94745, 95431, 95432, 94768, 95278, 94968 }, starts = { "name:Da'grosh" }, ends = { "name:Da'grosh" } },
     [95278] = { name = "It Is Time, Brother...", level = 45, minLevel = 38, faction = "Horde", chain = { 93786, 93787, 94483, 94672, 94680, 94727, 95417, 95601, 95602, 95427, 95418, 95420, 95424, 95425, 95428, 94744, 94748, 94745, 95431, 95432, 94768, 95278, 94968 }, starts = { "name:Da'grosh" }, ends = { "npc:256418" } },
-    -- Paladin de la Alianza (FDJ 2.0.8, ID comprobados en Wowhead Forever): Aeonas, en la sala del fondo de la Catedral.
+    -- Paladin de la Alianza (ID comprobados en Wowhead Forever): Aeonas, en la sala del fondo de la Catedral.
     -- Los pasos de antes (el Orbe extrano de Costa Oscura) son de jugadores: fuera.
     [79946] = { name = "A Brother In Need", level = 40, minLevel = 35, faction = "Alliance", classes = { "PALADIN" }, chain = PALADIN_AEONAS, starts = { "name:Katherine the Pure" }, ends = { "name:Aeonas" } },
     [79963] = { name = "By The Light's Grace", level = 40, minLevel = 35, faction = "Alliance", classes = { "PALADIN" }, chain = PALADIN_AEONAS, starts = { "name:Aeonas" }, ends = { "name:Aeonas" } },
     [79970] = { name = "Aeonas the Vindicated", level = 40, minLevel = 35, faction = "Alliance", classes = { "PALADIN" }, chain = PALADIN_AEONAS, rewards = { 277236 }, starts = { "name:Aeonas" }, ends = { "name:Aeonas the Vindicated" } },
-    -- Chaman de la Horda (FDJ 2.0.8): Darkreaver, en el sotano del Gran Osario de Scholomance.
+    -- Chaman de la Horda: Darkreaver, en el sotano del Gran Osario de Scholomance.
     [7668] = { name = "The Darkreaver Menace", level = 60, minLevel = 58, faction = "Horde", classes = { "SHAMAN" }, chain = { 7667, 7668, 8259 }, rewards = { 18807 }, xp = 19900, starts = { "npc:13417" }, ends = { "npc:13417" } },
     [2440] = { level = 47, minLevel = 40, faction = "Horde", chain = { 2280, 2440 }, provided = { 8070 }, choice = { 3928, 6149 }, rewards = { 9587 }, counts = { [3928] = 5, [6149] = 5 }, xp = 420, starts = { "npc:3978" }, ends = { "npc:3009" } },
     [3462] = { breadcrumb = true, level = 50, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, xp = 470, starts = { "npc:8479" }, ends = { "npc:8509" } },
     [3463] = { breadcrumb = true, level = 52, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, provided = { 10515 }, choice = { 10742, 10743, 10744, 270114 }, rewards = { 10569 }, xp = 7600, money = 23000, starts = { "npc:8509" }, ends = { "npc:8509" } },
-    [3481] = { breadcrumb = true, level = 50, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, xp = 470, starts = { "item:10569" }, ends = { "item:10569" } },
+    [3481] = { breadcrumb = true, level = 50, minLevel = 40, faction = "Both", chain = { 3462, 3463, 3481, 4022, 4024 }, xp = 470, starts = { "object:149502" }, ends = { "object:149502" } },
     [93030] = { level = 58, minLevel = 50, faction = "Horde", classes = { "PALADIN" }, chain = { 93030, 99187 }, xp = 620, starts = { "npc:276110" }, ends = { "npc:276110" } },
     [99187] = { level = 58, minLevel = 50, faction = "Horde", classes = { "PALADIN" }, chain = { 93030, 99187 }, rewards = { 286408 }, need = { { 286415, 1 } }, xp = 13550, starts = { "npc:276110" }, ends = { "npc:276110" }, verified = true },
-    -- FDJ 2.0.12 (Wowhead Forever: quest 82062, objetos 221315, 221316, 216619): en la repisa escondida de Profundidades
+    -- Wowhead Forever: quest 82062, objetos 221315, 221316, 216619: en la repisa escondida de Profundidades
     [82062] = { name = "Ever After", level = 56, minLevel = 48, faction = "Both", warn = "QUEST_WARN_EVERAFTER", rewards = { 221316, 216619, 221315 }, counts = { [216619] = 3 }, xp = 8400, money = 8500, starts = { "name:Rugged Traveler" }, ends = { "name:Rugged Traveler" }, verified = false },
-    -- FDJ (Wowhead Forever: quest 82084, objetos 221344, 221359-221361): mago, un PNJ por facción
+    -- Wowhead Forever: quest 82084, objetos 221344, 221359-221361: mago, un PNJ por facción
     [82084] = { name = "A Lesson in Literacy", level = 45, minLevel = 42, faction = "Both", classes = { "MAGE" }, rewards = { 221344 }, need = { { 221359, 1 }, { 221361, 5 }, { 221360, 8 } }, xp = 3900, starts = { "name:Garion Wendell", "name:Owen Thadd" }, ends = { "name:Garion Wendell", "name:Owen Thadd" }, verified = false },
-    -- FDJ 2.1.0 (Wowhead Forever: misiones, objetos y PNJ comprobados el 20-11)
+    -- Wowhead Forever: misiones, objetos y PNJ comprobados el 20-11
     -- Picaro, Zul'Farrak: tras los trabajos de C, la carta de Fahrad en el buzon de una capital al 45. Solo.
-    [6681] = { name = "The Manor, Ravenholdt", level = 24, minLevel = 24, faction = "Both", classes = { "ROGUE" }, chain = { 6681, 6701 }, xp = 1950, starts = { "item:17126" }, ends = { "npc:6707" } },
+    [6681] = { name = "The Manor, Ravenholdt", level = 24, minLevel = 24, faction = "Both", classes = { "ROGUE" }, chain = { 6681, 6701 }, xp = 1950, starts = { "item:17126", "item:17126 H" }, ends = { "npc:6707" } },
     [80526] = { name = "Fool Me Twice", level = 50, minLevel = 45, faction = "Both", classes = { "ROGUE" }, chain = ROGUE_TALISMAN, xp = 470, starts = { "npc:6707" }, ends = { "npc:6707" } },
     [80411] = { name = "The Talisman of Kazdor", level = 50, minLevel = 45, faction = "Both", classes = { "ROGUE" }, warn = "QUEST_WARN_SOLO", chain = ROGUE_TALISMAN, need = { { 217609, 1 } }, xp = 4700, money = 10412, starts = { "npc:6707" }, ends = { "npc:6707" }, verified = false },
     -- Paladin de la Alianza: Materials of Significance (Maraudon y Profundidades), al final de la historia de Aeonas
@@ -804,7 +804,7 @@ ns.Quests = {
     [96476] = { name = "In Search of Aeonas", level = 53, minLevel = 45, faction = "Alliance", classes = { "PALADIN" }, chain = PALADIN_AEONAS, xp = 2650, starts = { "name:Katherine the Pure" }, ends = { "npc:221587" } },
     [81790] = { name = "Materials of Significance", level = 53, minLevel = 45, faction = "Alliance", classes = { "PALADIN" }, chain = PALADIN_AEONAS, provided = { 220170 },
         need = { { 220166, 3 }, { 220167, 1 }, { 220168, 1 }, { 220169, 1 } }, xp = 12750, money = 16752, starts = { "npc:221636" }, ends = { "npc:221636" }, verified = false },
-    -- Misiones previas opcionales (breadcrumb) y pasos que faltaban (FDJ 2.1.8; IDs comprobados en Wowhead Forever)
+    -- Misiones previas opcionales (breadcrumb) y pasos que faltaban (IDs comprobados en Wowhead Forever)
     [96408] = { name = "A Visitor to Dun Morogh", breadcrumb = true, level = 13, minLevel = 9, faction = "Alliance", chain = { 96408, 96391, 96393 }, starts = { "name:Beldin Steelgrill" }, ends = { "npc:264936" } },
     [886] = { name = "The Barrens Oases", breadcrumb = true, level = 10, minLevel = 10, faction = "Horde", chain = { 886, 870, 877, 880, 1489, 1490, 914 }, starts = { "npc:5769" }, ends = { "npc:3448" } },
     [95737] = { name = "Seeking Caitlin", breadcrumb = true, level = 31, minLevel = 24, faction = "Alliance", chain = { 95737, 95647, 95809 }, starts = { "name:Llana" }, ends = { "npc:1480" } },
@@ -826,7 +826,7 @@ ns.Quests = {
 -- Si una mision se puede compartir con el grupo, aunque no la lleves (comprobado en el
 -- juego). Sin dato, solo se sabe llevandola (C_QuestLog.IsPushableQuest): ns.QuestShareable.
 ns.QuestShare = {
-    [97049] = true, [95926] = true, [95924] = true, [95925] = false, [95790] = false, -- Terraza (FDJ 2.0.5)
+    [97049] = true, [95926] = true, [95924] = true, [95925] = false, [95790] = false, -- Terraza
     [155] = false, [373] = false, [1429] = false, [1469] = false, [2933] = false, [2945] = false, [2947] = false, [2948] = false, [2949] = false, [2950] = false, [2990] = false, [3373] = false,
     [3446] = false, [3520] = false, [3528] = false, [3982] = false, [4024] = false, [4062] = false, [4121] = false, [4142] = false, [4146] = false, [4183] = false, [4184] = false, [4186] = false,
     [4201] = false, [4264] = false, [4322] = false, [4729] = false, [4734] = false, [4735] = false, [4743] = false, [4771] = false, [4867] = false, [4903] = false, [5002] = false, [5047] = false,
@@ -854,12 +854,12 @@ ns.QuestShare = {
     [5846] = true, [5848] = true, [6163] = true, [6402] = true, [6502] = true, [6561] = true, [6562] = true, [6563] = true, [6565] = true, [6566] = true, [6567] = true, [6569] = true,
     [6585] = true, [6602] = true, [6921] = true, [7028] = true, [7044] = true, [7064] = true, [7065] = true, [7068] = true, [7070] = true, [7201] = true, [7441] = true, [7461] = true,
     [7463] = true, [7481] = true, [7482] = true, [7483] = true, [7484] = true, [7485] = true, [7488] = true, [7489] = true, [7492] = true, [7494] = true, [8234] = true, [8254] = true,
-    [6681] = false, [80526] = false, [80411] = false, [81762] = false, [81765] = false, [81766] = false, [96476] = false, [81790] = false, -- FDJ 2.1.0
+    [6681] = false, [80526] = false, [80411] = false, [81762] = false, [81765] = false, [81766] = false, [96476] = false, [81790] = false, -- otra guía
     [8255] = true, [8418] = true, [8945] = true, [92401] = true, [92421] = true, [92422] = true, [92432] = true, [92457] = true, [93604] = true, [93680] = true, [95189] = true, [95195] = true,
     [95204] = true, [95216] = true, [95250] = true, [96393] = true, [96394] = true, [96395] = true, [96403] = true, [96771] = true, [96773] = true, [97196] = true, [97288] = true, [99156] = true,
 }
 
--- Pasos previos de cadenas que antes salian como "cadena" sin pasos (IDs de ForeverDungeonJournal,
+-- Pasos previos de cadenas que antes salian como "cadena" sin pasos (IDs de otra guía,
 -- comprobados en la API de tooltips de Wowhead Forever el 16-12). Solo nombre: el juego da el resto.
 for id, q in pairs({
     [2500] = { name = "Badlands Reagent Run", faction = "Alliance", chain = { 2500, 17 } },
@@ -893,7 +893,7 @@ for id, q in pairs({
     if not ns.Quests[id] then ns.Quests[id] = q end
 end
 
--- Pasos previos de las cadenas de mazmorra que faltaban (repaso del 16-12 con ForeverDungeonJournal;
+-- Pasos previos de las cadenas de mazmorra que faltaban (repaso del 16-12 con otra guía;
 -- IDs y nombres comprobados en la API de tooltips de Wowhead Forever). Solo nombre: el juego da el resto.
 for id, q in pairs({
     [484] = { name = "Young Crocolisk Skins", faction = "Alliance", chain = { 469, 484, 98815 } },
@@ -934,7 +934,7 @@ for id, q in pairs({
     [78093] = { level = 30, minLevel = 22, classes = { "PALADIN" }, name = "Return to Delgren", faction = "Alliance", chain = PALADIN_AEONAS, starts = { "object:409315" }, ends = { "npc:3663" } },
     [79939] = { level = 40, minLevel = 35, classes = { "PALADIN" }, name = "The Broken Hammer", faction = "Alliance", chain = PALADIN_AEONAS, starts = { "object:423703" }, ends = { "name:Katherine the Pure" } },
     [79940] = { level = 40, minLevel = 35, classes = { "PALADIN" }, name = "A Lost Brother", faction = "Alliance", chain = PALADIN_AEONAS, starts = { "name:Katherine the Pure" }, ends = { "name:Katherine the Pure" } },
-    [79945] = { level = 40, minLevel = 35, classes = { "PALADIN" }, name = "Orders from the Grand Crusader", faction = "Alliance", chain = PALADIN_AEONAS, starts = { "item:215468" }, ends = { "name:Katherine the Pure" } },
+    [79945] = { level = 40, minLevel = 35, classes = { "PALADIN" }, warn = "QUEST_WARN_CRUSADER", name = "Orders from the Grand Crusader", faction = "Alliance", chain = PALADIN_AEONAS, starts = { "item:215468" }, ends = { "name:Katherine the Pure" } },
     [92742] = { name = "Testing the Wells", faction = "Alliance", chain = { 92742, 92744, 92745, 92747, 92749, 92750, 92751, 92819, 92748, 92752, 92753 } },
     [92744] = { name = "Murloc Gills", faction = "Alliance", chain = { 92742, 92744, 92745, 92747, 92749, 92750, 92751, 92819, 92748, 92752, 92753 } },
     [92745] = { name = "The State of the Mines", faction = "Alliance", chain = { 92742, 92744, 92745, 92747, 92749, 92750, 92751, 92819, 92748, 92752, 92753 } },

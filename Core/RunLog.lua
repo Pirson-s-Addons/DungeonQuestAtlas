@@ -62,27 +62,29 @@ end
 -- Moneda de Undermine (Tarnished Undermine Real): cada jefe de las mazmorras de nivel 52+ (y
 -- el Templo Sumergido) la suelta una vez al dia, salvo los de ns.REAL_NONE. Se apunta al
 -- abrir su cadaver con ella dentro y vale hasta el reinicio diario. Por personaje.
--- Hechos (que mazmorras y jefes, objeto y moneda): ForeverDungeonJournal 3.0.4.
+-- Hechos (que mazmorras y jefes, objeto y moneda): otra guía y la guia de method.gg
+-- (16-12-2026): los totales por mazmorra salen iguales. Solo cuentan los encuentros del cliente
+-- (ns.BossEncounters) y los que se pelean juntos, una vez (ns.REAL_WITH). La pagina con las recompensas y el
+-- vendedor: UI/Reals.lua.
 -- ------------------------------------------
 ns.REAL_ITEM, ns.REAL_CURRENCY = 226404, 3469
-ns.REAL_NONE = {
+ns.REAL_NONE = { -- encuentros que no la sueltan
     LBRS = { ["Quartermaster Zigris"] = true },
-    UBRS = { ["Solakar Flamewreath"] = true, ["Goraluk Anvilcrack"] = true, ["Gyth"] = true },
     DM_N = { ["Guard Mol'dar"] = true, ["Stomper Kreeg"] = true, ["Guard Fengus"] = true, ["Guard Slip'kik"] = true,
         ["Captain Kromcrush"] = true, ["Cho'Rush the Observer"] = true },
     STRAT_LIVE = { ["Crimson Hammersmith"] = true },
     STRAT_UD = { ["Black Guard Swordsmith"] = true },
-    ST = { Gasher = true, Hukku = true, Loro = true, Mijan = true, Zolo = true, ["Zul'Lor"] = true,
-        ["Ogom the Wretched"] = true }, -- se pelea con Jammal'an: una sola moneda (ns.REAL_WITH)
+    ST = { ["Ogom the Wretched"] = true, Weaver = true, Hazzas = true }, -- se pelean en pareja: una sola moneda (ns.REAL_WITH)
     BRD = { ["High Interrogator Gerstahn"] = true, ["Lord Roccor"] = true, ["Houndmaster Grebmar"] = true,
-        ["Gorosh the Dervish"] = true, ["Grizzle"] = true, ["Eviscerator"] = true, ["Ok'thor the Breaker"] = true,
-        ["Anub'shiah"] = true, ["Hedrum the Creeper"] = true, ["Pyromancer Loregrain"] = true, ["Warder Stilgiss"] = true,
-        ["Ribbly Screwspigot"] = true, ["Plugger Spazzring"] = true, ["Princess Moira Bronzebeard"] = true,
+        ["Warder Stilgiss"] = true, ["Plugger Spazzring"] = true, ["Princess Moira Bronzebeard"] = true,
         ["Chest of The Seven"] = true },
 }
 
 -- Si el cadaver que la lleva es el del companero, se apunta al jefe que cuenta
-ns.REAL_WITH = { ["Ogom the Wretched"] = "Jammal'an the Prophet" }
+ns.REAL_WITH = { ["Ogom the Wretched"] = "Jammal'an the Prophet", Weaver = "Dreamscythe", Hazzas = "Morphaz" }
+-- Cuantas suelta (los demas, 1)
+ns.REAL_WORTH = { ["Overlord Wyrmthalak"] = 3, ["General Drakkisath"] = 3, ["King Gordok"] = 3,
+    ["Emperor Dagran Thaurissan"] = 2, ["Baron Rivendare"] = 2 }
 
 function ns.RealDayStart()
     local now, left = Now(), nil
@@ -94,12 +96,23 @@ function ns.RealDayStart()
     return now + left - 86400
 end
 
+local encounters -- los jefes con encuentro en el cliente
+local function HasEncounter(boss)
+    if not encounters then
+        encounters = {}
+        for _, names in pairs(ns.BossEncounters) do
+            for _, name in ipairs(type(names) == "table" and names or { names }) do encounters[name] = true end
+        end
+    end
+    return encounters[boss.name]
+end
+
 -- Los jefes de esa mazmorra que pueden soltarla (vacia si la mazmorra no da)
 function ns.RealBosses(d)
     if not d or d.size or not ((d.minLevel or 0) >= 52 or d.key == "ST") then return {} end
     local list, none, faction = {}, ns.REAL_NONE[d.key] or {}, UnitFactionGroup("player")
     for _, boss in ipairs(ns.Bosses[d.key] or {}) do
-        if boss.kind == nil and not none[boss.name] and not boss.members and not boss.oneOf
+        if boss.kind == nil and HasEncounter(boss) and not none[boss.name] and not boss.members
             and (not boss.faction or boss.faction == faction) then
             list[#list + 1] = boss
         end
@@ -121,16 +134,22 @@ function ns.RealLooted(d, boss)
     return (t and tonumber(t[boss.name]) or 0) >= ns.RealDayStart()
 end
 
--- Cuantas lleva hoy y cuantas da (0, 0 si la mazmorra no da)
+-- Cuantas monedas llevas hoy y cuantas da (0, 0 si la mazmorra no da)
 function ns.RealCount(d)
-    local list, n = ns.RealBosses(d), 0
-    for _, boss in ipairs(list) do if ns.RealLooted(d, boss) then n = n + 1 end end
-    return n, #list
+    local n, total = 0, 0
+    for _, boss in ipairs(ns.RealBosses(d)) do
+        local worth = ns.REAL_WORTH[boss.name] or 1
+        total = total + worth
+        if ns.RealLooted(d, boss) then n = n + worth end
+    end
+    return n, total
 end
 
-function ns.RealName()
+-- boss: con " x3" si ese jefe suelta mas de una
+function ns.RealName(boss)
     local name = C_Item and C_Item.GetItemNameByID and ns.PlainText(C_Item.GetItemNameByID(ns.REAL_ITEM))
-    return type(name) == "string" and name ~= "" and name or "Tarnished Undermine Real"
+    local worth = boss and ns.REAL_WORTH[boss.name]
+    return (type(name) == "string" and name ~= "" and name or "Tarnished Undermine Real") .. (worth and (" x" .. worth) or "")
 end
 ns.REAL_ICON = "Interface\\Icons\\INV_Misc_Coin_16"
 

@@ -229,7 +229,6 @@ local SLOTS = {
     INVTYPE_WEAPONOFFHAND = { 17 }, INVTYPE_SHIELD = { 17 }, INVTYPE_HOLDABLE = { 17 }, INVTYPE_RANGED = { 18 },
     INVTYPE_RANGEDRIGHT = { 18 }, INVTYPE_THROWN = { 18 }, INVTYPE_RELIC = { 18 },
 }
-ns.UPGRADE_SLOTS = SLOTS
 local OFFHAND = { INVTYPE_WEAPONOFFHAND = true, INVTYPE_SHIELD = true, INVTYPE_HOLDABLE = true }
 local DUAL_WIELD = { WARRIOR = true, ROGUE = true, HUNTER = true, SHAMAN = true }
 
@@ -333,7 +332,6 @@ function ns.IsUpgrade(result) return result ~= nil and result.pct ~= nil and res
 -- ------------------------------------------
 
 local cache = {} -- [GUID] = { name, class, level, spec, role, gear, src = "dqa"|"inspect", at }
-ns.groupGear = cache
 
 local function Now() return GetTime() end
 local function Plain(v) return ns.PlainText(v) end
@@ -350,7 +348,6 @@ local function ItemString(link)
     end
     return (table.concat(parts, ":"):gsub(":+$", ""))
 end
-ns.UpgradeItemString = ItemString
 
 local function GroupUnits()
     local units = {}

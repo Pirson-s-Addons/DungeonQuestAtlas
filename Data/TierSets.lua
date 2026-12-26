@@ -49,7 +49,7 @@ ns.TierSets = {
 -- cabeza, hombros, pecho, manos, piernas, pies. Cada pieza se cambia por la ficha "Corrupted ...
 -- of the Warden / Sentinel / Harbinger" de su ranura (botin de Data/Raids.lua). Los 108 IDs de las
 -- piezas y las 18 fichas, comprobados en la API de tooltips de Wowhead Forever (11-12-2026): clase,
--- ranura y orden; las fichas dicen sus clases. Conjuntos y roles: ForeverDungeonJournal 3.0.7.
+-- ranura y orden; las fichas dicen sus clases. Conjuntos y roles: otra guía.
 -- role: TANK, HEALER, MELEE o CASTER (sin role: la clase solo tiene uno).
 ns.RaidTier = {
     key = "T1", tier = "1",

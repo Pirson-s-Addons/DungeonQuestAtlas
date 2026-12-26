@@ -12,9 +12,9 @@ local _, ns = ...
 -- display: CreatureDisplayID para el retrato. level: nivel del jefe.
 -- optional = true: solo sale tras una mision; no cuenta para dar la partida por terminada (Core/RunLog.lua).
 -- En loot, quest = true: objeto de mision que suelta ese jefe (su hoja de mision lleva hasta aqui).
--- members: grupo de varios (los seis trolls del altar del Templo Sumergido, FDJ 2.0.6): cada uno se
+-- members: grupo de varios (los seis trolls del altar del Templo Sumergido, otra guía): cada uno se
 -- tacha al morir y el grupo, con todos. npcID de Wowhead Forever.
--- En los bichos (kind "trash"): mobs = "A / B", los que lo sueltan; all = true, cualquiera (FDJ 2.0.6;
+-- En los bichos (kind "trash"): mobs = "A / B", los que lo sueltan; all = true, cualquiera (otra guía;
 -- nombres en ingles, de respaldo). Salen en el tooltip del objeto.
 -- oneOf: solo sale uno del grupo por partida (los retadores del Anillo de la Ley): con uno basta.
 -- pair: el otro jefe del mismo encuentro (Gyth y Rend): el final del encuentro tacha a los dos.
@@ -51,7 +51,7 @@ ns.Bosses = {
         { name = "Trash mobs", kind = "trash", loot = { { 287036, mobs = "Legashi Ritualist" }, { 287032 }, { 287034 }, { 287028 }, { 251453, mobs = "Legashi Summoner" }, { 287029, mobs = "Blackmaw Berserker / Blackmaw Thrall" }, { 287030, mobs = "Legashi Subjugator" }, { 287033, mobs = "Blackmaw Devotee / Blackmaw Berserker / Legashi Slayer" }, { 252893 }, { 287031 }, { 287035 } } },
         -- Raro de Forever en la entrada de la cueva, dentro de la mazmorra.
         { name = "Sabella No-Eyes", npcID = 269151, kind = "rare", loot = { { 280083 }, { 280084 } } },
-        { name = "Mopes", npcID = 247412, display = 130499, kind = "rare", loot = { { 280082 }, { 280081 } } }, -- FDJ 2.1.6 (Wowhead Forever)
+        { name = "Mopes", npcID = 247412, display = 130499, kind = "rare", loot = { { 280082 }, { 280081 } } }, -- Wowhead Forever
         { name = "Recipes & Patterns", kind = "recipes", loot = { { 252893, from = { 11 } }, { 251453, from = { 11 } } } },
     },
     -- Lo visto caer hasta ahora (07-11-2026). probable = true: objetos de la misma tanda del
@@ -89,10 +89,10 @@ ns.Bosses = {
         { name = "Cinder", npcID = 261974, level = 61, loot = { { 280029 }, { 280028 } } },
         { name = "Bolt", npcID = 262081, display = 143063, level = 62, loot = { { 280031 }, { 280032 } } },
         { name = "Snowtalon", npcID = 262297, level = 62, loot = { { 280026 } } },
-        { name = "Vitrix", npcID = 272561, display = 147098, level = 62, loot = { { 280031 }, { 280027 }, { 280028 }, { 280026 }, { 280029 } } }, -- FDJ 2.1.0: lista entera de Wowhead
+        { name = "Vitrix", npcID = 272561, display = 147098, level = 62, loot = { { 280031 }, { 280027 }, { 280028 }, { 280026 }, { 280029 } } }, -- otra guía: lista entera de Wowhead
         { name = "Izha'Rel and Tor'Rel", npcID = 253218, display = 143040, level = 61, loot = { { 280014 }, { 280013 }, { 280012 } } },
         { name = "Nanaya", npcID = 261809, display = 143832, level = 62, loot = { { 280023 }, { 280025 }, { 280024 }, { 273128 }, { 273116, 3.3 }, { 285952, quest = true } } },
-        { name = "King Op", npcID = 261993, display = 143129, kind = "rare", loot = { { 280027 }, { 280026 } } }, -- FDJ 2.1.6 (Wowhead Forever)
+        { name = "King Op", npcID = 261993, display = 143129, kind = "rare", loot = { { 280027 }, { 280026 } } }, -- Wowhead Forever
         { name = "Trash mobs", kind = "trash", loot = { { 287037 }, { 287044, mobs = "Stegodon Young" }, { 287045, mobs = "Ravasaur Juvenile" }, { 287038 }, { 287039 }, { 287040 }, { 287041 }, { 287042 }, { 287043 }, { 287046 }, { 252938, mobs = "Azurepetal Trapper / Emerald Flayer" } } },
         { name = "Recipes & Patterns", kind = "recipes", loot = { { 273116, 3.3, from = { 10 } }, { 273128, from = { 10 } } } },
     },
@@ -345,7 +345,7 @@ ns.Bosses = {
         { name = "Lady Illucia Barov", npcID = 10502, display = 11835, level = 60, loot = { { 18681, 1.7 }, { 14633, 4.5 }, { 14626, 1.4 }, { 14637, 1.4 }, { 14611, 1.5 }, { 14624, 1.5 }, { 14629, 4.4 }, { 14640, 4.7 }, { 14615, 5 }, { 14622, 4.6 }, { 14636, 4.8 }, { 14614, 4.6 }, { 14620, 4.9 }, { 14632, 4.7 }, { 14638, 4.8 }, { 18682, 1.6 }, { 14612, 4.8 }, { 14623, 4.4 }, { 14631, 4.7 }, { 14641, 4.4 }, { 14616, 4.5 }, { 14621, 4.7 }, { 18684, 1.5 }, { 23201, 0.4 }, { 23200, 0.2 }, { 18680, 1.6 }, { 18683, 1.5 } } },
         { name = "Darkmaster Gandling", npcID = 1853, display = 11070, level = 61, loot = { { 13937, 1.7 }, { 14514, 8.7 }, { 16693, 10.8 }, { 16686, 13.8 }, { 16698, 11 }, { 16707, 10.4 }, { 16720, 11.2 }, { 16677, 13.2 }, { 16667, 4.3 }, { 16727, 6.6 }, { 16731, 12.3 }, { 13944, 15.2 }, { 13951, 13.1 }, { 13950, 2.1 }, { 13398, 12.8 }, { 22433, 12.5 }, { 13938, 12.9 }, { 13953, 11.2 }, { 13964, 12.6 }, { 19276, 4.3 }, { 13501, 7.5 }, { 285962, quest = true } } },
         { name = "Trash mobs", kind = "trash", loot = { { 16685, mobs = "Scholomance Adept" }, { 16702, mobs = "Scholomance Necromancer" }, { 16710, mobs = "Scholomance Occultist / Risen Construct" }, { 16714, mobs = "Diseased Ghoul" }, { 16716, mobs = "Spectral Researcher / Spectral Teacher / Scholomance Handler" }, { 16671, mobs = "Splintered Skeleton" }, { 16722, 3.2, mobs = "Risen Warrior / Risen Protector" }, { 12843 }, { 12841 }, { 12840 }, { 20520, mobs = "Scholomance Necromancer / Scholomance Dark Summoner" }, { 12753, mobs = "Risen Construct / Risen Bonewarder" }, { 18698, all = true }, { 18699, all = true }, { 14536, all = true }, { 18700, all = true }, { 18702, all = true }, { 18697, all = true }, { 18701, all = true }, { 16254, mobs = "Spectral Researcher" }, { 16255, mobs = "Scholomance Adept" }, { 15773, mobs = "Spectral Researcher" }, { 15776, mobs = "Scholomance Dark Summoner" }, { 13920 }, { 16684, 4.7 }, { 16705, 4.5 }, { 14611, 2.2 }, { 14612, 3.1 }, { 14614, 3.1 }, { 14615, 3.2 }, { 14616, 3.1 }, { 14620, 3.2 }, { 14621, 3.1 }, { 14622, 3.1 }, { 14623, 3 }, { 14624, 2.3 }, { 14626, 2.5 }, { 14629, 3.3 }, { 14631, 3.4 }, { 14632, 3.3 }, { 14633, 3.3 }, { 14636, 3.4 }, { 14637, 2.4 }, { 14638, 3.4 }, { 14640, 3.3 }, { 14641, 3.3 }, { 18680, 2.5 }, { 18681, 2.5 }, { 18682, 2.4 }, { 18683, 2.5 }, { 18684, 2.4 }, { 23200, 1.2 }, { 23201, 1.6 }, { 252940 } } },
-        -- FDJ 2.0.8 (Wowhead Forever, % de sus muertes): se invoca en la sala de Ras con el Brasero de las misiones del Set 2
+        -- Wowhead Forever, % de sus muertes: se invoca en la sala de Ras con el Brasero de las misiones del Set 2
         { name = "Kormok", npcID = 16118, kind = "rare", summon = { text = "SUMMON_BRAZIER" }, display = 16020, level = 60, loot = { { 22332, 14.6 }, { 22303, 15.6 }, { 22326, 12.2 }, { 21984, 15.1, quest = true }, { 22046, 3.4, quest = true }, { 22331 }, { 22333 } } },
         { name = "Recipes & Patterns", kind = "recipes", loot = { { 13521, from = { 8 } }, { 14514, from = { 15 } }, { 13501, from = { 15 } }, { 16254, from = { 16 } }, { 16255, from = { 16 } }, { 15776, from = { 16 } }, { 15773, from = { 16 } }, { 252940, from = { 16 } }, { 273118, 3.8, from = { 10 } }, { 273121, 5.9, from = { 7 } } } },
     },
@@ -380,7 +380,7 @@ ns.Bosses = {
         { name = "Balnazzar", npcID = 10813, display = 10545, level = 62, loot = { { 13353, 2.1 }, { 14512, 6.9 }, { 16725, 17.3 }, { 13359, 17.4 }, { 18718, 12.7 }, { 12103, 22.8 }, { 18720, 15 }, { 13358, 17.6 }, { 13369, 13.8 }, { 13360, 17.2 }, { 18717, 21.1 }, { 22334, 1.9 }, { 13348, 17.1 }, { 13520, 4.8 }, { 13250, 11.8 }, { 285872, quest = true } } },
         { name = "Trash mobs", kind = "trash", loot = { { 16697, 1.2, mobs = "Crimson Conjuror / Crimson Initiate / Crimson Priest" }, { 16685, mobs = "Crimson Conjuror / Crimson Sorcerer / Crimson Battle Mage" }, { 16702, mobs = "Crimson Sorcerer / Crimson Conjuror" }, { 16710, mobs = "Plague Ghoul" }, { 16714, mobs = "Crimson Inquisitor / Shrieking Banshee / Wailing Banshee" }, { 16681, mobs = "Crimson Defender / Ghoul Ravener / Fleshflayer Ghoul" }, { 16671, mobs = "Crimson Monk" }, { 16723, 2.1, mobs = "Crimson Guardsman / Crimson Gallant / Rockwing Gargoyle / Rockwing Screecher" }, { 16736 }, { 12811, mobs = "All Scarlet Crusade mobs" }, { 12735 }, { 12843 }, { 12841 }, { 12840 }, { 18742, all = true }, { 18743, all = true }, { 17061, all = true }, { 18741, all = true }, { 18744, all = true }, { 18745, all = true }, { 18736, all = true }, { 16249, mobs = "Crimson Sorcerer" }, { 16248 }, { 14495 }, { 15777, mobs = "Crimson Battle Mage" }, { 15768 }, { 18658, mobs = "Crimson Inquisitor" }, { 16052, mobs = "Crimson Inquisitor" }, { 16725, 14.2 }, { 12103, 15.6 }, { 13348, 15.6 }, { 13358, 13.6 }, { 13359, 15.5 }, { 13360, 14.6 }, { 13369, 16 }, { 18717, 14.1 }, { 18718, 12 }, { 18720, 11.8 }, { 12827 } } },
         { name = "Plans", kind = "object", loot = { { 12827 }, { 12830 } } },
-        -- FDJ 2.0.8 (Wowhead Forever, % de sus muertes): sale al tocar la caja de tabaco (The Great Fras Siabi)
+        -- Wowhead Forever, % de sus muertes: sale al tocar la caja de tabaco (The Great Fras Siabi)
         { name = "Ezra Grimm", npcID = 11058, display = 10475, level = 61, optional = true, loot = { { 276396, 41.2 }, { 276395, 26.5 }, { 276394, 20.6 }, { 13172, 35.3, quest = true }, { 273129, 94.1 }, { 273117, 5.9 } } },
         -- 0.5: se invocan juntos en la sala de Balnazzar con el mismo Brasero.
         { name = "Jarien and Sothos", kind = "rare", level = 60, summon = { text = "SUMMON_BRAZIER" }, members = { { name = "Jarien", npcID = 16101, level = 60 }, { name = "Sothos", npcID = 16102, level = 60 } }, loot = { { 22301 }, { 22327 }, { 22328 }, { 22329 } } },

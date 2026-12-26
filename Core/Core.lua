@@ -1,6 +1,6 @@
 -- Dungeon Quest Atlas Forever: todas las misiones de mazmorra de WoW Forever
--- en una ventana estilo AtlasLoot, con su texto, el PNJ que las da, pines en el
--- mapa y la entrada de cada instancia.
+-- en una ventana, con su texto, el PNJ que las da, pines en el mapa y la entrada
+-- de cada instancia.
 --
 -- Este fichero: base de datos guardada, acceso a los datos, eventos y /dqa.
 -- Forever usa la API moderna (como Retail 12.x) y WOW_PROJECT_ID == 1, asi que
@@ -15,10 +15,10 @@ local DB_VERSION = 5
 local DEFAULTS = {
     minimap = { hide = false },
     scale = 1,
-    gridDungeons = 2, gridRaids = 2, gridEvents = 2, gridPvP = 2, -- tarjetas por fila (ns.GridLayout)
-    theme = "light", -- tema de la ventana: "light" (pergamino) o "dark" (UI/Theme.lua)
+    look = "parchment", -- el papel de la ventana: "parchment" o "dark" (UI/Kit.lua)
+    lootMine = true, lootUpgrades = false, -- filtros del botin
+    dungeonView = "cards", onlyPending = false, onlyForever = false, -- seccion Mazmorras
     hideCompleted = false,
-    completedLast = true, -- misiones completadas al final de la lista
     questFrequency = {}, -- [questID] = 1 diaria, 2 semanal (lo ve el registro al cogerla)
     favoriteFactions = {}, -- [factionID] = true: arriba en Reputaciones
     hideOtherClasses = false, -- ocultar las misiones de clase que no son de la tuya
@@ -48,7 +48,6 @@ local DEFAULTS = {
     rareChime = true,     -- sonido al encontrar un raro vivo
     rareGlow = true,      -- la cara del raro brilla en la ventana de la partida
     rareToast = true,     -- tarjeta grande y aviso de banda al encontrar un raro (UI/RareAlert.lua)
-    runHistoryButton = true, -- la cara del personaje (historial) en la portada
     questAlert = true,    -- avisar en el chat de las misiones que faltan (Core/QuestAlert.lua)
     rollAdvisor = true,   -- a quien mejora cada tirada de botin (Core/Upgrades.lua, UI/RollAdvisor.lua)
     threatPlates = false, -- tu % de amenaza en cada placa enemiga en mazmorras (UI/Threat.lua)
@@ -58,7 +57,6 @@ local DEFAULTS = {
     threatListScale = 1,            -- tamano de la lista de amenaza (0.7 a 1.6)
     upgradePoints = {},   -- puntos de mejora cambiados por el jugador: ["PALADIN/3"] = { int = 0.5 } (UI/Options.lua)
     trackerPos = {},
-    pickupGlow = true,    -- brillo dorado en las misiones listas para coger (UI/QuestPanel.lua)
     autoCompare = false,  -- comparar con lo equipado sin pulsar Mayus (UI/Items.lua)
     dungeonQuestMarks = true, -- misiones de mazmorra en morado en los dialogos y el tooltip del PNJ (UI/DungeonQuestMarks.lua)
     itemSourceTip = true, -- "Jefe - Mazmorra" en el tooltip de cualquier objeto (UI/ItemSource.lua)
@@ -67,14 +65,9 @@ local DEFAULTS = {
     unlocked = {},
     rpgAccount = false,
     rpgShowQuests = false,
-    onyxiaIcon = "auto",  -- icono de Onyxia en la portada: "auto" (al nivel de su cadena), "show" o "hide"
-    legacyShield = true,  -- escudo de Legado de la cuenta en las tarjetas de mazmorra (UI/DungeonList.lua)
-    tierIcon = "auto",    -- icono de conjuntos de tier en la portada: "auto" (nivel 50), "show" o "hide"
+    legacyShield = true,  -- escudo de Legado de la cuenta en las tarjetas de mazmorra (UI/Pages.lua)
     mapQuests = true,     -- ! ? y gemas de mision en los planos (UI/DungeonMap.lua)
     favorites = {},       -- objetos favoritos [itemID] = true (clic derecho; UI/LootSearch.lua)
-    -- Portada: ocultar solas las mazmorras de nivel superado o con todas las misiones hechas
-    hideOutleveled = false,
-    hideDoneDungeons = false,
     newerVersion = nil,   -- version mas nueva oida a otro jugador { version, cuando } (Core/VersionCheck.lua)
     wowheadLang = "auto", -- "auto" (idioma del cliente) o "en"
     language = "auto",    -- idioma de la ventana: "auto" (el del juego) o "deDE", "enUS"...
@@ -82,7 +75,7 @@ local DEFAULTS = {
     debug = false,
     window = {},
 }
-local CHAR_DEFAULTS = { dungeon = nil, view = "home", tab = "quests", markers = {}, target = nil,
+local CHAR_DEFAULTS = { dungeon = nil, markers = {}, target = nil,
     runLog = {}, -- partidas guardadas (Core/RunLog.lua), la mas nueva la primera
     rollHistory = {}, -- tiradas de botin (Core/RollHistory.lua), la mas nueva la primera
     kills = {}, runs = {}, left = {}, done = {}, -- jefes muertos (Core/BossKills.lua): por mazmorra,
@@ -98,13 +91,15 @@ ns.LOCALE = GetLocale() == "esMX" and "esES" or GetLocale()
 -- ==========================================
 -- Por defecto el del juego; se puede elegir otro desde la ventana. Solo cambian
 -- los textos del addon: nombres de misiones, PNJ, zonas y objetos los da el
--- juego en su idioma. Cada idioma con su nombre en ese idioma.
+-- juego en su idioma. Cada idioma con su nombre en ese idioma, salvo los que la fuente
+-- latina del juego (FRIZQT__.TTF) no puede escribir, que saldrian con cuadrados: checo y
+-- vietnamita sin sus tildes; arabe, hindi y tailandes en ingles.
 ns.LANGUAGES = {
     { "enUS", "English" }, { "esES", "Español" }, { "deDE", "Deutsch" }, { "frFR", "Français" },
     { "itIT", "Italiano" }, { "ptBR", "Português" }, { "ruRU", "Русский" }, { "plPL", "Polski" },
-    { "csCZ", "Čeština" }, { "svSE", "Svenska" }, { "noNO", "Norsk" }, { "trTR", "Türkçe" },
+    { "csCZ", "Cestina" }, { "svSE", "Svenska" }, { "noNO", "Norsk" }, { "trTR", "Türkçe" },
     { "koKR", "한국어" }, { "zhCN", "简体中文" }, { "zhTW", "繁體中文" }, { "jaJP", "日本語" },
-    { "arSA", "العربية" }, { "hiIN", "हिन्दी" }, { "thTH", "ไทย" }, { "viVN", "Tiếng Việt" },
+    { "arSA", "Arabic" }, { "hiIN", "Hindi" }, { "thTH", "Thai" }, { "viVN", "Tieng Viet" },
 }
 
 -- code: "enUS", "deDE"...; nil o "auto" = el del juego. Rellena L (la misma
@@ -150,6 +145,7 @@ function ns.MigrateDB(db, defaults)
         db.waypointMode = db.preferTomTom and "tomtom" or "own"
         db.preferTomTom = nil
     end
+    if db.look ~= "parchment" and db.look ~= "dark" then db.look = db.theme == "dark" and "dark" or nil end -- el tema de la 4.x
     db = CopyDefaults(defaults, db)
     -- v3/v4: el marcador de 16 px casi no se veia y el de 26 era grande; 20 por defecto
     if v < 4 and (db.pinSize == 16 or db.pinSize == 26) then db.pinSize = 20 end
@@ -159,18 +155,14 @@ function ns.MigrateDB(db, defaults)
     return db
 end
 
--- En su sitio: LibDBIcon guarda la referencia a db.minimap
-function ns.ResetOptions()
-    for k, v in pairs(DEFAULTS) do
-        if type(v) ~= "table" then ns.db[k] = v end
-    end
-    ns.db.minimap.hide = false
-end
-
 -- ==========================================
 -- DATOS
 -- ==========================================
 -- Mazmorras ordenadas por nivel minimo; cada mision sabe en que mazmorras esta.
+
+function ns.RaidByKey(key)
+    for _, raid in ipairs(ns.Raids or {}) do if raid.key == key then return raid end end
+end
 
 local function IndexData()
     table.sort(ns.Dungeons, function(a, b)
@@ -221,6 +213,11 @@ local function IndexData()
             end
         end
         ns.Quests[id].chain = best and not tie and best or chain
+    end
+    -- El objeto que empieza una misión está donde quien lo da
+    for _, p in pairs(ns.Places) do
+        local by = ns.Places[p.from]
+        if by then p.mapID, p.x, p.y, p.inside, p.dungeon = by.mapID, by.x, by.y, by.inside, by.dungeon end
     end
 end
 IndexData()
@@ -346,6 +343,11 @@ end
 
 function ns.LinkQuestOnModifiedClick(id)
     if not (id and IsModifiedClick and IsModifiedClick("CHATLINK")) then return false end
+    ns.LinkQuest(id)
+    return true
+end
+
+function ns.LinkQuest(id)
     -- El del juego: la caja del chat descarta los enlaces de mision hechos a mano.
     -- Sin la mision en cache aun no lo da: se pide y se mete al llegar
     -- (QUEST_DATA_LOAD_RESULT), sin hacer falta un segundo clic.
@@ -362,7 +364,6 @@ function ns.LinkQuestOnModifiedClick(id)
     else
         InsertQuestLink(ManualQuestLink(id))
     end
-    return true
 end
 
 -- Si la mision se puede compartir: llevandola, lo dice el juego; si no, el dato
@@ -431,7 +432,7 @@ function ns.PlaceName(p)
     -- Misiones que empiezan con un objeto: su nombre lo da el juego
     if p.itemID then
         local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(p.itemID)
-        return name or p.name or L.UNKNOWN
+        return name or p.name or ns.ItemInfo(p.itemID).name or L.LOADING
     end
     if p.npcID and npcNames[p.npcID] == nil and C_TooltipInfo and C_TooltipInfo.GetHyperlink then
         local info = C_TooltipInfo.GetHyperlink(("unit:Creature-0-0-0-0-%d-0000000000"):format(p.npcID))
@@ -512,14 +513,14 @@ local events = {}
 local frame = CreateFrame("Frame")
 frame:SetScript("OnEvent", function(_, event, ...) events[event](...) end)
 local function On(event, fn)
-    events[event] = fn
+    local before = events[event]
+    events[event] = before and function(...) before(...); fn(...) end or fn -- varios oyentes por evento
     frame:RegisterEvent(event)
 end
 ns.On = On
 
 On("PLAYER_LOGIN", function()
     ns.db = ns.MigrateDB(DungeonQuestAtlasDB, DEFAULTS)
-    if ns.ApplyThemeColors then ns.ApplyThemeColors() end -- antes de crear nada con tinta
     DungeonQuestAtlasDB = ns.db
     ns.char = ns.MigrateDB(DungeonQuestAtlasCharDB, CHAR_DEFAULTS)
     DungeonQuestAtlasCharDB = ns.char

@@ -1,5 +1,5 @@
 local _, ns = ...
-local L = ns.L
+local L, K = ns.L, ns.Kit
 
 -- ==========================================
 -- MODO DE LA GUIA: ATLAS COMPLETO O MODO AVENTURA
@@ -15,6 +15,7 @@ local L = ns.L
 -- completo: pasar a aventura mas tarde no pierde lo ya hecho.
 
 local QUEST_POINTS, PAGE_POINTS = 5, 10
+ns.JOURNEY_POINTS = { quest = QUEST_POINTS, page = PAGE_POINTS }
 
 -- Jefe final de cada mazmorra (y banda): el ultimo jefe de verdad de Data/Bosses.lua,
 -- salvo donde la lista pone otro detras (nombre ingles)
@@ -94,42 +95,6 @@ function ns.JourneyProgress()
         quests, questTotal, pages, pageTotal
 end
 
-function ns.CreateJourneyBar(parent)
-    local bar = CreateFrame("StatusBar", nil, parent, "BackdropTemplate")
-    bar:SetSize(300, 12)
-    bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-    bar:SetStatusBarColor(0.95, 0.72, 0.15)
-    bar:SetMinMaxValues(0, 1)
-    local bg = bar:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0, 0, 0, 0.6)
-    local edge = CreateFrame("Frame", nil, bar, "BackdropTemplate")
-    edge:SetPoint("TOPLEFT", -3, 3)
-    edge:SetPoint("BOTTOMRIGHT", 3, -3)
-    edge:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 10 })
-    edge:SetBackdropBorderColor(0.85, 0.68, 0.32)
-    bar.text = edge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    bar.text:SetPoint("CENTER", bar, "CENTER", 0, 0)
-
-    function bar:Update()
-        local points, max, quests, questTotal, pages, pageTotal = ns.JourneyProgress()
-        self.info = { quests, questTotal, pages, pageTotal }
-        self:SetValue(max > 0 and points / max or 0)
-        self.text:SetText(L.RPG_JOURNEY:format(points, max, max > 0 and math.floor(points / max * 100) or 0))
-    end
-    bar:SetScript("OnEnter", function(self)
-        local i = self.info or { 0, 0, 0, 0 }
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-        GameTooltip:SetText(L.RPG_JOURNEY_TITLE, 1, 0.82, 0)
-        GameTooltip:AddLine(L.RPG_JOURNEY_QUESTS:format(i[1], i[2]), 1, 1, 1)
-        GameTooltip:AddLine(L.RPG_JOURNEY_PAGES:format(i[3], i[4]), 1, 1, 1)
-        GameTooltip:AddLine(L.RPG_JOURNEY_POINTS:format(QUEST_POINTS, PAGE_POINTS), 0.6, 0.85, 0.6, true)
-        GameTooltip:Show()
-    end)
-    bar:SetScript("OnLeave", GameTooltip_Hide)
-    return bar
-end
-
 -- ------------------------------------------
 -- Aviso de pagina desbloqueada
 -- ------------------------------------------
@@ -138,30 +103,23 @@ end
 
 local toast
 local function CreateToast()
-    local t = CreateFrame("Button", "DungeonQuestAtlasUnlockToast", UIParent, "BackdropTemplate")
-    t:SetSize(330, 84)
+    local t = CreateFrame("Button", "DungeonQuestAtlasUnlockToast", UIParent)
+    t:SetSize(338, 72)
     t:SetPoint("TOP", 0, -150)
     t:SetFrameStrata("FULLSCREEN_DIALOG")
-    t:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8X8",
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border",
-        edgeSize = 24,
-        insets = { left = 6, right = 6, top = 6, bottom = 6 },
-    })
-    t:SetBackdropColor(0.05, 0.04, 0.03, 0.96)
     t:Hide()
-    local icon = t:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(56, 56)
-    icon:SetPoint("LEFT", 16, 0)
-    icon:SetTexture(ns.LOGO)
-    t.header = t:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    t.header:SetPoint("TOPLEFT", icon, "TOPRIGHT", 12, -6)
+    -- El aviso de «mazmorra completada» del juego, con su ilustración
+    t.art = t:CreateTexture(nil, "BACKGROUND")
+    t.art:SetSize(52, 52)
+    t.art:SetPoint("LEFT", 10, 0)
+    K.Atlas(t, "ui-lfg-dungeontoast", 338, 72, "BORDER"):SetPoint("CENTER")
+    t.header = K.Line1(t, 11, "white")
+    t.header:SetPoint("TOPLEFT", 78, -17)
     t.header:SetPoint("RIGHT", -16, 0)
-    t.name = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
-    t.name:SetPoint("TOPLEFT", t.header, "BOTTOMLEFT", 0, -6)
+    t.name = K.Text(t, 16, "gold", "title")
+    t.name:SetPoint("TOPLEFT", 78, -33)
     t.name:SetPoint("RIGHT", -16, 0)
-    t.name:SetJustifyH("LEFT")
-    t.name:SetMaxLines(2)
+    t.name:SetMaxLines(1)
 
     local fadeIn = t:CreateAnimationGroup()
     local a = fadeIn:CreateAnimation("Alpha")
@@ -198,6 +156,7 @@ local function ShowToast(d)
     toast.dungeon = d
     toast.header:SetText(L.RPG_UNLOCKED)
     toast.name:SetText(ns.DungeonName(d))
+    K.SetArt(toast.art, d, 52, 52)
     toast.left = 6
     toast.fadeOut:Stop()
     toast:Show()
@@ -219,7 +178,7 @@ function ns.OnBossKilled(d, boss)
 end
 
 -- Mazmorra hecha antes de instalar el addon: se desbloquea a mano (Mayus + clic derecho
--- en su tarjeta, UI/DungeonList.lua)
+-- en su tarjeta, UI/Pages.lua)
 function ns.MarkDungeonDone(d)
     ns.char.unlocked[d.key] = true
     ns.db.unlocked[d.key] = true
@@ -231,9 +190,8 @@ end
 -- criterios nombran mazmorras (3 o mas, y casi todos) desbloquean las que tienen el criterio
 -- hecho. Por nombre, en el idioma del cliente o en ingles, sin signos ni "the": asi casan
 -- tambien las alas ("Scarlet Monastery: Graveyard" con "Scarlet Monastery (Graveyard)").
--- Idea de otro addon, sin su codigo.
 -- Ademas guarda, por mazmorra, los logros en que cuenta y si su criterio esta hecho
--- (ns.LegacyAccount: el escudo de Legado de las tarjetas, UI/DungeonList.lua).
+-- (ns.LegacyAccount: el escudo de Legado de las tarjetas, UI/Pages.lua).
 local function NormName(s)
     s = (s or ""):lower():gsub("[%(%):,%.]", " "):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
     return (s:gsub("^the ", ""))
@@ -309,98 +267,47 @@ ns.ApplyLegacyUnlocks = ApplyLegacy
 -- ------------------------------------------
 
 local chooser
-local function OptionCard(parent, titleKey, descKey, mode)
-    local c = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    c:SetSize(260, 220)
-    c:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8X8",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        edgeSize = 14,
-        insets = { left = 4, right = 4, top = 4, bottom = 4 },
-    })
-    c:SetBackdropColor(0.09, 0.07, 0.05, 0.96)
-    c:SetBackdropBorderColor(0.55, 0.43, 0.24)
-    c.icon = c:CreateTexture(nil, "ARTWORK")
-    c.icon:SetSize(56, 56)
-    c.icon:SetPoint("TOP", 0, -16)
-    c.icon:SetTexture(ns.LOGO)
-    c.title = c:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    c.title:SetPoint("TOP", c.icon, "BOTTOM", 0, -8)
-    c.desc = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+-- Un pergamino en el tablón de tu facción, con su cuadro
+local function OptionCard(root, x, art, title, desc, mode)
+    local c = K.Parchment(root, 296, 340)
+    c:SetPoint("TOPLEFT", x, -46)
+    local pic = K.Picture(c, 246, 104)
+    pic:SetPoint("TOP", 0, -32)
+    pic:SetArt(ns.DungeonByKey[art])
+    c.title = K.Line1(c, 22, "head", "title")
+    c.title:SetPoint("TOP", pic, "BOTTOM", 0, -14)
+    c.title:SetWidth(250)
+    c.title:SetJustifyH("CENTER")
+    c.title:SetText(L[title])
+    c.desc = K.Text(c, 13)
     c.desc:SetPoint("TOP", c.title, "BOTTOM", 0, -8)
-    c.desc:SetWidth(230)
+    c.desc:SetWidth(238)
     c.desc:SetJustifyH("CENTER")
-    c.titleKey, c.descKey = titleKey, descKey
-    c.pick = CreateFrame("Button", nil, c, "UIPanelButtonTemplate")
-    c.pick:SetSize(150, 24)
-    c.pick:SetPoint("BOTTOM", 0, 14)
-    local function Choose()
+    c.desc:SetText(L[desc])
+    c.pick = K.Button(c, "red", L.MODE_CHOOSE, function()
         ns.SetJournalMode(mode)
-        if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
-        parent:Hide()
-    end
-    c.pick:SetScript("OnClick", Choose)
-    c:SetScript("OnClick", Choose)
-    c:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(1, 0.82, 0.3) end)
-    c:SetScript("OnLeave", function(self) self:SetBackdropBorderColor(0.55, 0.43, 0.24) end)
+        chooser:Hide()
+    end)
+    c.pick:SetPoint("BOTTOM", 0, 22)
     return c
 end
 
-local function CreateChooser()
-    local f = CreateFrame("Frame", "DungeonQuestAtlasModeChooser", UIParent, "BackdropTemplate")
-    f:SetSize(600, 330)
-    f:SetPoint("CENTER", 0, 60)
-    f:SetFrameStrata("FULLSCREEN_DIALOG")
-    f:EnableMouse(true)
-    f:SetMovable(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    f:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8X8",
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Gold-Border",
-        edgeSize = 26,
-        insets = { left = 7, right = 7, top = 7, bottom = 7 },
-    })
-    f:SetBackdropColor(0.04, 0.035, 0.03, 0.97)
-    tinsert(UISpecialFrames, "DungeonQuestAtlasModeChooser")
-    ns.GamepadNavFor(DungeonQuestAtlasModeChooser) -- con mando, sus botones son de la ventana
-    local icon = f:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(28, 28)
-    icon:SetPoint("TOPLEFT", 20, -18)
-    icon:SetTexture(ns.LOGO)
-    f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    f.title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
-    f.sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    f.sub:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -8)
-    f.sub:SetTextColor(0.75, 0.72, 0.66)
-    f.full = OptionCard(f, "MODE_FULL", "MODE_FULL_DESC", "full")
-    f.full:SetPoint("BOTTOMLEFT", 30, 24)
-    f.rpg = OptionCard(f, "MODE_RPG", "MODE_RPG_DESC", "rpg")
-    f.rpg:SetPoint("BOTTOMRIGHT", -30, 24)
-    -- Aventura: el logo apagado con un candado
-    f.rpg.icon:SetDesaturated(true)
-    local lock = f.rpg:CreateTexture(nil, "OVERLAY")
-    lock:SetSize(26, 26)
-    lock:SetPoint("BOTTOMRIGHT", f.rpg.icon, "BOTTOMRIGHT", 6, -4)
-    lock:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-LOCK")
-    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", -4, -4)
-    -- Cerrar (X o Esc) sin elegir: el atlas completo, y no vuelve a salir
-    f:SetScript("OnHide", function()
-        if ns.char.journalMode == nil then ns.SetJournalMode("full") end
-    end)
-    return f
-end
-
 function ns.ShowModeChooser()
-    chooser = chooser or CreateChooser()
-    chooser.title:SetText(L.MODE_TITLE)
-    chooser.sub:SetText(L.MODE_SUB)
-    for _, c in ipairs({ chooser.full, chooser.rpg }) do
-        c.title:SetText(L[c.titleKey])
-        c.desc:SetText(L[c.descKey])
-        c.pick:SetText(L.MODE_CHOOSE)
+    if not chooser or chooser.stale then
+        local root
+        chooser, root = K.Window("DungeonQuestAtlasModeChooser", 660, 444, L.MODE_TITLE, "FULLSCREEN_DIALOG")
+        K.Board(root)
+        local sub = K.Text(root, 13, "white")
+        sub:SetPoint("TOP", 0, -20)
+        sub:SetWidth(560)
+        sub:SetJustifyH("CENTER")
+        sub:SetText(L.MODE_SUB)
+        chooser.full = OptionCard(root, 20, "DALARAN", "MODE_FULL", "MODE_FULL_DESC", "full")
+        chooser.rpg = OptionCard(root, 328, "SCHOLO", "MODE_RPG", "MODE_RPG_DESC", "rpg")
+        -- Cerrar (X o Esc) sin elegir: el atlas completo, y no vuelve a salir
+        chooser:SetScript("OnHide", function()
+            if ns.char.journalMode == nil then ns.SetJournalMode("full") end
+        end)
     end
     chooser:Show()
 end
