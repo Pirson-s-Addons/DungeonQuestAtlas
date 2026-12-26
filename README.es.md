@@ -13,6 +13,11 @@
 
 ## Capturas
 
+<p align="center">
+<img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/gamepad.gif" width="760" alt="Todo con mando (PlayStation, Xbox...)"><br>
+<sub>Todo con mando (PlayStation, Xbox...)</sub>
+</p>
+
 <table>
 <tr>
 <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/home.jpg" alt="Tu siguiente paso, de un vistazo"><br><sub>Tu siguiente paso, de un vistazo</sub></td>

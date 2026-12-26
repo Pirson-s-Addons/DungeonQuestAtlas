@@ -13,6 +13,11 @@
 
 ## Screenshots
 
+<p align="center">
+<img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/gamepad.gif" width="760" alt="Full gamepad support (PlayStation, Xbox...)"><br>
+<sub>Full gamepad support (PlayStation, Xbox...)</sub>
+</p>
+
 <table>
 <tr>
 <td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/home.jpg" alt="Your next step, at a glance"><br><sub>Your next step, at a glance</sub></td>
