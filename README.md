@@ -14,34 +14,38 @@
 ## Screenshots
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/gamepad.gif" width="760" alt="Full gamepad support (PlayStation, Xbox...)"><br>
+<img src="https://media.forgecdn.net/attachments/2503/64/mando-5-00-gif.gif" width="760" alt="Full gamepad support (PlayStation, Xbox...)"><br>
 <sub>Full gamepad support (PlayStation, Xbox...)</sub>
 </p>
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/home.jpg" alt="Your next step, at a glance"><br><sub>Your next step, at a glance</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/dungeons.jpg" alt="Every dungeon of WoW Forever"><br><sub>Every dungeon of WoW Forever</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/987/horde-png.png" alt="Your next step, at a glance"><br><sub>Your next step, at a glance</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/983/screenshot_13-png.png" alt="Every dungeon of WoW Forever"><br><sub>Every dungeon of WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/overview.jpg" alt="Step by step, from quest to reward"><br><sub>Step by step, from quest to reward</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/bosses.jpg" alt="Bosses and their loot"><br><sub>Bosses and their loot</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/996/screenshot_14-png.png" alt="Step by step, from quest to reward"><br><sub>Step by step, from quest to reward</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/993/screenshot_17-png.png" alt="Bosses and their loot"><br><sub>Bosses and their loot</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/map.jpg" alt="Dungeon maps with every boss"><br><sub>Dungeon maps with every boss</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/quests.jpg" alt="Every dungeon quest"><br><sub>Every dungeon quest</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/995/screenshot_15-png.png" alt="Dungeon maps with every boss"><br><sub>Dungeon maps with every boss</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/994/screenshot_16-png.png" alt="Every dungeon quest"><br><sub>Every dungeon quest</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/chains.jpg" alt="Quest chains you can follow"><br><sub>Quest chains you can follow</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/raids.jpg" alt="Raids of WoW Forever"><br><sub>Raids of WoW Forever</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/986/screenshot_23-png.png" alt="Quest chains you can follow"><br><sub>Quest chains you can follow</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/992/screenshot_18-png.png" alt="Raids of WoW Forever"><br><sub>Raids of WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/loot.jpg" alt="Find your next upgrade"><br><sub>Find your next upgrade</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/collection.jpg" alt="Mounts, pets and toys"><br><sub>Mounts, pets and toys</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/990/screenshot_20-png.png" alt="Find your next upgrade"><br><sub>Find your next upgrade</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/989/screenshot_21-png.png" alt="Mounts, pets and toys"><br><sub>Mounts, pets and toys</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/events.jpg" alt="World events and their quests"><br><sub>World events and their quests</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/pvp.jpg" alt="PvP ranks and rewards"><br><sub>PvP ranks and rewards</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/991/screenshot_19-png.png" alt="World events and their quests"><br><sub>World events and their quests</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/988/screenshot_22-png.png" alt="PvP ranks and rewards"><br><sub>PvP ranks and rewards</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/984/aliance2-png.png" alt="Made for your faction"><br><sub>Made for your faction</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/985/screenshot_24-png.png" alt="A log of your dungeon runs"><br><sub>A log of your dungeon runs</sub></td>
 </tr>
 </table>
 

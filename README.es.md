@@ -14,34 +14,38 @@
 ## Capturas
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/gamepad.gif" width="760" alt="Todo con mando (PlayStation, Xbox...)"><br>
+<img src="https://media.forgecdn.net/attachments/2503/64/mando-5-00-gif.gif" width="760" alt="Todo con mando (PlayStation, Xbox...)"><br>
 <sub>Todo con mando (PlayStation, Xbox...)</sub>
 </p>
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/home.jpg" alt="Tu siguiente paso, de un vistazo"><br><sub>Tu siguiente paso, de un vistazo</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/dungeons.jpg" alt="Todas las mazmorras de WoW Forever"><br><sub>Todas las mazmorras de WoW Forever</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/987/horde-png.png" alt="Tu siguiente paso, de un vistazo"><br><sub>Tu siguiente paso, de un vistazo</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/983/screenshot_13-png.png" alt="Todas las mazmorras de WoW Forever"><br><sub>Todas las mazmorras de WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/overview.jpg" alt="Paso a paso, de la misión a la recompensa"><br><sub>Paso a paso, de la misión a la recompensa</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/bosses.jpg" alt="Los jefes y su botín"><br><sub>Los jefes y su botín</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/996/screenshot_14-png.png" alt="Paso a paso, de la misión a la recompensa"><br><sub>Paso a paso, de la misión a la recompensa</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/993/screenshot_17-png.png" alt="Los jefes y su botín"><br><sub>Los jefes y su botín</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/map.jpg" alt="Planos con todos los jefes"><br><sub>Planos con todos los jefes</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/quests.jpg" alt="Todas las misiones de mazmorra"><br><sub>Todas las misiones de mazmorra</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/995/screenshot_15-png.png" alt="Planos con todos los jefes"><br><sub>Planos con todos los jefes</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/994/screenshot_16-png.png" alt="Todas las misiones de mazmorra"><br><sub>Todas las misiones de mazmorra</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/chains.jpg" alt="Cadenas de misiones que se siguen solas"><br><sub>Cadenas de misiones que se siguen solas</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/raids.jpg" alt="Las bandas de WoW Forever"><br><sub>Las bandas de WoW Forever</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/986/screenshot_23-png.png" alt="Cadenas de misiones que se siguen solas"><br><sub>Cadenas de misiones que se siguen solas</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/992/screenshot_18-png.png" alt="Las bandas de WoW Forever"><br><sub>Las bandas de WoW Forever</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/loot.jpg" alt="Encuentra tu próxima mejora"><br><sub>Encuentra tu próxima mejora</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/collection.jpg" alt="Monturas, mascotas y juguetes"><br><sub>Monturas, mascotas y juguetes</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/990/screenshot_20-png.png" alt="Encuentra tu próxima mejora"><br><sub>Encuentra tu próxima mejora</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/989/screenshot_21-png.png" alt="Monturas, mascotas y juguetes"><br><sub>Monturas, mascotas y juguetes</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/events.jpg" alt="Los eventos y sus misiones"><br><sub>Los eventos y sus misiones</sub></td>
-<td align="center" width="50%"><img src="https://raw.githubusercontent.com/Pirson-s-Addons/DungeonQuestAtlas/main/.github/screenshots/pvp.jpg" alt="Rangos y recompensas de JcJ"><br><sub>Rangos y recompensas de JcJ</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/991/screenshot_19-png.png" alt="Los eventos y sus misiones"><br><sub>Los eventos y sus misiones</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/988/screenshot_22-png.png" alt="Rangos y recompensas de JcJ"><br><sub>Rangos y recompensas de JcJ</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/984/aliance2-png.png" alt="Hecho para tu facción"><br><sub>Hecho para tu facción</sub></td>
+<td align="center" width="50%"><img src="https://media.forgecdn.net/attachments/2502/985/screenshot_24-png.png" alt="El diario de tus partidas"><br><sub>El diario de tus partidas</sub></td>
 </tr>
 </table>
 
