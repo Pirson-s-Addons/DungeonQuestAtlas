@@ -16,8 +16,10 @@ local THROTTLE = 60
 local REMEMBER = 3 * 24 * 60 * 60
 
 ns.ISSUES_URL = "https://github.com/Pirson-s-Addons/DungeonQuestAtlas/issues"
+ns.COMMENTS_URL = "https://www.curseforge.com/wow/addons/dungeon-quest-atlas/comments"
 
 local MY_VERSION = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "0"
+ns.VERSION = MY_VERSION
 
 -- "2.16" > "2.15"; lo que no sea un numero no cuenta
 local function Newer(a, b)
@@ -78,10 +80,7 @@ frame:SetScript("OnEvent", function(_, event, prefix, message)
     end
 end)
 
--- /dqa bug: la direccion para abrir un fallo, con lo que hace falta saber del cliente
-function ns.ShowBugReport()
-    local version, build = GetBuildInfo()
-    local info = ("Dungeon Quest Atlas %s · WoW %s (%s) · %s · %s"):format(MY_VERSION, tostring(version),
-        tostring(build), GetLocale(), ns.UILANG or "")
-    ns.ShowCopyDialog(L.BUG_REPORT, ns.ISSUES_URL .. "\n\n" .. L.BUG_REPORT_TEXT .. "\n" .. info)
+-- /dqa bug y el boton de cada mision (questID): donde avisar de un fallo y el informe ya escrito (Core/QuestCheck.lua)
+function ns.ShowBugReport(questID)
+    ns.ShowCopyDialog(L.BUG_REPORT, ns.COMMENTS_URL .. "\n" .. ns.ISSUES_URL .. "\n\n" .. L.BUG_REPORT_TEXT .. "\n\n" .. ns.QuestReport(questID))
 end

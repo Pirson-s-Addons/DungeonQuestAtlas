@@ -36,7 +36,7 @@ function ns.QuestGroup(id, d)
     if not ns.MatchesFaction(q, UnitFactionGroup("player")) then return q.faction, id, status end
     if status == ns.STATUS_READY then return "ready", id, status end
     if status == ns.STATUS_IN_LOG then return "log", id, status end
-    if not ns.IsForMe(q) or q.unavailable or ns.IsQuestLost(id) then return "never", id, status, reason end
+    if not ns.IsForMe(q) or ns.IsQuestLost(id) then return "never", id, status, reason end
     local step, now = ns.NextStepOf(id)
     if not step then return "later", id, status, reason end
     if now ~= ns.STATUS_AVAILABLE then return "log", step, now end -- llevas un paso anterior
@@ -101,7 +101,6 @@ function ns.QuestTooltip(owner, row)
     local kind, name = ns.QuestPickup(id, d)
     if kind and name ~= "" then GameTooltip:AddLine((kind == "inside" and L.PICKUP_INSIDE or L.PICKUP_OUTSIDE):format(name), 1, 1, 1) end
     if d and ns.QuestEndsInside(id) then GameTooltip:AddLine(L.TURNIN_INSIDE:format(ns.DungeonName(d)), 1, 1, 1) end
-    if not ns.IsVerified(id) then GameTooltip:AddLine(L.UNVERIFIED, 0.6, 0.6, 0.6, true) end
     GameTooltip:Show()
 end
 
@@ -110,14 +109,14 @@ end
 -- ------------------------------------------
 local STATUS_HUE = { COMPLETED = "green", READY = "yellow", AVAILABLE = "yellow", IN_LOG = "link", BLOCKED = "red" }
 
--- Aviso propio de la misión, con los nombres del juego en sus %s ("quest:ID", "item:ID")
+-- Aviso propio de la misión, con los nombres del juego en sus %s ("quest:ID", "item:ID") y los números tal cual
 local function Warning(q)
     local args = {}
     for _, a in ipairs(q.warnArgs or {}) do
-        local kind, id = a:match("^(%a+):(%d+)$")
+        local kind, id = tostring(a):match("^(%a+):(%d+)$")
         id = tonumber(id)
         local name = kind == "quest" and ns.QuestTitle(id) or kind == "item" and ns.ItemInfo(id).name
-        args[#args + 1] = name or ("#" .. tostring(id))
+        args[#args + 1] = name or id and "#" .. id or a
     end
     return #args > 0 and L[q.warn]:format(unpack(args)) or L[q.warn]
 end
@@ -133,6 +132,17 @@ local function StepTitle(id, steps)
     return label
 end
 
+-- "A / B", sin repetir las que se llaman igual. Si valen muchas (uno de los 38 libros de la biblioteca), dos y "..."
+local function Titles(ids)
+    local list = {}
+    for _, id in ipairs(ids) do
+        local title = #list < 3 and ns.QuestTitle(id)
+        if title and not tContains(list, title) then list[#list + 1] = title end
+    end
+    if list[3] and #ids > 3 then list[3] = "..." end
+    return table.concat(list, " / ")
+end
+
 -- Quién la da o la recoge, con su cara, para Kinds.pair
 local function Person(label, list, d, id, act)
     local place = list[1]
@@ -141,26 +151,29 @@ local function Person(label, list, d, id, act)
     local name = ns.PlaceName(place)
     if place.inside then d = ns.InsideOf(place, id, act, d) end
     if place.itemID then
-        local drop = ns.BossDrop(place.itemID)
-        local boss, by = drop and ns.BossesOf(drop.d)[drop.boss], ns.Places[place.from]
-        return { L.QUEST_ITEM_START, name, boss and ns.BossName(boss, drop.d) or by and ns.PlaceName(by) or place.mapID and ns.ZoneName(place.mapID) or Where(place, d),
+        local drop, boss = ns.BossDrop(place.itemID)
+        local by = ns.Places[place.from]
+        return { L.QUEST_ITEM_START, name, boss or by and ns.PlaceName(by) or place.mapID and ns.ZoneName(place.mapID) or Where(place, d),
             drop and function() ns.ShowBoss(drop.d, drop.boss) end or (place.mapID or d) and function() ns.TakeMe(id, act) end or nil, nil, ns.ItemInfo(place.itemID).icon,
             place.mapID and ns.FormatCoords(place) }
     end
     local where = place.mapID and ns.ZoneName(place.mapID) .. (place.under and " · " .. L.UNDERGROUND or "") or Where(place, d)
     if #list > 1 then where = where .. " (+" .. #list - 1 .. ")" end
     local can = place.mapID or d and (ns.Entrance(d) or ns.DungeonMaps(d))
-    return { label, name, where, can and function() ns.TakeMe(id, act) end or nil, place.npcID and ns.NpcDisplays[place.npcID],
+    return { label, name, where, can and function() ns.TakeMe(id, act) end or nil, ns.DisplayOf(place.npcID),
         not place.npcID and "Interface\\Icons\\INV_Misc_Note_01" or nil, place.mapID and ns.FormatCoords(place) }
 end
 
 local function AddRewards(rows, q, id)
     local mine = DungeonQuestAtlasCollectorDB.quests[id]
-    local choice, given = q.choice or mine and mine.rewards or {}, q.rewards or {}
+    local paying = ns.RewardQuest(id)
+    local choice, given = paying.choice or mine and mine.rewards or {}, paying.rewards or {}
     local xp, money = ns.QuestXP(q, id), ns.QuestMoney(q, id)
     local paid = {}
     if xp and xp > 0 then paid[1] = "|TInterface\\Icons\\XP_Icon:18:18:0:0:64:64:5:59:5:59|t " .. ns.XPText(xp) end
-    if money and money > 0 and GetCoinTextureString then paid[#paid + 1] = GetCoinTextureString(money) end
+    if money and money > 0 then paid[#paid + 1] = ns.FormatRunMoney(money) end
+    local coin = q.currency and C_CurrencyInfo.GetCurrencyInfo(q.currency[1])
+    if coin then paid[#paid + 1] = ("|T%s:18:18:0:0:64:64:5:59:5:59|t %s x%d"):format(coin.iconFileID, coin.name, q.currency[2]) end
     if #paid == 0 and #choice == 0 and #given == 0 and not q.repGain and not q.rewardSpell then return end
     rows[#rows + 1] = { kind = "group", text = L.REWARD }
     if #paid > 0 then rows[#rows + 1] = { kind = "text", size = 14, text = table.concat(paid, "      "), top = 3, bottom = 9 } end
@@ -180,6 +193,7 @@ local function AddRewards(rows, q, id)
             rows[#rows + 1] = { kind = "rewards", items = two }
         end
     end
+    if q.prize then rows[#rows + 1] = { kind = "text", color = "dim", text = L.REWARD_NEXT:format(ns.QuestTitle(q.prize)) } end
     if #choice > 1 then rows[#rows + 1] = { kind = "text", color = "dim", text = L.REWARD_CHOICE:format(#choice) } end
     Items(choice)
     if #choice > 0 and #given > 0 then rows[#rows + 1] = { kind = "text", color = "dim", top = 3, text = L.ALSO_RECEIVE } end
@@ -201,18 +215,20 @@ function ns.QuestSheet(id, d, path, open)
     local steps = path or ns.NumberSteps(type(q.chain) == "table" and q.chain or {})
     if #steps > 1 and steps.step then
         local last = steps[#steps]
-        rows[3] = { kind = "saga", step = ns.IsQuestDone(last) and steps.total + 1 or steps.step, total = steps.total,
-            text = last ~= id and L.STEP_OF:format(steps.step, steps.total, ns.QuestTitle(last)) or L.TRIP_STEP:format(steps.step, steps.total) }
+        local over = ns.IsQuestDone(last) -- hecho el último, está acabada aunque el juego no te cuente alguno de antes
+        local at = over and steps.total or steps.step
+        rows[3] = { kind = "saga", step = over and at + 1 or at, total = steps.total,
+            text = last ~= id and L.STEP_OF:format(at, steps.total, ns.QuestTitle(last)) or L.TRIP_STEP:format(at, steps.total) }
     end
 
-    local previous = ns.MissingStep(q)
-    if previous and status ~= ns.STATUS_COMPLETED then
-        rows[#rows + 1] = { kind = "warn", text = L.CHAIN_REQUIRES:format(ns.QuestTitle(previous)) }
+    local missing = status == ns.STATUS_BLOCKED and ns.MissingSteps(q) or {}
+    if missing[1] then
+        rows[#rows + 1] = { kind = "warn", text = L.CHAIN_REQUIRES:format(Titles(missing[1]) .. (missing[2] and " (+" .. #missing - 1 .. ")" or "")) }
     end
     if q.breadcrumb then rows[#rows + 1] = { kind = "text", color = "dim", text = L.BREADCRUMB_NOTE } end
     if q.warn then rows[#rows + 1] = { kind = "warn", text = Warning(q) } end
-    local rep = ns.RepRequirement(q)
-    if rep then rows[#rows + 1] = { kind = "text", text = rep } end
+    local rep, enough = ns.RepRequirement(q)
+    if rep then rows[#rows + 1] = { kind = "text", text = K.X(enough and "green" or "red", rep) } end
 
     -- Llevándola, el progreso de cada objetivo, del juego
     if C_QuestLog.GetLogIndexForQuestID(id) and C_QuestLog.GetQuestObjectives then
@@ -230,20 +246,22 @@ function ns.QuestSheet(id, d, path, open)
     -- Lo que pide y quién lo suelta
     for _, n in ipairs(q.need or {}) do
         local item, count = n[1], n[2] or 1
-        local info, drop, place = ns.ItemInfo(item), ns.BossDrop(item), ns.ItemPlaces[item]
+        local info, place = ns.ItemInfo(item), ns.ItemPlaces[item]
+        local drop, boss = ns.BossDrop(item)
         local name = (info.name or L.LOADING) .. (count > 1 and " x" .. count or "")
         local from, go
         if place then
             from = Where(place)
             go = function() ns.LeadTo(place, info.name or "", "item") end
         elseif drop then
-            from = ns.BossName(ns.BossesOf(drop.d)[drop.boss], drop.d)
+            from = boss
             go = function() ns.ShowBoss(drop.d, drop.boss) end
         end
-        local tail = from and " · " .. (drop and not place and L.DROPPED_BY or "%s"):format("\1") or ""
+        local tail = from and " · " .. (drop and not place and ns.BossesOf(drop.d)[drop.boss].kind ~= "trash" and L.DROPPED_BY or "%s"):format("\1") or ""
         rows[#rows + 1] = { kind = "need", id = item, open = go, plain = name .. tail:gsub("\1", from or ""),
             text = name .. tail:gsub("\1", from and (K.X("link", from):gsub("%%", "%%%%")) or "") }
     end
+    if q.cost then rows[#rows + 1] = { kind = "text", size = 13, text = L.PVP_COST:format(ns.FormatRunMoney(q.cost)), top = 4, bottom = 10 } end
     for _, item in ipairs(q.provided or {}) do
         local id2 = type(item) == "table" and item[1] or item
         local text = L.PROVIDED .. ": " .. (ns.ItemInfo(id2).name or L.LOADING)
@@ -258,11 +276,10 @@ function ns.QuestSheet(id, d, path, open)
     if giver or taker then rows[#rows + 1] = { kind = "pair", a = giver or taker, b = giver and taker } end
     AddRewards(rows, q, id)
 
-    if #steps > 1 or q.chain == true then
+    if #steps > 1 then
         rows[#rows + 1] = { kind = "group", text = steps.step and L.CHAIN:format(steps.step, steps.total) or L.CHAIN_PART }
-        if q.chain == true then rows[#rows + 1] = { kind = "text", text = L.CHAIN_UNKNOWN } end
         rows[#rows + 1] = { kind = "gap", height0 = 4 }
-        ns.StepRows(rows, #steps > 1 and steps or {}, function(step)
+        ns.StepRows(rows, steps, function(step)
             return { n = steps.number[step] or not ns.IsBreadcrumb(step) and 1 or nil, title = StepTitle(step, steps), status = ns.StepStatus(step, steps.next),
                 optional = ns.IsBreadcrumb(step), on = step == id, open = open }
         end)
@@ -273,8 +290,9 @@ function ns.QuestSheet(id, d, path, open)
     rows[#rows + 1] = { kind = "text", size = 13, text = text.desc or L.NO_TEXT, color = text.desc and "text" or "dim", top = 2, bottom = 12 }
     local shareable = ns.QuestShareable(id)
     if shareable ~= nil then rows[#rows + 1] = { kind = "text", color = "dim", text = shareable and L.SHAREABLE or L.NOT_SHAREABLE } end
-    if not ns.IsVerified(id) then rows[#rows + 1] = { kind = "text", color = "dim", text = L.UNVERIFIED } end
-    rows[#rows + 1] = { kind = "buttons", list = { { L.WOWHEAD, function() ns.ShowCopyDialog(ns.QuestTitle(id), ns.WowheadURL(id)) end, nil, L.WOWHEAD_TOOLTIP } } }
+    rows[#rows + 1] = { kind = "buttons", list = {
+        { L.WOWHEAD, function() ns.ShowCopyDialog(ns.QuestTitle(id), ns.WowheadURL(id)) end, nil, L.WOWHEAD_TOOLTIP },
+        { L.BUG_REPORT, function() ns.ShowBugReport(id) end, nil, L.BUG_REPORT_TOOLTIP } } }
     return rows
 end
 
@@ -336,12 +354,12 @@ function ns.QuestView(host)
         C_Timer.After(#self.ids * 1.2, function() sending = false; ns.RefreshUI() end)
     end)
     K.Tip(v.all, L.SHARE_ALL_TOOLTIP)
-    v.link = K.Button(v.bar, nil, L.LINK_IN_CHAT, function()
-        -- Abrir el chat desde un addon contamina el mando: hace falta que ya esté abierto
-        local open = ChatFrameUtil and ChatFrameUtil.GetActiveWindow and ChatFrameUtil.GetActiveWindow() or ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
-        if not open then return ns.Print(L.LINK_NEEDS_CHAT) end
-        ns.LinkQuest(v.id)
-    end)
+    v.link = K.Button(v.bar, nil, L.LINK_IN_CHAT, function() ns.LinkQuest(v.id) end)
+    -- Con cualquier clic, el juego le quita el foco al chat y, si la caja está vacía, la cierra antes de que el botón se entere.
+    -- Solo con el ratón encima: tocar esa lista en los demás clics contaminaría el cierre del chat
+    EventRegistry:RegisterCallback("UI.QueryStickyFocusFrames", function(link, request)
+        if link:IsVisible() and link:IsMouseOver() then request:AddFrame(link) end
+    end, v.link)
     v.empty = K.Text(left, 13, "dim")
     v.empty:SetPoint("TOPLEFT", 10, -20)
     v.empty:SetWidth(370)

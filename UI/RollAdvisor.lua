@@ -54,8 +54,8 @@ local function QuestBetter(link, mine)
     local best, bestQuest
     for _, id in ipairs(ns.DungeonQuests(d, UnitFactionGroup("player"))) do
         local status = ns.QuestStatus(id)
-        local q = ns.Quests[id]
-        if q and status ~= ns.STATUS_COMPLETED and status ~= ns.STATUS_BLOCKED then
+        local q = ns.RewardQuest(id)
+        if status ~= ns.STATUS_COMPLETED and status ~= ns.STATUS_BLOCKED then
             for _, list in ipairs({ q.rewards or {}, q.choice or {} }) do
                 for _, itemID in ipairs(list) do
                     local result = ns.EvaluateItem("item:" .. itemID, me)

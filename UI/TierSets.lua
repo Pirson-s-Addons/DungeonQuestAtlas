@@ -8,14 +8,16 @@ function ns.HasTierPiece(id)
     return count and (count(id, true) or 0) > 0 or false
 end
 
--- Nombre del conjunto: el del juego si lo da (setID del objeto), si no el ingles
-local function SetName(set, class)
-    local list = set[class]
+-- Un conjunto de Data/TierSets.lua ({ id, id..., name, role }): el nombre que le da el juego (setID del objeto) o, si no, el ingles
+function ns.TierSetName(set)
     local get = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
-    local setID = list and select(16, get(list[1]))
-    local info = setID and C_Item and C_Item.GetItemSetInfo and C_Item.GetItemSetInfo(setID)
-    if type(info) == "string" and info ~= "" then return info end
-    return list and list.name or ""
+    local setID = get and select(16, get(set[1]))
+    local name = setID and C_Item and C_Item.GetItemSetInfo and C_Item.GetItemSetInfo(setID)
+    return type(name) == "string" and name ~= "" and name or set.name
 end
--- set: { id, id..., name = "ingles" }
-function ns.TierSetName(set) return SetName({ set }, 1) end
+
+-- Su clase y, si tiene varios, para que funcion es
+local ROLE = { TANK = "roleicon-tiny-tank", HEALER = "roleicon-tiny-healer", MELEE = "roleicon-tiny-dps", CASTER = "roleicon-tiny-dps" }
+function ns.TierSetLabel(class, set)
+    return ns.ClassLabel(class) .. (set.role and " · " .. ("|A:%s:14:14|a "):format(ROLE[set.role]) .. ns.L["RAIDTIER_ROLE_" .. set.role] or "")
+end

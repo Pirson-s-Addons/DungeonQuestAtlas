@@ -53,21 +53,19 @@ function ns.DungeonFit(d)
     return L.FIT_EASY, "good"
 end
 
--- El paso que toca para hacer una misión: ella misma o, si le faltan pasos de su cadena, el primero que
--- puedes coger o llevas. nil: aún no puedes (nivel, clase...)
-function ns.NextStepOf(id)
+-- El paso que toca para hacer una misión: ella misma o, si antes faltan otras, la primera de ellas que puedes coger o
+-- llevas. nil: aún no puedes (nivel, clase...). seen: las ya miradas
+function ns.NextStepOf(id, seen)
     local status = ns.QuestStatus(id)
     if status ~= ns.STATUS_BLOCKED then return id, status end
-    local q, mine = ns.Quests[id] or {}, UnitFactionGroup("player")
-    if not ns.IsForMe(q) or q.unavailable or ns.IsQuestLost(id) then return end
-    for _, list in ipairs({ q.prereqs or {}, q.after or {} }) do
-        for _, pre in ipairs(list) do
-            local pq = ns.Quests[pre] or {}
-            if ns.MatchesFaction(pq, mine) and ns.IsForMe(pq) and not ns.IsQuestDone(pre) then
-                local s = ns.QuestStatus(pre)
-                if s ~= ns.STATUS_BLOCKED then return pre, s end
-                return
-            end
+    local q = ns.Quests[id] or {}
+    seen = seen or {}
+    if seen[id] or not ns.IsForMe(q) or ns.IsQuestLost(id) then return end
+    seen[id] = true
+    for _, group in ipairs(ns.MissingSteps(q)) do
+        for _, pre in ipairs(group) do
+            local step, now = ns.NextStepOf(pre, seen)
+            if step and now ~= ns.STATUS_COMPLETED then return step, now end
         end
     end
 end
@@ -82,7 +80,7 @@ function ns.Plan(d)
         p.chains = chains
         for _, id in ipairs(rows) do
             local q = ns.Quests[id] or {}
-            if ns.IsForMe(q) and not q.unavailable and not ns.IsQuestLost(id) then
+            if ns.IsForMe(q) and not ns.IsQuestLost(id) then
                 local step, status = ns.NextStepOf(id)
                 local group = "later"
                 if status == ns.STATUS_COMPLETED then group = "done"

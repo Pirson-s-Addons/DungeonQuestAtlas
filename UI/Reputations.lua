@@ -68,10 +68,12 @@ local function ForMySide(q)
     return not q[4] or (q[4] == "A") == (side == "Alliance")
 end
 
--- Estado de una mision de la ficha; las repetibles nunca quedan hechas
+-- Estado de una mision de la ficha; las repetibles nunca quedan hechas. Muchas no son del atlas y no se sabe lo que piden:
+-- esas, solo si las llevas o las has hecho
 local function RepQuestStatus(q)
     local status, reason = ns.QuestStatus(q[1])
     if q[5] and status == ns.STATUS_COMPLETED then status = ns.STATUS_AVAILABLE end
+    if status == ns.STATUS_AVAILABLE and not ns.Quests[q[1]] then return nil end
     return status, reason
 end
 
@@ -107,8 +109,8 @@ end
 -- ------------------------------------------
 -- El intendente, con su cara y su sitio: pulsarlo lleva hasta él. También en JcJ (UI/PvP.lua)
 function ns.VendorRow(v)
-    return { kind = "pair", a = { L.PVP_VENDOR, v.name, ns.ZoneName(v.mapID) .. " " .. ns.FormatCoords(v),
-        function() ns.LeadTo(v, v.name, "vendor") end, v.display, "Interface\\Icons\\INV_Misc_Bag_10_Blue" } }
+    return { kind = "pair", a = { L.PVP_VENDOR, ns.PlaceName(v), ns.ZoneName(v.mapID) .. " " .. ns.FormatCoords(v),
+        function() ns.LeadTo(v, ns.PlaceName(v), "vendor") end, ns.DisplayOf(v.npcID), "Interface\\Icons\\INV_Misc_Bag_10_Blue" } }
 end
 
 -- "+150 · Repetible · 12 entregas para Honorable · Los Baldíos"

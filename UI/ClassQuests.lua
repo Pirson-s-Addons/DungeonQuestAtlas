@@ -12,7 +12,7 @@ function ns.ClassQuestList(faction, search)
     search = search and search ~= "" and search:lower() or nil
     local list, key = {}, {}
     for id, q in pairs(ns.Quests) do
-        if ns.IsClassQuest(q) and ns.IsForMe(q) and not q.unavailable and ns.MatchesFaction(q, faction)
+        if ns.IsClassQuest(q) and ns.IsForMe(q) and ns.MatchesFaction(q, faction)
             and (not search or ns.QuestTitle(id):lower():find(search, 1, true)) then
             local chain = type(q.chain) == "table" and q.chain or { id }
             local pos, level, first = 0, 99, true

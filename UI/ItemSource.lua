@@ -27,7 +27,7 @@ local function Build()
             end
         end
         for _, id in ipairs(d.quests) do
-            local q = ns.Quests[id] or {}
+            local q = ns.RewardQuest(id)
             for _, list in ipairs({ q.choice or {}, q.rewards or {} }) do
                 for _, itemID in ipairs(list) do Add(itemID, { d = d, quest = id }) end
             end
@@ -74,8 +74,8 @@ end
 
 -- "[logo] Jefe - Mazmorra (+2)" o nil
 function ns.ItemSourceLine(itemID)
-    local list = ns.ItemSources(itemID)
-    if not list then return end
+    local list, quest = ns.ItemSources(itemID), ns.TierQuest(itemID)
+    if not list then return quest and L.TIER05_FROM:format(ns.QuestTitle(quest)) end
     local line = "|T" .. ns.LOGO .. ":14:14|t " .. SourceName(list[1])
     if #list > 1 then line = line .. " |cff999999(+" .. (#list - 1) .. ")|r" end
     return line
@@ -87,7 +87,8 @@ function ns.OpenItemSource(itemID)
     if not ns.ItemSources(itemID) and ns.RaidTierToken and ns.RaidTierToken(itemID) then
         itemID = ns.RaidTierToken(itemID)
     end
-    local e = (ns.ItemSources(itemID) or {})[1]
+    local quest = ns.TierQuest(itemID)
+    local e = (ns.ItemSources(itemID) or { quest and { quest = quest } })[1]
     if not e then return false end
     if e.quest then
         ns.ShowQuest(e.quest)

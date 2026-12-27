@@ -20,6 +20,8 @@ local DEFAULTS = {
     dungeonView = "cards", onlyPending = false, onlyForever = false, -- seccion Mazmorras
     hideCompleted = false,
     questFrequency = {}, -- [questID] = 1 diaria, 2 semanal (lo ve el registro al cogerla)
+    npcDisplays = {}, -- [npcID] = displayID que ha dicho el juego (ns.DisplayOf, UI/Blocks.lua)
+    check = {}, -- lo que el juego ha dicho distinto que los datos (Core/QuestCheck.lua)
     favoriteFactions = {}, -- [factionID] = true: arriba en Reputaciones
     hideOtherClasses = false, -- ocultar las misiones de clase que no son de la tuya
     chainGuide = true,    -- al entregar un paso de una cadena, marcar el inicio del siguiente
@@ -78,6 +80,7 @@ local DEFAULTS = {
 local CHAR_DEFAULTS = { dungeon = nil, markers = {}, target = nil,
     runLog = {}, -- partidas guardadas (Core/RunLog.lua), la mas nueva la primera
     rollHistory = {}, -- tiradas de botin (Core/RollHistory.lua), la mas nueva la primera
+    refused = {}, -- misiones que su PNJ no te ha dado, y a que nivel (Core/QuestCheck.lua)
     kills = {}, runs = {}, left = {}, done = {}, -- jefes muertos (Core/BossKills.lua): por mazmorra,
     -- copia de la instancia, cuando saliste de ella y cuando murio el ultimo jefe
     unlocked = {}, hiddenDungeons = {} } -- y las mazmorras ocultas a mano (clic derecho en su tarjeta) -- jefes finales muertos (UI/JournalMode.lua); journalMode: nil hasta elegirlo
@@ -171,49 +174,6 @@ local function IndexData()
     end)
     ns.DungeonByKey = {}
     for _, d in ipairs(ns.Dungeons) do ns.DungeonByKey[d.key] = d end
-    -- chain = { paso1, paso2, ... } (Wowhead): los pasos de antes son requisitos, salvo las
-    -- misiones previas opcionales (breadcrumb = true: solo te mandan a quien da la siguiente)
-    for id, q in pairs(ns.Quests) do
-        if type(q.chain) == "table" then
-            q.prereqs = {}
-            for _, step in ipairs(q.chain) do
-                if step == id then break end
-                if not (ns.Quests[step] and ns.Quests[step].breadcrumb) then q.prereqs[#q.prereqs + 1] = step end
-            end
-        end
-    end
-    -- Con los requisitos ya sacados, cada mision pasa a llevar su cadena entera, para que los pasos
-    -- se numeren igual en todas: las hay que solo traen un trozo (sin el principio, o sin las que
-    -- se hacen a la vez). Si sirven varias, es una rama y se queda con la suya. Las que acaban en una
-    -- repetible no cuentan: es un encargo de despues, no el final de la cadena
-    local whole, with = {}, {}
-    for id, q in pairs(ns.Quests) do
-        if type(q.chain) == "table" then
-            local chain, first = {}, ns.Quests[q.chain[1]] or {}
-            for _, step in ipairs(type(first.chain) == "table" and first.chain or {}) do
-                if step == q.chain[1] then break end
-                chain[#chain + 1] = step
-            end
-            for _, step in ipairs(q.chain) do chain[#chain + 1] = step end
-            whole[id] = chain
-            local key, last = table.concat(chain, " "), ns.Quests[chain[#chain]] or {}
-            for _, step in ipairs(last.repeatable and {} or chain) do
-                with[step] = with[step] or {}
-                with[step][key] = chain
-            end
-        end
-    end
-    for id, chain in pairs(whole) do
-        local best, tie
-        for _, other in pairs(with[chain[1]] or {}) do
-            local n = 0
-            for _, step in ipairs(other) do if step == chain[n + 1] then n = n + 1 end end
-            if n == #chain and #other > n and #other >= #(best or chain) then
-                best, tie = other, best and #best == #other
-            end
-        end
-        ns.Quests[id].chain = best and not tie and best or chain
-    end
     -- El objeto que empieza una misión está donde quien lo da
     for _, p in pairs(ns.Places) do
         local by = ns.Places[p.from]
@@ -270,7 +230,7 @@ function ns.QuestText(id)
         or ns.QuestTextData.fallback[id] or {})
 end
 
-local requested = {}
+local requested = {} -- lo que está en pantalla esperando su título
 function ns.QuestTitle(id)
     local text = ns.QuestText(id)
     if text.title then return text.title end
@@ -285,8 +245,8 @@ function ns.QuestTitle(id)
     return q and q.name or L.QUEST_FALLBACK:format(id)
 end
 
--- Objetivos: lo recogido; si no, el tooltip de la mision que da el juego (en
--- su idioma, sin la linea del titulo); si el juego aun no la tiene, nil.
+-- Objetivos: lo recogido; si no, el tooltip de la mision que da el juego (en su idioma), sin el titulo, los
+-- huecos ni los objetos que pide, que la hoja ya enseña con su icono; si el juego aun no la tiene, nil.
 function ns.QuestObjective(id)
     local text = ns.QuestText(id)
     if text.obj then return text.obj end
@@ -295,12 +255,15 @@ function ns.QuestObjective(id)
     for i, line in ipairs(info and info.lines or {}) do
         local left = ns.PlainText(line.leftText)
         -- " - 8 x": el juego aun no tiene el nombre del objetivo; mejor nada
-        if i > 1 and left and left ~= "" and not left:find("^%s*%-%s*%d*%s*x?%s*$") then
-            lines[#lines + 1] = left
+        local skip = i == 1 or not left or not left:find("%S") or left:find("^%s*%-%s*%d*%s*x?%s*$")
+        for _, n in ipairs((ns.Quests[id] or {}).need or {}) do
+            local name = ns.ItemInfo(n[1]).name
+            skip = skip or name and left:find("^%s*%-") and left:find(name, 1, true)
         end
+        if not skip then lines[#lines + 1] = left end
     end
-    -- Sin objetivos debajo, "Requisitos:" sobra
-    while #lines > 0 and lines[#lines]:find(":%s*$") do lines[#lines] = nil end
+    -- Sin objetivos debajo, "Requisitos:" sobra (en chino acaba en dos puntos anchos)
+    while #lines > 0 and (lines[#lines]:find(":%s*$") or lines[#lines] == QUEST_TOOLTIP_REQUIREMENTS) do lines[#lines] = nil end
     if #lines > 0 then return table.concat(lines, "\n") end
 end
 
@@ -323,24 +286,41 @@ function ns.QuestLevel(q, id)
     if level and level > 0 then return level end
 end
 
--- Mayus+clic en una mision: su enlace al chat, como en el registro del juego (si
--- no hay caja abierta, la abre con el enlace). true si el clic era para eso.
-local pendingLink, ManualQuestLink, InsertQuestLink
-
 -- Ultimo recurso: el chat lo deja en texto plano al enviarlo.
-function ManualQuestLink(id)
+local pendingLink
+local function ManualQuestLink(id)
     return string.format("|cffffff00|Hquest:%d:%d|h[%s]|h|r", id,
         ns.QuestLevel(ns.Quests[id] or {}, id) or 0, ns.QuestTitle(id))
 end
 
-function InsertQuestLink(link)
-    -- Solo con la caja ya abierta, como el registro del juego. Abrirla desde aqui
-    -- (OpenChat) contamina ACTIVE_CHAT_EDIT_BOX y, con mando, Intro acaba en
-    -- ADDON_ACTION_FORBIDDEN de SetPreferredGamepadInteractTarget.
-    local insert = ChatFrameUtil and ChatFrameUtil.InsertLink or ChatEdit_InsertLink
-    if insert then insert(link) end
+-- Un enlace, a la caja del chat en la que estes escribiendo. Si no hay ninguna, el enlace espera a que pulses Intro: abrirla desde aqui
+-- (OpenChat), o devolverle el foco (InsertLink), contamina ACTIVE_CHAT_EDIT_BOX y, con mando, Intro acaba en
+-- ADDON_ACTION_FORBIDDEN de SetPreferredGamepadInteractTarget.
+local waitingLink, waitingUntil
+function ns.InsertLink(link)
+    waitingLink = nil
+    local box = ChatFrameUtil.GetActiveWindow()
+    if (not box or box:HasFocus()) and ChatFrameUtil.InsertLink(link) then return end
+    waitingLink, waitingUntil = link, GetTime() + 30
+    ns.Print(L.LINK_NEEDS_CHAT)
+end
+EventRegistry:RegisterCallback("ChatFrame.OnEditBoxFocusGained", function()
+    local link = waitingLink
+    waitingLink = nil
+    if not link or GetTime() > waitingUntil then return end
+    C_Timer.After(0.1, function() -- con la caja ya lista, y si no se ha abierto para un comando
+        local box = ChatFrameUtil.GetActiveWindow()
+        if box and box:HasFocus() and box:GetText():sub(1, 1) ~= "/" then ChatFrameUtil.InsertLink(link) end
+    end)
+end, ns)
+
+-- Clic en un objeto con una tecla pulsada: con Mayus, su enlace al chat; con las demas, lo que haga el juego (Ctrl, probarselo)
+function ns.ItemModifiedClick(link)
+    if link and IsModifiedClick("CHATLINK") then return ns.InsertLink(link) end
+    HandleModifiedItemClick(link)
 end
 
+-- Mayus+clic en una mision: su enlace al chat, como en el registro del juego. true si el clic era para eso.
 function ns.LinkQuestOnModifiedClick(id)
     if not (id and IsModifiedClick and IsModifiedClick("CHATLINK")) then return false end
     ns.LinkQuest(id)
@@ -353,16 +333,16 @@ function ns.LinkQuest(id)
     -- (QUEST_DATA_LOAD_RESULT), sin hacer falta un segundo clic.
     local link = GetQuestLink and GetQuestLink(id)
     if link then
-        InsertQuestLink(link)
+        ns.InsertLink(link)
     elseif C_QuestLog and C_QuestLog.RequestLoadQuestByID then
         pendingLink = id
         C_QuestLog.RequestLoadQuestByID(id)
         -- Si el servidor no contesta, el enlace a mano
         if C_Timer then C_Timer.After(2, function()
-            if pendingLink == id then pendingLink = nil; InsertQuestLink(ManualQuestLink(id)) end
+            if pendingLink == id then pendingLink = nil; ns.InsertLink(ManualQuestLink(id)) end
         end) end
     else
-        InsertQuestLink(ManualQuestLink(id))
+        ns.InsertLink(ManualQuestLink(id))
     end
 end
 
@@ -479,12 +459,6 @@ function ns.WowheadURL(id)
     return "https://www.wowhead.com/forever/" .. (lang and (lang .. "/") or "") .. "quest=" .. id
 end
 
-function ns.IsVerified(id)
-    local q = ns.Quests[id]
-    local mine = Collected().quests and Collected().quests[id]
-    return (q and q.verified) or mine ~= nil
-end
-
 -- ==========================================
 -- REFRESCO (con throttle)
 -- ==========================================
@@ -524,6 +498,7 @@ On("PLAYER_LOGIN", function()
     DungeonQuestAtlasDB = ns.db
     ns.char = ns.MigrateDB(DungeonQuestAtlasCharDB, CHAR_DEFAULTS)
     DungeonQuestAtlasCharDB = ns.char
+    ns.StartQuestCheck() -- lo que el juego ya ha dicho que no existe o está en otro sitio (Core/QuestCheck.lua)
     DungeonQuestAtlasCollectorDB = DungeonQuestAtlasCollectorDB or {}
     DungeonQuestAtlasCollectorDB.quests = DungeonQuestAtlasCollectorDB.quests or {}
     DungeonQuestAtlasCollectorDB.entrances = DungeonQuestAtlasCollectorDB.entrances or {}
@@ -553,9 +528,9 @@ end
 On("QUEST_DATA_LOAD_RESULT", function(questID, success)
     if pendingLink and questID == pendingLink then
         pendingLink = nil
-        InsertQuestLink(GetQuestLink and GetQuestLink(questID) or ManualQuestLink(questID))
+        ns.InsertLink(GetQuestLink and GetQuestLink(questID) or ManualQuestLink(questID))
     end
-    ns.RequestRefresh()
+    if ns.QuestAnswer(questID, success) or requested[questID] then ns.RequestRefresh() end
 end)
 
 -- Coger una mision: su texto, desde el registro (por si no se vio la oferta)
@@ -573,7 +548,7 @@ end)
 On("QUEST_TURNED_IN", function(questID)
     ns.ClearQuestMarkers(questID)
     ns.RequestRefresh()
-    ns.GuideNextStep(questID)
+    C_Timer.After(1, function() ns.GuideNextStep(questID) end) -- el juego tarda un momento en darla por hecha
 end)
 
 On("QUEST_DETAIL", function()

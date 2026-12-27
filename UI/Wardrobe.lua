@@ -10,7 +10,6 @@ local L, K = ns.L, ns.Kit
 -- del atlas por ranura, o las piezas del atuendo que te faltan y de dónde salen. Marca verde: la apariencia ya está en tu
 -- colección (C_TransmogCollection). Guardado: ns.char.wardrobe (el atuendo en curso) y ns.char.outfits.
 
-local unpack = unpack or table.unpack
 
 -- Ranuras: { clave, ranura de inventario, nombre global del juego, huecos INVTYPE que admite }
 local SLOTS = {
@@ -120,18 +119,13 @@ local function Catalog()
                 label = tier or (src and ns.DungeonName(src.d)) or "" }
         end
     end
-    local t05 = ns.TierSets[2]
-    for _, c in ipairs(ns.LOOT_CLASSES) do
-        local ids = t05[c]
-        catalogSets[#catalogSets + 1] = { name = function() return select(2, ns.ItemTier(ids[1])) or ids.name end,
-            ids = ids, class = c, label = L.TIER_N:format(t05.tier) }
-    end
-    -- Tier 1 de las bandas: un conjunto por rol (Data/TierSets.lua)
-    for _, c in ipairs(ns.LOOT_CLASSES) do
-        for _, set in ipairs(ns.RaidTierSets(c)) do
-            local ids = { unpack(set) }
-            catalogSets[#catalogSets + 1] = { name = function() return select(2, ns.ItemTier(ids[1])) or set.name end,
-                ids = ids, class = c, label = L.TIER_N:format(ns.RaidTier.tier) }
+    -- Tier 0.5 y Tier 1: un conjunto por clase y función (Data/TierSets.lua)
+    for _, tier in ipairs({ ns.TierSets[2], ns.RaidTier }) do
+        for _, c in ipairs(ns.LOOT_CLASSES) do
+            for _, set in ipairs(tier[c]) do
+                catalogSets[#catalogSets + 1] = { name = function() return ns.TierSetName(set) end, ids = set, class = c,
+                    label = L.TIER_N:format(tier.tier) .. (set.role and " · " .. L["RAIDTIER_ROLE_" .. set.role] or "") }
+            end
         end
     end
     for _, side in ipairs({ "Alliance", "Horde" }) do

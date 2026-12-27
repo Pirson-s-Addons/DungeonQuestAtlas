@@ -41,9 +41,7 @@ ns.MapQuests = {
         },
         [2] = {
             { 0.551, 0.331, "Spectral Chalice", { 4083, "start", "end" } },
-            { 0.693, 0.37, "Core Fragment", { 7848, "loot", item = 18412 } },
             { 0.514, 0.591, "Mistress Nagmara", { 4201, "start", "end" } },
-            { 0.514, 0.591, "Lokhtos Darkbargainer", { 7604, "end" } },
             { 0.514, 0.591, "Private Rocknot", { 4295, "start", "end" } },
             { 0.632, 0.732, "Heart of the Mountain", { 4123, "loot", item = 11309 } },
             { 0.632, 0.732, "Dark Coffer", { 4083, "loot", item = 7910 } },

@@ -24,14 +24,13 @@ function ns.QuestDungeonForMark(id)
         local function Add(list, qd)
             for _, step in ipairs(type(list) == "table" and list or {}) do chainDungeon[step] = chainDungeon[step] or qd end
         end
-        -- Su cadena, los pasos previos por faccion (after), las alternativas (alt) y lo que piden antes
+        -- Su cadena, las que son la misma (alt) y lo que piden antes
         for qid, q in pairs(ns.Quests) do
             local qd = ns.DungeonOfQuest(qid)
             if qd then
                 Add(q.chain, qd)
-                Add(q.after, qd)
                 Add(q.alt, qd)
-                Add(q.prereqs, qd)
+                for _, need in ipairs(q.needs or {}) do Add(type(need) == "table" and need or { need }, qd) end
             end
         end
         -- La llave para entrar (Skeleton Key de Scholomance, llave de las cloacas de Dalaran...)

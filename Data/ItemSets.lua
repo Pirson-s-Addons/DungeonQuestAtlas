@@ -6,8 +6,7 @@ local _, ns = ...
 -- Los conjuntos con alguna pieza en el botin del atlas (Data/Bosses.lua y Data/Raids.lua),
 -- con todas sus piezas: tabla ItemSet del cliente de Forever (wago.tools, build 1.60.1.70959).
 -- { setID, nombre ingles (hasta que el juego de el suyo), piezas... }. Solo se ensenan las
--- piezas que el atlas sabe de donde salen (ns.ItemSources): de los de Onyxia (Tier 2 y otros),
--- una; el resto cae en bandas que Forever no tiene.
+-- piezas que el atlas sabe de donde salen (ns.ItemSources). Sin Tier 2: Forever no tiene sus objetos.
 
 ns.ItemSets = {
     { 1, "The Gladiator", 11729, 11726, 11728, 11731, 11730, 277117 },
@@ -30,15 +29,6 @@ ns.ItemSets = {
     { 187, "The Elements", 16673, 16670, 16671, 16667, 16672, 16668, 16669, 16666 },
     { 188, "Lightforge Armor", 16723, 16725, 16722, 16726, 16724, 16728, 16729, 16727 },
     { 189, "Battlegear of Valor", 16736, 16734, 16735, 16730, 16737, 16731, 16732, 16733 },
-    { 210, "Netherwind Regalia", 16818, 16918, 16912, 16914, 16917, 16913, 16915, 16916 },
-    { 211, "Vestments of Transcendence", 16925, 16926, 16919, 16921, 16920, 16922, 16924, 16923 },
-    { 212, "Nemesis Raiment", 16933, 16927, 16934, 16928, 16930, 16931, 16929, 16932 },
-    { 213, "Bloodfang Armor", 16910, 16906, 16911, 16905, 16907, 16908, 16909, 16832 },
-    { 214, "Stormrage Raiment", 16903, 16898, 16904, 16897, 16900, 16899, 16901, 16902 },
-    { 215, "Dragonstalker Armor", 16936, 16935, 16942, 16940, 16941, 16939, 16938, 16937 },
-    { 216, "The Ten Storms", 16944, 16943, 16950, 16945, 16948, 16949, 16947, 16946 },
-    { 217, "Judgement Armor", 16952, 16951, 16958, 16955, 16956, 16954, 16957, 16953 },
-    { 218, "Battlegear of Wrath", 16959, 16966, 16964, 16963, 16962, 16961, 16965, 16960 },
     { 241, "Scale of the Gods", 278476, 17064 },
     { 261, "Spirit of Eskhandar", 18203, 18202, 18204, 18205 },
     { 520, "Ironweave Battlesuit", 22306, 22311, 22313, 22302, 22304, 22305, 22303, 22301 },

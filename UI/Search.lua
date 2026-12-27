@@ -29,26 +29,6 @@ local function Title(id, q)
     return C_QuestLog.GetTitleForQuestID(id) or q.name
 end
 
--- La primera vez que se busca, el juego va cargando los títulos que no tiene: 20 cada cuarto de segundo
-local loading
-local function LoadTitles()
-    if loading ~= nil or not C_QuestLog.RequestLoadQuestByID then return end
-    loading = {}
-    local mine = UnitFactionGroup("player")
-    for id, q in pairs(ns.Quests) do
-        if ns.MatchesFaction(q, mine) and not C_QuestLog.GetTitleForQuestID(id) then loading[#loading + 1] = id end
-    end
-    if #loading == 0 then return end
-    local ticker
-    ticker = C_Timer.NewTicker(0.25, function()
-        for _ = 1, 20 do
-            local id = table.remove(loading)
-            if not id then return ticker:Cancel() end
-            C_QuestLog.RequestLoadQuestByID(id)
-        end
-    end)
-end
-
 local function Sections()
     local list = { { L.TAB_START, "home" }, { L.TAB_DUNGEONS, "dungeons" }, { L.TAB_RAIDS, "raids" }, { L.RAIDTIER_TITLE, "raids", "tier" },
         { L.LEGEND_TITLE, "raids", "legend" }, { L.TAB_QUESTS, "quests" }, { L.QUESTS_CLASS, "quests", "class" }, { L.QUESTS_EVENTS, "quests", "events" },
@@ -279,7 +259,7 @@ function ns.CreateSearchBox(root, ui, width)
     end
     box:HookScript("OnTextChanged", function(self) if self:HasFocus() then Later() end end)
     box:HookScript("OnEditFocusGained", function()
-        LoadTitles()
+        ns.AskQuests(true) -- los títulos que el juego aún no tiene en su idioma
         Later()
     end)
     box:SetScript("OnEscapePressed", ns.HideSearch)

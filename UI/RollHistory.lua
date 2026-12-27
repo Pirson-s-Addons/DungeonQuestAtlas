@@ -66,10 +66,7 @@ local KINDS = ns.NewKinds({
         f.name:SetPoint("RIGHT", f.time, "LEFT", -10, 0)
         f:SetScript("OnClick", function(self)
             local e = self.row.entry
-            if IsModifiedClick("CHATLINK") and e.link then
-                local insert = ChatFrameUtil and ChatFrameUtil.InsertLink or ChatEdit_InsertLink
-                return insert and insert(e.link)
-            end
+            if IsModifiedClick("CHATLINK") and e.link then return ns.InsertLink(e.link) end
             K.Click()
             expanded[e] = not self.row.open
             ns.RefreshRollHistory()

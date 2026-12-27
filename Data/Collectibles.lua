@@ -156,7 +156,7 @@ ns.Collectibles = {
     { id = 8494, cat = "pet", display = 6192, src = { { "raredrop" }, { "zone", 1434 } } },
     { id = 274956, cat = "pet", display = 6193, src = { { "raredrop" }, { "zone", 2482 } } },
     { id = 284176, cat = "pet", display = 147717, src = { { "drop", 2172, "Strider Clutchmother", 1439, { 34.5, 86.9 } } } },
-    { id = 277714, cat = "pet", display = 145638, src = { { "quest", 96383 } } },
+    { id = 277714, cat = "pet", display = 145638, src = { { "legacy", 25 }, { "quest", 96383 } } },
     { id = 21277, cat = "pet", display = 10269, src = { { "craft" } } },
     { id = 8492, cat = "pet", display = 5207, src = { { "drop", 657, "Defias Pirate" }, { "dungeon", "DM" } } },
     { id = 8485, cat = "pet", display = 5556, src = { { "npc", 6367, "Donni Anthania", 1429, { 44.2, 53.2 } } } },
@@ -209,89 +209,6 @@ ns.Collectibles = {
 
 -- Las categorias, en el orden del desplegable
 ns.COLLECT_CATS = { "useful", "toy", "mount", "pet" }
-
--- Misiones de Coleccion que no son de mazmorra ni de evento (q.collect: su hoja se abre en
--- Coleccion), con los pasos de su cadena. Wowhead Forever (quest=<id>, npc=<id>), 2026-12-09.
-local collectPlaces = {
-    ["npc:1261"] = { npcID = 1261, name = "Veron Amberstill", mapID = 1426, x = 63.4, y = 50.4 },
-    ["npc:1460"] = { npcID = 1460, name = "Unger Statforth", mapID = 1437, x = 8.4, y = 54.4 },
-    ["npc:15864"] = { npcID = 15864, name = "Valadar Starsong", mapID = 1450, x = 53.4, y = 35.2 },
-    ["npc:16788"] = { npcID = 16788, name = "Festival Flamekeeper", mapID = 1438, x = 56.4, y = 92 },
-    ["npc:217412"] = { npcID = 217412, name = "Amaryllis Webb", mapID = 1435, x = 25, y = 53.4 },
-    ["npc:222530"] = { npcID = 222530, name = "Rugged Traveler", mapID = 1428, x = 35.8, y = 19.8 },
-    ["npc:256388"] = { npcID = 256388, name = "Jornah", mapID = 1413, x = 49.8, y = 29.4 },
-    ["npc:265756"] = { npcID = 265756, name = "Genn Fairweather", mapID = 2521, x = 53.8, y = 81.2 },
-    ["npc:269152"] = { npcID = 269152, name = "Tylana Clawhoof", mapID = 1442, x = 46, y = 59.8 },
-    ["npc:269452"] = { npcID = 269452, name = "Excitable Slime", mapID = 1458, x = 57.2, y = 64.7 },
-    ["npc:271866"] = { npcID = 271866, name = "Night Watch Guard", mapID = 1431, x = 17, y = 54.8 },
-    ["npc:29049"] = { npcID = 29049, name = "Arille Azuregaze", mapID = 1416, x = 18.4, y = 65.8 },
-    ["npc:3362"] = { npcID = 3362, name = "Ogunaro Wolfrunner", mapID = 1454, x = 69.2, y = 12.6 },
-    ["npc:3365"] = { npcID = 3365, name = "Karolek", mapID = 1454, x = 62.8, y = 44.4 },
-    ["npc:3691"] = { npcID = 3691, name = "Raene Wolfrunner", mapID = 1440, x = 36.4, y = 49.6 },
-    ["npc:3897"] = { npcID = 3897, name = "Krolg", mapID = 1440, x = 50.8, y = 75 },
-    ["npc:3916"] = { npcID = 3916, name = "Shael'dryn", mapID = 1440, x = 53.4, y = 46.2 },
-    ["npc:4730"] = { npcID = 4730, name = "Lelanai", mapID = 1457, x = 38.2, y = 15.4 },
-    ["npc:4731"] = { npcID = 4731, name = "Zachariah Post", mapID = 1420, x = 59.8, y = 52.6 },
-    ["npc:6791"] = { npcID = 6791, name = "Innkeeper Wiley", mapID = 1413, x = 62, y = 39.4 },
-    ["npc:7406"] = { npcID = 7406, name = "Oglethorpe Obnoticus", mapID = 1434, x = 28.2, y = 76.2 },
-    ["npc:7952"] = { npcID = 7952, name = "Zjolnir", mapID = 1411, x = 55.2, y = 75.4 },
-    ["npc:7955"] = { npcID = 7955, name = "Milli Featherwhistle", mapID = 1426, x = 49.2, y = 48 },
-    ["npc:9238"] = { npcID = 9238, name = "Quentin", mapID = 1441, x = 78.4, y = 74.4 },
-    ["npc:9660"] = { npcID = 9660, name = "Agnar Beastamer", mapID = 1425, x = 14, y = 43.4 },
-}
-local collectQuests = {
-    [1024] = { name = "Raene's Cleansing", level = 21, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3691" }, ends = { "npc:3916" }, collect = true },
-    [1026] = { name = "Raene's Cleansing", level = 27, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3916" }, ends = { "npc:3916" }, collect = true },
-    [1027] = { name = "Raene's Cleansing", level = 28, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3916" }, ends = { "npc:3916" }, collect = true },
-    [1028] = { name = "Raene's Cleansing", level = 28, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3916" }, collect = true, ends = { "object:19024" } },
-    [1029] = { name = "Raene's Cleansing", level = 28, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3916" }, ends = { "npc:3691" }, collect = true },
-    [1030] = { name = "Raene's Cleansing", level = 28, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3691" }, ends = { "npc:3897" }, collect = true },
-    [1045] = { name = "Raene's Cleansing", level = 30, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3897" }, ends = { "npc:3897" }, collect = true },
-    [1046] = { name = "Raene's Cleansing", level = 30, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "npc:3897" }, ends = { "npc:3691" }, collect = true },
-    [1055] = { name = "Raene's Cleansing", level = 28, minLevel = 18, faction = "Alliance", chain = { 1024, 1026, 1027, 1028, 1055, 1029, 1030, 1045, 1046 }, starts = { "object:19024" }, ends = { "npc:3916" }, collect = true },
-    [3721] = { name = "An OOX of Your Own", level = 50, minLevel = 40, faction = "Both", starts = { "npc:7406" }, ends = { "npc:7406" }, collect = true },
-    [3843] = { name = "The Newest Member of the Family", level = 47, minLevel = 38, faction = "Alliance", chain = { 3843, 4297, 4298 }, starts = { "npc:9238" }, ends = { "npc:9660" }, collect = true },
-    [4297] = { name = "Food for Baby", level = 47, minLevel = 38, faction = "Alliance", chain = { 3843, 4297, 4298 }, starts = { "npc:9660" }, ends = { "npc:9660" }, collect = true },
-    [4298] = { name = "Becoming a Parent", level = 48, minLevel = 37, faction = "Alliance", chain = { 3843, 4297, 4298 }, starts = { "npc:9660" }, ends = { "npc:9660" }, collect = true },
-    [8868] = { name = "Elune's Blessing", level = 60, minLevel = 40, faction = "Both", starts = { "npc:15864" }, ends = { "npc:15864" }, collect = true },
-    [9319] = { name = "A Light in Dark Places", level = 60, minLevel = 50, faction = "Both", starts = { "npc:16788" }, ends = { "npc:16788" }, collect = true },
-    [79007] = { name = "... and that note you found", level = 22, minLevel = 14, faction = "Horde", chain = { 79007, 79192, 79980, 79974, 79975, 79976 }, collect = true },
-    [79192] = { name = "Stepping Stones", level = 24, minLevel = 14, faction = "Both", chain = { 79007, 79192, 79980, 79974, 79975, 79976 }, collect = true },
-    [79974] = { name = "Wet Job", level = 32, minLevel = 14, faction = "Both", chain = { 79007, 79192, 79980, 79974, 79975, 79976 }, collect = true },
-    [79975] = { name = "Eagle's Fist", level = 32, minLevel = 14, faction = "Both", chain = { 79007, 79192, 79980, 79974, 79975, 79976 }, collect = true },
-    [79976] = { name = "This Must Be The Place", level = 32, minLevel = 14, faction = "Both", chain = { 79007, 79192, 79980, 79974, 79975, 79976 }, collect = true },
-    [79980] = { name = "Scramble", level = 24, minLevel = 14, faction = "Both", chain = { 79007, 79192, 79980, 79974, 79975, 79976 }, collect = true },
-    [82062] = { name = "Ever After", level = 56, minLevel = 48, faction = "Both", ends = { "npc:222530" }, collect = true },
-    [93176] = { name = "My Little Friends", level = 35, minLevel = 25, faction = "Both", starts = { "npc:217412" }, ends = { "npc:217412" }, collect = true },
-    [95511] = { name = "Your First Feline Friend", level = 40, minLevel = 40, faction = "Alliance", starts = { "npc:4730" }, ends = { "npc:4730" }, collect = true },
-    [95816] = { name = "Sign Me Up!", rep = { 2586, 6 }, level = 60, minLevel = 1, faction = "Both", chain = { 95816, 95817, 95818 }, collect = true, starts = { "item:270888" }, ends = { "npc:256391" } },
-    [95817] = { name = "Rotgath Stonebeard", level = 60, minLevel = 1, faction = "Both", chain = { 95816, 95817, 95818 }, starts = { "npc:256391" }, ends = { "npc:10276" }, collect = true },
-    [95818] = { name = "A Quick Craft", level = 60, minLevel = 1, faction = "Both", chain = { 95816, 95817, 95818 }, starts = { "npc:10276" }, ends = { "npc:10276" }, collect = true },
-    [95819] = { name = "Sign Me Up!", rep = { 2587, 6 }, level = 60, minLevel = 1, faction = "Horde", chain = { 95819, 95820, 95821 }, starts = { "item:270887" }, ends = { "npc:256388" }, collect = true },
-    [95820] = { name = "Karolek", level = 60, minLevel = 1, faction = "Horde", chain = { 95819, 95820, 95821 }, starts = { "npc:256388" }, ends = { "npc:3365" }, collect = true },
-    [95821] = { name = "A Quick Craft", level = 60, minLevel = 1, faction = "Horde", chain = { 95819, 95820, 95821 }, starts = { "npc:3365" }, ends = { "npc:3365" }, collect = true },
-    [96383] = { name = "Legacy Reward: Spectral Bear Cub", level = 60, minLevel = 1, faction = "Both", starts = { "npc:6791" }, ends = { "npc:6791" }, collect = true },
-    [96609] = { name = "A Taste of Home", level = 52, minLevel = 44, faction = "Alliance", starts = { "npc:29049" }, ends = { "npc:29049" }, collect = true },
-    [96989] = { name = "Your First Riding Raptor", level = 40, minLevel = 40, faction = "Horde", starts = { "npc:7952" }, ends = { "npc:7952" }, collect = true },
-    [96994] = { name = "Your First Riding Wolf", level = 40, minLevel = 40, faction = "Horde", starts = { "npc:3362" }, ends = { "npc:3362" }, collect = true },
-    [96996] = { name = "Your First Riding Galestrider", level = 40, minLevel = 40, faction = "Both", chain = { 97205, 96996 }, starts = { "npc:265756" }, ends = { "npc:265756" }, collect = true },
-    [96997] = { name = "A Steed in Death as They Were in Life", level = 40, minLevel = 40, faction = "Horde", starts = { "npc:4731" }, ends = { "npc:4731" }, collect = true },
-    [97017] = { name = "Your First Riding Ram", level = 40, minLevel = 40, faction = "Alliance", starts = { "npc:1261" }, ends = { "npc:1261" }, collect = true },
-    [97046] = { name = "Your First Mechanostrider", level = 40, minLevel = 40, faction = "Alliance", starts = { "npc:7955" }, ends = { "npc:7955" }, collect = true },
-    [97171] = { name = "Your First Horse", level = 40, minLevel = 40, faction = "Alliance", starts = { "npc:1460" }, ends = { "npc:1460" }, collect = true },
-    [97205] = { name = "Learning to Ride", level = 40, minLevel = 40, faction = "Both", chain = { 97205, 96996 }, starts = { "npc:265756" }, ends = { "npc:265756" }, collect = true },
-    [97446] = { name = "Your First Riding Kodo", level = 40, minLevel = 40, faction = "Horde", starts = { "npc:269152" }, ends = { "npc:269152" }, collect = true },
-    [97583] = { name = "WRIGGLE.", level = 1, minLevel = 1, faction = "Horde", starts = { "npc:269452" }, ends = { "npc:269452" }, collect = true },
-    [98372] = { name = "An Unfortunate End", level = 60, minLevel = 1, faction = "Both", starts = { "npc:271866" }, ends = { "npc:271866" }, collect = true },
-    [99211] = { name = "An Epic Ride", level = 60, minLevel = 60, faction = "Horde", starts = { "npc:4731" }, ends = { "npc:4731" }, collect = true },
-    [99216] = { name = "An Epic Ride", level = 60, minLevel = 60, faction = "Both", starts = { "npc:265756" }, ends = { "npc:265756" }, collect = true },
-}
-for key, place in pairs(collectPlaces) do
-    if not ns.Places[key] then ns.Places[key] = place end
-end
-for id, q in pairs(collectQuests) do
-    if not ns.Quests[id] then ns.Quests[id] = q end
-end
 
 -- ==========================================
 -- TODAS LAS MONTURAS Y MASCOTAS DEL CLIENTE

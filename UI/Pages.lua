@@ -589,7 +589,6 @@ end }
 -- ------------------------------------------
 -- Bandas: tres carteles en el tablón
 -- ------------------------------------------
-local ROLE = { TANK = "roleicon-tiny-tank", HEALER = "roleicon-tiny-healer", MELEE = "roleicon-tiny-dps", CASTER = "roleicon-tiny-dps" }
 -- El nombre de una clase (o un texto) en su color, solo sobre placa: en papel no se leería
 function ns.ClassLabel(c, text, plate)
     local color = plate and RAID_CLASS_COLORS and RAID_CLASS_COLORS[c]
@@ -676,7 +675,7 @@ local function TierRows(class)
                 tokens[i] = ns.RaidTier.tokens[i][ns.RaidTier.group[c]]
             end
             rows[#rows + 1] = { kind = "set", key = "t" .. ids[1], title = ns.TierSetName(set), items = ids, tokens = tokens,
-                sub = ns.ClassLabel(c) .. (set.role and " · " .. (("|A:%s:14:14|a "):format(ROLE[set.role]) .. L["RAIDTIER_ROLE_" .. set.role]) or "") }
+                sub = ns.TierSetLabel(c, set) }
         end
     end
     return rows

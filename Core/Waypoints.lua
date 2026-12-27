@@ -176,22 +176,16 @@ end
 -- ==========================================
 -- GUIA POR LA CADENA
 -- ==========================================
--- Al entregar un paso de una cadena, se marca el inicio del siguiente y se
--- avisa en el chat (opcion "chainGuide"). Si el siguiente lo da el mismo PNJ
--- con el que acabas de entregar, solo se avisa: ya estas alli.
+-- Al entregar un paso de una cadena, se marca el inicio del siguiente que puedas coger ya (las previas opcionales se
+-- saltan) y se avisa en el chat (opcion "chainGuide"). Si el siguiente lo da el mismo PNJ con el que acabas de entregar,
+-- solo se avisa: ya estas alli.
 
 function ns.GuideNextStep(questID)
     if not ns.db.chainGuide then return end
     local q = ns.Quests[questID]
-    local chain = q and type(q.chain) == "table" and q.chain or {}
-    for i, id in ipairs(chain) do
-        -- El siguiente paso obligatorio sin hacer y de tu faccion: las previas opcionales se saltan
-        -- (Starfall tras To Winterspring!)
-        local j = i + 1
-        while chain[j] and (ns.IsBreadcrumb(chain[j]) or ns.IsQuestDone(chain[j])
-            or not ns.MatchesFaction(ns.Quests[chain[j]] or {}, UnitFactionGroup("player"))) do j = j + 1 end
-        local nextID = chain[j]
-        if id == questID and nextID then
+    local passed = false
+    for _, nextID in ipairs(q and q.chain or {}) do
+        if passed and not ns.IsBreadcrumb(nextID) and ns.QuestStatus(nextID) == ns.STATUS_AVAILABLE then
             local place = ns.QuestPlaces(nextID, "starts")[1]
             if not place then return end
             local who = ns.PlaceName(place)
@@ -203,6 +197,7 @@ function ns.GuideNextStep(questID)
             if not sameNpc then ns.MarkPlace(place, who, ns.DungeonOfQuest(nextID), "start", nextID) end
             return
         end
+        passed = passed or nextID == questID
     end
 end
 

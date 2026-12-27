@@ -89,9 +89,13 @@ function ns.ShowItemTooltip(owner, itemID, tipLine)
     ShowTooltip(owner)
 end
 
--- El jefe (no los bichos) que suelta un objeto, si esta en el atlas (mazmorras y bandas)
+-- Quien suelta un objeto (mazmorras y bandas): su sitio en el atlas y su nombre. Un jefe o, si no, los bichos de una mazmorra
 function ns.BossDrop(itemID)
+    local trash
     for _, e in ipairs(ns.ItemSources(itemID) or {}) do
-        if e.boss and ns.BossesOf(e.d)[e.boss].kind ~= "trash" then return e end
+        local boss = e.boss and ns.BossesOf(e.d)[e.boss]
+        if boss and boss.kind ~= "trash" then return e, ns.BossName(boss, e.d) end
+        trash = trash or boss and e
     end
+    if trash then return trash, ns.L.TRASH .. ", " .. ns.DungeonName(trash.d) end
 end

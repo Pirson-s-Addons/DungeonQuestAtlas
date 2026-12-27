@@ -129,7 +129,8 @@ DungeonQuestAtlasAPI = {
             for i, id in ipairs(list or {}) do out[i] = id end
             return out
         end
-        info.rewards, info.choice = ids(q.rewards), ids(q.choice)
+        local paying = ns.RewardQuest(questID)
+        info.rewards, info.choice = ids(paying.rewards), ids(paying.choice)
         info.need = {}
         for i, n in ipairs(q.need or {}) do info.need[i] = { itemID = n[1], count = n[2] } end
         if type(q.chain) == "table" then

@@ -67,31 +67,22 @@ local function InLog(id)
     return C_QuestLog.GetLogIndexForQuestID(id) ~= nil
 end
 
--- Paso en el que vas de una cadena, o nil si no la has empezado o la
--- has acabado. Va tras el ultimo hecho: un paso opcional saltado no te devuelve atras.
+-- Paso en el que vas de una cadena, o nil si no la has empezado o la has acabado: el que llevas o, de los que no piden otro
+-- antes, el primero tras el último hecho y, si no hay, desde el principio. Una previa opcional la empieza, pero no es un paso
 local function ChainStep(fullChain)
-    -- Las previas opcionales no son "el siguiente paso", pero hacerlas si empieza la cadena
-    local chain, started = ns.RequiredSteps(fullChain), false
-    for _, id in ipairs(fullChain) do
-        if ns.IsBreadcrumb(id) and (ns.IsQuestDone(id) or InLog(id)) then started = true end
-    end
-    local last = 0
+    local started = false
+    for _, id in ipairs(fullChain) do started = started or ns.IsQuestDone(id) or InLog(id) end
+    if not started then return end
+    local chain, last = ns.RequiredSteps(fullChain), 0
     for i, id in ipairs(chain) do
-        if ns.IsQuestDone(id) then last = i
-        elseif InLog(id) then last = i - 1 end
+        if InLog(id) then return id end
+        if ns.IsQuestDone(id) then last = i end
     end
-    local id = chain[last + 1]
-    if not id then return end
-    started = started or last > 0 or InLog(id)
-    for _, before in ipairs(ns.Quests[id] and ns.Quests[id].after or {}) do
-        started = started or C_QuestLog.IsQuestFlaggedCompleted(before)
+    for i = 0, #chain - 1 do
+        local id = chain[(last + i) % #chain + 1]
+        local q = ns.Quests[id] or {}
+        if not ns.IsQuestDone(id) and not ns.IsQuestLost(id) and ns.IsForMe(q) and not ns.MissingSteps(q)[1] then return id end
     end
-    if started then return id end
-end
-
-local function EventOpen(q)
-    local ev = q.event and ns.EventByKey[q.event]
-    return not ev or ev.item ~= nil or ns.EventActive(ev)
 end
 
 -- El siguiente paso de las cadenas que lleva a medias este personaje, por nivel: { { id, level, step, total }... }
@@ -109,7 +100,7 @@ function ns.JourneyChains()
             local nextID = ChainStep(q.chain)
             local nq = nextID and ns.Quests[nextID]
             -- Una vez, aunque sigan por él varias ramas
-            if nq and not seen[nextID] and Mine(nq) and EventOpen(nq) and ns.QuestStatus(nextID) ~= ns.STATUS_READY then
+            if nq and not seen[nextID] and Mine(nq) and ns.EventOpen(nq) and ns.QuestStatus(nextID) ~= ns.STATUS_READY then
                 seen[nextID] = true
                 local steps = ns.NumberSteps(type(nq.chain) == "table" and nq.chain or q.chain)
                 list[#list + 1] = { id = nextID, level = nq.level or 0, step = steps.number[nextID], total = steps.total }

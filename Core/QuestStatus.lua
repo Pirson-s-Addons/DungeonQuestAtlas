@@ -18,12 +18,19 @@ local function Memo()
     return memo and memo.at == GetTime() and memo or nil
 end
 
+-- Al entregarla, el juego tarda un momento en darla por hecha, y el PNJ ya está enseñando la siguiente
+local turned = {}
+ns.On("QUEST_TURNED_IN", function(id)
+    local q = ns.Quests[id]
+    if q and not q.repeatable and not ns.db.questFrequency[id] then turned[id] = true end
+end)
+
 -- Hecha. q.alt: otras misiones que cumplen el mismo paso (vale con una de ellas)
 local function Completed(id)
-    if C_QuestLog.IsQuestFlaggedCompleted(id) then return true end
+    if turned[id] or C_QuestLog.IsQuestFlaggedCompleted(id) then return true end
     local q = ns.Quests and ns.Quests[id]
     for _, other in ipairs(q and q.alt or {}) do
-        if C_QuestLog.IsQuestFlaggedCompleted(other) then return true end
+        if turned[other] or C_QuestLog.IsQuestFlaggedCompleted(other) then return true end
     end
     return false
 end
@@ -56,16 +63,23 @@ function ns.ClassNames(q, color)
     return #names > 0 and table.concat(names, ", ") or nil
 end
 
--- q.rep = { factionID, nivel (1 Odiado ... 4 Neutral ... 8 Exaltado) }: "Requiere Madera
--- Muerta - Neutral" con los textos del juego, en verde si lo tienes y en rojo si no.
+-- La reputacion que pide una mision (q.rep = { faccion, minimo o false, maximo }, en puntos desde Neutral): el texto
+-- ("Requiere Madera Muerta - Neutral", con los del juego) y si la cumples. Sin saber la tuya, se da por cumplida
+local STANDINGS = { -42000, -6000, -3000, 0, 3000, 9000, 21000, 42000 } -- de Odiado a Exaltado
 function ns.RepRequirement(q)
     local rep = q.rep
-    if not (rep and ITEM_REQ_REPUTATION and C_Reputation and C_Reputation.GetFactionDataByID) then return nil end
-    local data = C_Reputation.GetFactionDataByID(rep[1])
-    local label = _G["FACTION_STANDING_LABEL" .. rep[2]]
-    if not (data and data.name and label) then return nil end
-    local ok = (data.reaction or 0) >= rep[2]
-    return ns.Kit.X(ok and "green" or "red", ITEM_REQ_REPUTATION:format(data.name, label))
+    if not rep then return nil, true end
+    local data = C_Reputation and C_Reputation.GetFactionDataByID and C_Reputation.GetFactionDataByID(rep[1])
+    local mine = data and ns.PlainText(data.currentStanding)
+    local name = data and data.name or ns.FactionName(rep[1])
+    if rep[3] and (not rep[2] or mine and mine >= rep[3]) then
+        return L.BLOCKED_REP_MAX:format(ns.Num(rep[3]), name), not mine or mine < rep[3]
+    end
+    local n = 1
+    for i, from in ipairs(STANDINGS) do if rep[2] >= from then n = i end end
+    local label, extra = _G["FACTION_STANDING_LABEL" .. n] or tostring(n), rep[2] - STANDINGS[n]
+    if extra > 0 then label = ("%s (%s/%s)"):format(label, ns.Num(extra), ns.Num(STANDINGS[n + 1] - STANDINGS[n])) end
+    return (ITEM_REQ_REPUTATION or "%s - %s"):format(name, label), not mine or mine >= rep[2]
 end
 
 function ns.IsMyClass(q)
@@ -84,7 +98,7 @@ local PROFESSIONS = {
     LEATHERWORKING = { line = 165, spell = 2108 }, TAILORING = { line = 197, spell = 3908 },
     ALCHEMY = { line = 171, spell = 2259 }, ENGINEERING = { line = 202, spell = 4036 },
     ENCHANTING = { line = 333, spell = 7411 }, SKINNING = { line = 393, spell = 8613 },
-    HERBALISM = { line = 182, spell = 2366 },
+    HERBALISM = { line = 182, spell = 2366 }, COOKING = { line = 185, spell = 2550 },
 }
 function ns.ProfessionName(token)
     local p = PROFESSIONS[token]
@@ -92,15 +106,16 @@ function ns.ProfessionName(token)
     return ns.PlainText(name) or token
 end
 
-function ns.HasProfession(token)
+-- skill: el nivel de ella que hace falta
+function ns.HasProfession(token, skill)
     local p = PROFESSIONS[token]
     if not p or not GetProfessions or not GetProfessionInfo then return true end -- sin forma de saberlo: no se bloquea
     local list = { GetProfessions() }
     for i = 1, 6 do
         local index = list[i]
         if index then
-            local skillLine = select(7, GetProfessionInfo(index))
-            if skillLine == p.line then return true end
+            local _, _, rank, _, _, _, line = GetProfessionInfo(index)
+            if line == p.line then return (rank or 0) >= (skill or 0) end
         end
     end
     return false
@@ -120,12 +135,15 @@ function ns.IsForMe(q)
     return ns.IsMyClass(q) and ns.IsMyRace(q) and (not q.profession or ns.HasProfession(q.profession))
 end
 
--- Ya no se puede hacer: q.lostIf es la mision que la cierra al entregarla sin hacer esta. A una
--- previa opcional la cierran los pasos obligatorios de detras: al coger uno, ya no la ofrecen
+-- Ya no te la dan: entregaste la que la cierra (lostIf), llevas o has hecho una de las que la quitan (closedBy) u otra que
+-- es la misma (alt), o acabaste la que habia que llevar a la vez (with). A una previa opcional la cierran tambien los pasos
+-- obligatorios de detras
 function ns.IsQuestLost(id)
     local q = ns.Quests[id]
-    if not q or IsCompleted(id) or IsInLog(id) then return false end
-    if q.lostIf and IsCompleted(q.lostIf) then return true end
+    if not q or IsCompleted(id) or IsInLog(id) or ns.offered[id] then return false end
+    if q.lostIf and IsCompleted(q.lostIf) or q.with and IsCompleted(q.with) then return true end
+    for _, other in ipairs(q.closedBy or {}) do if IsCompleted(other) or IsInLog(other) then return true end end
+    for _, other in ipairs(q.alt or {}) do if IsInLog(other) then return true end end
     local passed = false
     for _, step in ipairs(q.breadcrumb and type(q.chain) == "table" and q.chain or {}) do
         if passed and not ns.IsBreadcrumb(step) and (IsCompleted(step) or IsInLog(step)) then return true end
@@ -149,41 +167,62 @@ function ns.RequiredSteps(chain)
     return list
 end
 
--- Devuelve el estado y, si esta bloqueada, el motivo
--- El paso anterior obligatorio mas cercano sin hacer (nil si no falta ninguno). Los que son solo de la otra
--- faccion y sin otro que valga por ellos (alt) no cuentan: no los podrias hacer nunca
-function ns.MissingStep(q)
-    local mine = UnitFactionGroup("player")
-    if not ns.MatchesFaction(q, mine) then mine = nil end
-    for i = #(q.prereqs or {}), 1, -1 do
-        local pre = q.prereqs[i]
-        if not IsCompleted(pre) then
-            local pq = ns.Quests[pre] or {}
-            local counts = ns.MatchesFaction(pq, mine)
-            for _, other in ipairs(pq.alt or {}) do counts = counts or ns.MatchesFaction(ns.Quests[other] or {}, mine) end
-            if counts then return pre end
+-- Lo que falta entregar antes de una mision (q.needs): por cada requisito, la lista de las que valen para el. Las de otra
+-- faccion, raza o clase no cuentan, salvo que otra igual (alt) si sea para ti
+local NOTHING = {}
+local function IsMet(need) -- una hecha, o que se ha quitado porque el servidor no la conoce
+    if type(need) ~= "table" then return IsCompleted(need) or ns.IsQuestGone(need) end
+    for _, id in ipairs(need) do if IsMet(id) then return true end end
+    return false
+end
+function ns.MissingSteps(q)
+    local missing = {}
+    for _, need in ipairs(q.needs or NOTHING) do
+        if not IsMet(need) then
+            local group, mine = {}, UnitFactionGroup("player")
+            if not ns.MatchesFaction(q, mine) then mine = nil end
+            for _, id in ipairs(type(need) == "table" and need or { need }) do
+                for _, one in ipairs({ id, unpack(ns.Quests[id] and ns.Quests[id].alt or NOTHING) }) do
+                    local n = ns.Quests[one]
+                    if not n or ns.MatchesFaction(n, mine) and (ns.IsMyClass(n) or not ns.IsMyClass(q))
+                        and (ns.IsMyRace(n) or not ns.IsMyRace(q)) then group[#group + 1] = one end
+                end
+            end
+            if #group > 0 then missing[#missing + 1] = group end
         end
     end
+    return missing
 end
 
+-- Las de un evento, solo mientras dura (el Saco de dormir no tiene fechas)
+function ns.EventOpen(q)
+    local ev = q.event and ns.EventByKey[q.event]
+    if not ev or ev.item then return true, ev end
+    local open = Memo() and ns.memo.open or {}
+    if open[ev] == nil then open[ev] = ns.EventActive(ev) end
+    return open[ev], ev
+end
+
+-- El estado y, si esta bloqueada, el motivo. Lo que ha dicho un PNJ manda sobre los datos (Core/QuestCheck.lua)
 local function Status(id)
-    if IsCompleted(id) then return ns.STATUS_COMPLETED end
     if IsInLog(id) then return IsReady(id) and ns.STATUS_READY or ns.STATUS_IN_LOG end
-    local q = ns.Quests[id] or {}
-    if q.unavailable then return ns.STATUS_BLOCKED, L.BLOCKED_UNAVAILABLE end
-    if ns.IsQuestLost(id) then return ns.STATUS_BLOCKED, L.BLOCKED_LOST end
-    if not ns.IsMyClass(q) then return ns.STATUS_BLOCKED, L.BLOCKED_CLASS:format(ns.ClassNames(q)) end
-    if not ns.IsMyRace(q) then return ns.STATUS_BLOCKED, L.BLOCKED_RACE end
-    if q.profession and not ns.HasProfession(q.profession) then
-        return ns.STATUS_BLOCKED, L.BLOCKED_PROFESSION:format(ns.ProfessionName(q.profession))
+    if ns.offered[id] then return ns.STATUS_AVAILABLE end
+    if IsCompleted(id) then return ns.STATUS_COMPLETED end
+    local q, blocked = ns.Quests[id] or {}, ns.STATUS_BLOCKED
+    if ns.IsQuestLost(id) then return blocked, L.BLOCKED_LOST end
+    if not ns.IsMyClass(q) then return blocked, L.BLOCKED_CLASS:format(ns.ClassNames(q)) end
+    if not ns.IsMyRace(q) then return blocked, L.BLOCKED_RACE end
+    if q.profession and not ns.HasProfession(q.profession, q.skill) then
+        return blocked, L.BLOCKED_PROFESSION:format(ns.ProfessionName(q.profession) .. (q.skill and " (" .. q.skill .. ")" or ""))
     end
-    if ns.MissingStep(q) then return ns.STATUS_BLOCKED, L.BLOCKED_PREREQ end
-    local before = not q.after -- pasos previos que no van en la cadena (uno por faccion): vale con uno
-    for _, pre in ipairs(q.after or {}) do before = before or IsCompleted(pre) end
-    if not before then return ns.STATUS_BLOCKED, L.BLOCKED_PREREQ end
-    if q.minLevel and UnitLevel("player") < q.minLevel then
-        return ns.STATUS_BLOCKED, L.BLOCKED_LEVEL:format(q.minLevel)
-    end
+    local open, ev = ns.EventOpen(q)
+    if not open then return blocked, L.COL_SRC_EVENT:format(ns.EventName(ev)) end
+    if ns.MissingSteps(q)[1] then return blocked, L.BLOCKED_PREREQ end
+    if q.with and not IsInLog(q.with) then return blocked, L.BLOCKED_WITH:format(ns.QuestTitle(q.with)) end
+    if q.minLevel and UnitLevel("player") < q.minLevel then return blocked, L.BLOCKED_LEVEL:format(q.minLevel) end
+    local rep, enough = ns.RepRequirement(q)
+    if not enough then return blocked, rep end
+    if ns.char.refused[id] == UnitLevel("player") then return blocked, L.BLOCKED_REFUSED end
     return ns.STATUS_AVAILABLE
 end
 
@@ -217,6 +256,24 @@ function ns.DungeonQuests(d, faction, hideCompleted)
         return a < b
     end)
     return list
+end
+
+-- Cada cadena esta escrita una vez (ns.Chains) y aqui cada mision recibe la suya. La que esta en varias (sus ramas, o la de
+-- Tier 0.5 de cada clase) lleva la primera que puede hacer entera tu personaje
+function ns.IndexChains()
+    local mine, first, best = UnitFactionGroup("player"), {}, {}
+    for _, chain in ipairs(ns.Chains) do
+        local whole = true
+        for _, id in ipairs(chain) do
+            local q = ns.Quests[id] or {}
+            whole = whole and ns.MatchesFaction(q, mine) and ns.IsMyClass(q) and ns.IsMyRace(q)
+        end
+        for _, id in ipairs(chain) do
+            first[id] = first[id] or chain
+            best[id] = best[id] or whole and chain or nil
+        end
+    end
+    for id, q in pairs(ns.Quests) do q.chain = best[id] or first[id] end
 end
 
 -- Por donde vas en una cadena: lo que llevas, lo que puedes coger (antes lo obligatorio), lo que
@@ -274,20 +331,23 @@ end
 -- Una fila por cadena: de las misiones de la lista que llevan al mismo final, solo la del paso en el
 -- que vas. Las que empiezan igual y luego se separan son una fila hasta ahi y despues una por rama.
 -- Devuelve esa lista y, de cada una, todos los pasos en orden y numerados si son varios (chains[id]),
--- para desplegarlos bajo su fila (UI/QuestPage.lua). Los pasos de la otra faccion o de
--- otra raza, solo si estan en la lista
+-- para desplegarlos bajo su fila (UI/QuestPage.lua). Sin los pasos de otra faccion, raza o clase
 function ns.CollapseChains(ids, faction)
     local listed, paths, ends, seen, inner = {}, {}, {}, {}, {}
+    local function Mine(id)
+        local q = ns.Quests[id] or {}
+        return ns.MatchesFaction(q, faction) and ns.IsMyRace(q) and ns.IsMyClass(q)
+    end
     for _, id in ipairs(ids) do listed[id] = true end
     for _, id in ipairs(ids) do
-        local chain = (ns.Quests[id] or {}).chain
+        -- La de otra clase, raza o faccion va sola: en tu cadena, solo tus pasos
+        local chain = Mine(id) and (ns.Quests[id] or {}).chain
         chain = type(chain) == "table" and chain or { id }
         if not seen[chain] then
             seen[chain] = true
             local path = {}
             for _, step in ipairs(chain) do
-                local q = ns.Quests[step] or {}
-                if listed[step] or (ns.MatchesFaction(q, faction) and ns.IsMyRace(q)) then path[#path + 1] = step end
+                if step == id or Mine(step) then path[#path + 1] = step end
             end
             paths[#paths + 1] = path
             local goal = path[#path]
@@ -321,6 +381,12 @@ function ns.CollapseChains(ids, faction)
     return out, chains
 end
 
+-- La que da la recompensa de una mision: ella misma o, si es la siguiente (q.prize, solo hablar con alguien), esa
+function ns.RewardQuest(id)
+    local q = ns.Quests[id] or {}
+    return ns.Quests[q.prize] or q
+end
+
 -- "3/7 completadas", contando solo las de la faccion y las de tu clase (una de
 -- brujo no cuenta si no eres brujo: no la puedes hacer). Lo usan la lista, la
 -- cabecera del libro y el "pendientes" del minimapa.
@@ -328,7 +394,7 @@ function ns.DungeonProgress(d, faction)
     local done, total = 0, 0
     for _, id in ipairs(d.quests) do
         local q = ns.Quests[id] or {}
-        if ns.MatchesFaction(q, faction) and ns.IsForMe(q) and not q.unavailable and not q.repeatable and not ns.IsQuestLost(id) then
+        if ns.MatchesFaction(q, faction) and ns.IsForMe(q) and not q.repeatable and not ns.IsQuestLost(id) then
             total = total + 1
             if IsCompleted(id) then done = done + 1 end
         end
@@ -374,7 +440,7 @@ function ns.PredictXP(d, faction, extra)
     local pending = {}
     for _, id in ipairs(d.quests) do
         local q = ns.Quests[id] or {}
-        if ns.MatchesFaction(q, faction) and ns.IsForMe(q) and not q.unavailable and not q.repeatable
+        if ns.MatchesFaction(q, faction) and ns.IsForMe(q) and not q.repeatable
             and not ns.IsQuestLost(id) and not IsCompleted(id) then
             pending[#pending + 1] = { id = id, q = q }
         end
@@ -418,7 +484,7 @@ end
 local COLORS = { red = "ffff1a1a", orange = "ffff8040", yellow = "ffffff00", green = "ff40c040", gray = "ff808080" }
 function ns.LevelColor(minLevel, maxLevel, playerLevel)
     local diff = math.floor((minLevel + maxLevel) / 2) - playerLevel
-    local greenRange = GetQuestGreenRange and GetQuestGreenRange() or 8
+    local greenRange = UnitQuestTrivialLevelRange("player")
     if diff >= 5 then return COLORS.red end
     if diff >= 3 then return COLORS.orange end
     if diff >= -2 then return COLORS.yellow end

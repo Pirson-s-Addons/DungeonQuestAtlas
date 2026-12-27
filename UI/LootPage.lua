@@ -42,17 +42,8 @@ local function SetRows(class)
     for _, tier in ipairs(ns.TierSets) do
         rows[#rows + 1] = { kind = "shead", key = "h" .. tier.key, text = L.TIER_N:format(tier.tier) }
         for _, c in ipairs(class and { class } or ns.LOOT_CLASSES) do
-            if tier[c] then
-                local ids, tips = {}, tier.quests and {}
-                for i, id in ipairs(tier[c]) do ids[i] = id end
-                for i, n in ipairs(tier.pieceQuest or {}) do -- Tier 0.5: no cae, la da una misión
-                    local id = tier.quests[n]
-                    local name = ns.QuestTitle(id)
-                    if name == L.QUEST_FALLBACK:format(id) then name = tier.questNames[n] end
-                    tips[i] = L.TIER05_FROM:format(name)
-                end
-                rows[#rows + 1] = { kind = "set", key = tier.key .. c, title = ns.TierSetName(tier[c]), sub = ns.ClassLabel(c), items = ids,
-                    tips = tips, click = tips and function() ns.Print(L.TIER05_HOWTO) end }
+            for _, set in ipairs(tier[c]) do
+                rows[#rows + 1] = { kind = "set", key = "t" .. set[1], title = ns.TierSetName(set), sub = ns.TierSetLabel(c, set), items = set }
             end
         end
     end

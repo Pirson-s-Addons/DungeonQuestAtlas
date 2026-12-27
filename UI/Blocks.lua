@@ -184,15 +184,15 @@ end }
 -- Misiones
 -- ------------------------------------------
 -- La marca de una misión, como sobre la cabeza de los PNJ: ! se coge, ? se entrega (en gris si aún no), visto si está
--- hecha y candado si no puedes. Las de una cadena, en el escudo rojo de las campañas del juego
+-- hecha, candado si no puedes y ! en gris si no se sabe. Las de una cadena, en el escudo rojo de las campañas del juego
 function ns.QuestMark(parent, size)
     local m = K.Icon(parent, "pick", size, size)
     function m:Set(status, chain)
         local done, blocked = status == ns.STATUS_COMPLETED, status == ns.STATUS_BLOCKED
-        K.SetIcon(self, done and "check" or blocked and "lock" or (chain and "chain_" or "") .. (status == ns.STATUS_AVAILABLE and "pick" or "give"), status == ns.STATUS_IN_LOG)
+        K.SetIcon(self, done and "check" or blocked and "lock" or (chain and "chain_" or "") .. ((not status or status == ns.STATUS_AVAILABLE) and "pick" or "give"), not status or status == ns.STATUS_IN_LOG)
         local s = (size or 26) * (chain and not (done or blocked) and 1.2 or 1)
         self:SetSize(done and s * 0.72 or blocked and s * 0.72 or s, done and s * 0.68 or blocked and s * 0.87 or s)
-        if status == ns.STATUS_IN_LOG then self:SetAlpha(0.85) end
+        if not status or status == ns.STATUS_IN_LOG then self:SetAlpha(0.85) end
     end
     return m
 end
@@ -246,6 +246,48 @@ end, set = function(f, r)
     K.Ink(f.title, r.on and "white" or off and "Q0" or "gold")
     f.sub:SetText(r.sub)
 end }
+
+-- El displayID de un PNJ: el de los datos o el que ya haya dicho el juego. Si no se sabe, nil: se le pregunta con un modelo
+-- escondido (la mayoría de los nuevos de Forever no están en ninguna lista) y, en cuanto contesta, se repinta la ventana
+local INVISIBLE = 11686 -- modelo sin nada: mientras siga puesto, el PNJ aún no ha llegado
+local probe, ticker
+local queue, step = {}, 0
+local function Look()
+    if step > 0 then
+        local display = probe:GetDisplayInfo()
+        local found = display and display > 0 and display ~= INVISIBLE
+        if found or step == 60 then -- a los 6 s, el siguiente; este se volverá a pedir cuando haga falta
+            ns.db.npcDisplays[table.remove(queue)] = found and display or nil
+            step = 0
+            if found then ns.RefreshUI() end
+        end
+    end
+    if #queue == 0 then
+        ticker:Cancel()
+        ticker = nil
+        probe:Hide()
+        return
+    end
+    if step % 20 == 0 then -- si el servidor tarda, se vuelve a pedir
+        probe:SetDisplayInfo(INVISIBLE)
+        probe:SetCreature(queue[#queue])
+    end
+    step = step + 1
+end
+function ns.DisplayOf(npcID)
+    if not npcID then return end
+    local display = ns.NpcDisplays[npcID] or ns.db.npcDisplays[npcID]
+    if display or tContains(queue, npcID) then return display end
+    queue[#queue + 1], step = npcID, 0 -- el último, primero: es el que está a la vista
+    if not probe then
+        probe = CreateFrame("PlayerModel", nil, UIParent)
+        probe:SetSize(1, 1)
+        probe:SetPoint("CENTER")
+        probe:SetAlpha(0)
+    end
+    probe:Show()
+    ticker = ticker or C_Timer.NewTicker(0.1, Look)
+end
 
 -- La cara de un PNJ en un aro de bronce: face:Set(displayID, icono si no la hay)
 function ns.RoundFace(parent, size)
@@ -453,11 +495,7 @@ local function ItemClicks(f, click)
     f:SetScript("OnClick", function(self, button)
         if not self.itemID then return end
         if button == "RightButton" then return ns.ToggleFavorite(self.itemID) end
-        if IsModifiedClick() then
-            local link = select(2, C_Item.GetItemInfo(self.itemID))
-            if link then HandleModifiedItemClick(link) end
-            return
-        end
+        if IsModifiedClick() then return ns.ItemModifiedClick(select(2, C_Item.GetItemInfo(self.itemID))) end
         if click then K.Click(); click(self) end
     end)
     K.Hook(f, "OnEnter", function(self) if self.itemID then ns.ShowItemTooltip(self, self.itemID, self.tipLine) end end)
@@ -848,10 +886,7 @@ Kinds.thing = { h = 42, gap = K.GAP, button = true, new = function(f)
     f.mark = K.Icon(f, "check", 19, 18)
     f.mark:SetPoint("RIGHT", -10, 0)
     f:SetScript("OnClick", function(self)
-        if self.row.itemID and IsModifiedClick() then
-            local link = select(2, C_Item.GetItemInfo(self.row.itemID))
-            return link and HandleModifiedItemClick(link)
-        end
+        if self.row.itemID and IsModifiedClick() then return ns.ItemModifiedClick(select(2, C_Item.GetItemInfo(self.row.itemID))) end
         K.Click()
         self.row.open()
     end)

@@ -52,7 +52,7 @@ end
 -- ------------------------------------------
 local function Render(fresh)
     if not (frame and frame:IsShown() and state) then return end
-    ns.memo = { at = GetTime(), done = {}, status = {}, reason = {} } -- Core/QuestStatus.lua
+    ns.memo = { at = GetTime(), done = {}, status = {}, reason = {}, open = {} } -- Core/QuestStatus.lua
     local def = ns.Pages[state.p]
     local page = ui.pages[state.p]
     if not page then
@@ -134,7 +134,10 @@ local function CreateTabs()
         local t = CreateFrame("Button", "DungeonQuestAtlasTab" .. i, frame, "PanelTabButtonTemplate")
         t:SetID(i)
         t.Text:SetText(L[def[2]])
-        t.mark = K.Icon(t, "give", 18, 18, "OVERLAY")
+        local over = CreateFrame("Frame", nil, t) -- el marco de la ventana va en el nivel 500 y la taparía
+        over:SetAllPoints()
+        over:SetFrameLevel(511)
+        t.mark = K.Icon(over, "give", 18, 18, "OVERLAY")
         t.mark:SetPoint("TOPRIGHT", 4, 6)
         t.mark:Hide()
         t:SetScript("OnClick", function()

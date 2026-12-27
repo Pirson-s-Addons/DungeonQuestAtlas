@@ -765,7 +765,7 @@ local function GatePane(host)
             { kind = "gap" },
             { kind = "buttons", list = { { L.GATE_MARK_VENDOR, function()
                 for _, f in ipairs(ns.Reputations) do
-                    if f.id == gate.faction and f.vendor then ns.LeadTo(f.vendor, f.vendor.name, "vendor") end
+                    if f.id == gate.faction and f.vendor then ns.LeadTo(f.vendor, ns.PlaceName(f.vendor), "vendor") end
                 end
             end, "red" } } },
             { kind = "text", color = "dim", top = 8, text = L.GATE_NOTE, bottom = 16 },
